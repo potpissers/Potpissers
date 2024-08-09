@@ -17,6 +17,9 @@ import java.util.UUID;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_ANTIDOTE;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.getCombatGlow;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
 import static org.bukkit.potion.PotionEffectType.*;
@@ -76,6 +79,77 @@ public class PlayerItemConsumeListener implements Listener {
                     doAbstractTotemConsume(p, 1, 0.6f, p.getWorld(), List.of(new PotionEffect(PotionEffectType.ABSORPTION, 900, 1), new PotionEffect(PotionEffectType.REGENERATION, 900, 1), new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 900, 0)));
                 }
             }
+
+            // Cubecore start
+            case GOLDEN_APPLE ->
+                    handleGappleCd(p, playerDataCache.get(p), e);
+            case FIREWORK_ROCKET -> {
+                if (playerDataCache.get(p).movementTimer.timer != 0) { // TODO -> spam buffer
+                    e.setCancelled(true);
+                    p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+                }
+            }
+            case HONEY_BOTTLE -> {
+                PlayerData data = playerDataCache.get(p);
+                if (data.gappleTimer.timer != 0 && data.movementTimer.timer == 0) {
+                    e.setCancelled(true);
+                    return;
+                }
+                if (e.getItem().getItemMeta().getPersistentDataContainer().has(KEY_ANTIDOTE)) {
+                    boolean hasPoison = p.getPotionEffect(PotionEffectType.POISON) != null;
+                    boolean hasSlowness = p.getPotionEffect(SLOWNESS) != null;
+                    boolean hasWeakness = p.getPotionEffect(PotionEffectType.WEAKNESS) != null;
+                    int counter = (hasPoison ? 1 : 0) + (hasSlowness ? 1 : 0) + (hasWeakness ? 1 : 0);
+                    if (data.movementTimer.timer == 0 || counter <= 1) {
+                        if (hasPoison)
+                            handleGappleCd(p, data, e);
+                        if (hasSlowness) {
+                            p.removePotionEffect(SLOWNESS);
+                            handleGappleCd(p, data, e);
+                        }
+                        if (hasWeakness) {
+                            p.removePotionEffect(PotionEffectType.WEAKNESS);
+                            handleGappleCd(p, data, e);
+                        }
+                        return;
+                    }
+                    else {
+                        e.setCancelled(true);
+                        p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+                    }
+                }
+                else {
+                    if (p.getPotionEffect(PotionEffectType.POISON) != null)
+                        handleGappleCd(p, data, e);
+                    else if (p.getPotionEffect(SLOWNESS) != null) {
+                        p.removePotionEffect(SLOWNESS);
+                        handleGappleCd(p, data, e);
+                    }
+                    else if (p.getPotionEffect(PotionEffectType.WEAKNESS) != null) {
+                        p.removePotionEffect(PotionEffectType.WEAKNESS);
+                        handleGappleCd(p, data, e);
+                    }
+                }
+            }
+            case MILK_BUCKET -> {
+                if (e.getItem().getItemMeta().getPersistentDataContainer().has(KEY_ANTIDOTE)) {
+                    e.setCancelled(true);
+                    PlayerData data = playerDataCache.get(p);
+                    if (data.antidoteMilkTimer.timer != 0) {
+                        p.sendMessage(getDangerComponent("cancelled (antidoteMilk cd)"));
+                        return;
+                    }
+                    p.getInventory().setItemInMainHand(new ItemStack(Material.BUCKET));
+                    p.setFoodLevel(Math.min(p.getFoodLevel() + 4, 20));
+                    p.setSaturation(Math.min(p.getSaturation() + 9.6F, 20));
+                    p.removePotionEffect(POISON);
+                    p.removePotionEffect(SLOWNESS);
+                    p.removePotionEffect(WEAKNESS);
+                    p.addPotionEffects(List.of(new PotionEffect(FIRE_RESISTANCE, 3600, 0), new PotionEffect(ABSORPTION, 2400, 0), new PotionEffect(REGENERATION, 100, 1)));
+                    handleScoreboardTimer(data.antidoteMilkTimer, ANTIDOTE_MILK_CD, data, data.uuid, data.sqliteId);
+                }
+            }
+            // Cubecore end
         }
     }
     public static boolean handleTotemCdReturnValid(Player p, Cancellable e, ItemStack is) {
@@ -125,4 +199,24 @@ public class PlayerItemConsumeListener implements Listener {
         world.spawnParticle(Particle.TOTEM_OF_UNDYING, p.getLocation(), 1);
         p.addPotionEffects(potionEffects);
     }
+
+    // Cubecore start
+    void handleGappleCd(Player p, PlayerData data, Cancellable e) {
+        if (data.gappleTimer.timer == 0) {
+            handleScoreboardTimer(data.gappleTimer, GAPPLE_CD, data, data.uuid, data.sqliteId);
+            data.gappleTimer.optionalSpamBuffer = CONSUMABLE_BUFFER;
+        }
+        else if (data.gappleTimer.optionalSpamBuffer > 0) {
+            p.addPotionEffect(getCombatGlow(GAPPLE_CD));
+            UUID uuid = data.uuid;
+            int sqliteId = data.sqliteId;
+            handleScoreboardTimer(data.gappleTimer, GAPPLE_CD, data, uuid, sqliteId);
+            data.gappleTimer.optionalSpamBuffer = CONSUMABLE_BUFFER;
+        }
+        else {
+            e.setCancelled(true);
+            p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+        }
+    }
+    // Cubecore end
 }

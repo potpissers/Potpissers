@@ -31,9 +31,13 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.isMobDamageImmun
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.getLocationString;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.OPPLE_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleTimerCancel;
 import static org.bukkit.enchantments.Enchantment.PROTECTION;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.*;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.doTotemDisable;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
 
 public class EntityDamageListener implements Listener {
     @EventHandler
@@ -62,8 +66,13 @@ public class EntityDamageListener implements Listener {
                     doArmorEnchantCheck(p, leggings);
                 if (pi.getBoots() instanceof ItemStack boots && boots.getEnchantmentLevel(Enchantment.PROTECTION) > protectionLimit)
                     doArmorEnchantCheck(p, boots);
+
+                // Cubecore start
+                if (data.isPlayerAttackAirborne && e.getCause().equals(EntityDamageEvent.DamageCause.FALL))
+                    doTotemDisable(p, e.getFinalDamage());
+                // Cubecore end
             }
-            case PIGLIN -> {
+            case PIGLIN -> { // cancel eating when need to splash a lot, add healing arrows
                 Piglin piglin = (Piglin) e.getEntity();
                 if (loggerDataCache.getOrDefault(piglin, null) instanceof LoggerData piglinData) {
 
@@ -78,24 +87,42 @@ public class EntityDamageListener implements Listener {
                     // Logout + tag end
 
                     if (!piglinData.eating) {
+                        // Cubecore start
+                        PlayerData data = piglinData.playerData;
+                        // Cubecore end
                         double health = piglin.getHealth() + piglin.getAbsorptionAmount();
                         if (health <= 16) {
+
+                            // Cubecore start
+                            if (data.gappleTimer.timer == 0) // TODO -> spam buffer
+                                // Cubecore end
                             for (ItemStack is : piglinData.playerInventory) {
                                 if (is != null && is.getType().equals(Material.GOLDEN_APPLE)) {
                                     piglinData.doAppleConsume(is, GAPPLE_EFFECT);
                                     piglinData.playerData.getCurrentParties()
                                             .forEach(party ->
                                                     executeNetworkPartyMessage(party.uuid, fetchNonnullPartyName(party.uuid), getFocusComponent(piglin.getName() + ": just crappled: I have " + is.getAmount() + " left. i'm at " + getLocationString(piglin.getLocation()))));
+
+                                    // Cubecore start
+                                    handleScoreboardTimer(data.gappleTimer, GAPPLE_CD, data, data.uuid, data.sqliteId);
+                                    // Cubecore end
                                     break;
                                 }
                             }
                             if (health <= 13) {
+                                // Cubecore start
+                                if (data.oppleTimer.timer == 0)
+                                // Cubecore end
                                 for (ItemStack is : piglinData.playerInventory) {
                                     if (is != null && is.getType().equals(Material.ENCHANTED_GOLDEN_APPLE)) {
                                         piglinData.doAppleConsume(is, OPPLE_EFFECT);
                                         piglinData.playerData.getCurrentParties()
                                                 .forEach(party ->
                                                         executeNetworkPartyMessage(party.uuid, fetchNonnullPartyName(party.uuid), getFocusComponent(piglin.getName() + ": just oppled: I have " + is.getAmount() + " left. i'm at " + getLocationString(piglin.getLocation()))));
+
+                                        // Cubecore start
+                                        handleScoreboardTimer(data.oppleTimer, OPPLE_CD, data, data.uuid, data.sqliteId);
+                                        // Cubecore end
                                         break;
                                     }
                                 }

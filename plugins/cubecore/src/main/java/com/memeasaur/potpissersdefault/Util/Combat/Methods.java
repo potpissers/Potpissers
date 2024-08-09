@@ -1,6 +1,7 @@
 package com.memeasaur.potpissersdefault.Util.Combat;
 
 import com.memeasaur.potpissersdefault.Classes.LootTableType;
+import com.memeasaur.potpissersdefault.Classes.LoggerData;
 import com.memeasaur.potpissersdefault.Classes.PlayerData;
 import com.memeasaur.potpissersdefault.Classes.ScoreboardData;
 import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
@@ -9,6 +10,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.Piglin;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -137,4 +139,18 @@ public class Methods {
         return location.getWorld().getEnvironment().name() + ", " + location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ();
     }
     // Parties end
+
+    // Cubecore start
+    public static void handleGivePiglinLoggerItem(LoggerData loggerData, ItemStack itemStack, Piglin piglin) {
+        ItemStack[] playerInventory = loggerData.playerInventory;
+        for (int i = 0; i < playerInventory.length; i++)
+            if (playerInventory[i] == null || playerInventory[i].getType().isAir()) {
+                playerInventory[i] = itemStack;
+                return;
+            }
+        // else
+        Item item = piglin.getWorld().dropItem(piglin.getEyeLocation(), itemStack);
+        item.setVelocity(piglin.getLocation().getDirection().multiply(0.3));
+    }
+    // Cubecore end
 }

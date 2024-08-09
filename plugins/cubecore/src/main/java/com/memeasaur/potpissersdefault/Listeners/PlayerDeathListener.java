@@ -1,6 +1,8 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
 import com.memeasaur.potpissersdefault.Classes.*;
+import com.memeasaur.potpissersdefault.Classes.FactionData;
+import com.memeasaur.potpissersdefault.Classes.PlayerData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -25,12 +27,15 @@ import org.bukkit.persistence.PersistentDataType;
 
 import static com.memeasaur.potpissersdefault.Classes.LootTableType.KILL_STREAK_REWARDS;
 import static com.memeasaur.potpissersdefault.Classes.LootTableType.SUPPLY_DROP;
+import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.executeNetworkPartyMessage;
+import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
 
 import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.List;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.fightTrackerItemStacks;
@@ -42,6 +47,8 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.serializeBukkitBinary;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.executePgNotify;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.doClassRemove;
 
 public class PlayerDeathListener implements Listener {
     @EventHandler
@@ -56,6 +63,15 @@ public class PlayerDeathListener implements Listener {
     public static void handlePlayerDeath(EntityDeathEvent e, PlayerData data, Component nullablePiglinLoggerUnsentDeathMessage, ItemStack[] playerInventory) {
         LivingEntity playerEntity = e.getEntity();
         data.combatTag = 0;
+
+        // Cubecore start
+        playerEntity.getAttribute(Attribute.ARMOR).setBaseValue(0);
+        if (data.currentCubecoreClass != null)
+            doClassRemove(playerEntity, data);
+        if (data.activeKothData instanceof ActiveKothData activeKothData)
+            activeKothData.doKnock(data, playerEntity.getKiller());
+        data.movementTimer.timer = 0;
+        // Cubecore end
 
         // Lightning start
         playerEntity.getWorld().strikeLightningEffect(playerEntity.getLocation());
@@ -228,6 +244,33 @@ public class PlayerDeathListener implements Listener {
                                                     }
                                             })));
             // Deathbanz end
+
+            // Cubecore start
+            if (data.getNullableFaction() instanceof FactionData faction) {
+                CompletableFuture<String> futureFactionName = fetchNonnullPartyName(faction.uuid);
+                fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM handle_dtr_death_return_result(?, ?, ?, ?)", new Object[]{faction.uuid, POSTGRESQL_SERVER_ID, faction.getOnlineRosterPlayerDataStream().map(dataIteration -> dataIteration.uuid).distinct().toArray(UUID[]::new), 1})
+                        .thenAccept(dict -> {
+                            faction.handleExecuteRegenNotificationsTask();
+                            float newDtr = (float) dict.get("current_minimum_dtr");
+                            executeNetworkPartyMessage(faction.uuid, futureFactionName, getFocusComponent("current dtr: " + newDtr + ". current dtr freeze: " + dict.get("dtr_freeze_timer") + "s (" + dict.get("frozen_until") + ")"));
+                            if (killer != null)
+                                futureFactionName.thenAccept(factionName -> {
+                                    Component killerMsg = getFocusComponent(factionName + " dtr: " + newDtr);
+                                    List<? extends AbstractPartyData> parties = playerDataCache.get(killer).getCurrentParties().toList();
+                                    if (!parties.isEmpty())
+                                        parties
+                                                .forEach(party -> party.getOnlineRosterPlayerStream()
+                                                        .forEach(playerIteration -> playerIteration.sendMessage(killerMsg)));
+                                    else
+                                        killer.sendMessage(killerMsg);
+                                });
+                            if (!(newDtr > 0))
+                                fetchNonnullPartyName(faction.uuid)
+                                        .thenAccept(factionName ->
+                                                Bukkit.broadcast(getFocusComponent(factionName + " is raidable. current dtr: " + newDtr))); // TODO -> home coords
+                        });
+            }
+            // Cubecore end
         }
         // Dueling end
     }

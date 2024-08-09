@@ -130,10 +130,18 @@ public class Constants1 {
     // Cubecore swords end
 
     // Reverted opple start
-    public static final int OPPLE_CD = 0; public static final int TICK_OPPLE_CD = OPPLE_CD * 20;
-    public static final int TOTEM_CD = 0; public static final int TICK_TOTEM_CD = TOTEM_CD * 20;
+    public static final int OPPLE_CD = 1800; public static final int TICK_OPPLE_CD = OPPLE_CD * 20; // Cubecore
+    public static final int TOTEM_CD = 1800; public static final int TICK_TOTEM_CD = TOTEM_CD * 20; // Cubecore
     public static final int CONSUMABLE_BUFFER = 4;
     public static final NamespacedKey KEY_OPPLE_TOTEM = new NamespacedKey("oppletotem", "oppletotem");
     // Reverted opple end
     public static final ZoneId EST = ZoneId.of("America/New_York");
+
+    // Cubecore start
+    public static final NamespacedKey KEY_CUBECORE_SPAWNER = new NamespacedKey("cubecorespawner", "cubecorespawner");
+    public static final NamespacedKey KEY_SELL_SIGN_STRING = new NamespacedKey("sellsignstring", "sellsignstring");
+    public static final NamespacedKey KEY_SELL_SIGN_VALUE = new NamespacedKey("sellsignvalue", "sellsignvalue");
+    public static final NamespacedKey KEY_BUY_SIGN_ITEM_BYTE_ARRAY = new NamespacedKey("buysignstring", "buysignstring");
+    public static final NamespacedKey KEY_BUY_SIGN_VALUE = new NamespacedKey("buysignvalue", "buysignvalue");
+    // Cubecore end
 }

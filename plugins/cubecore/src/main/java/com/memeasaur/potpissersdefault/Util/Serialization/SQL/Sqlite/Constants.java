@@ -41,4 +41,26 @@ public class Constants {
             UPDATE logger_updates
             SET bukkit_inventory = NULL
             WHERE user_id = ?""";
+    // Cubecore start
+    public static final String RETURN_CURRENT_BALANCE = """
+            SELECT current_balance
+            FROM player_data
+            WHERE user_id = ?""";
+    public static final String UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE = """
+            UPDATE player_data
+            SET current_balance = current_balance - ?
+            WHERE user_id = ?
+              AND current_balance >= ?
+            RETURNING current_balance""";
+    public static final String UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE = """
+            UPDATE player_data
+            SET current_balance = current_balance + ?
+            WHERE user_id = ?
+            RETURNING current_balance""";
+    public static final String UPDATE_SET_CURRENT_BALANCE_RETURNING_NEW_BALANCE = """
+            UPDATE player_data
+            SET current_balance = ?
+            WHERE user_id = (SELECT id FROM users WHERE user_uuid = ?)
+            RETURNING current_balance""";
+    // Cubecore end
 }

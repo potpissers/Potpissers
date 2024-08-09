@@ -42,6 +42,8 @@ import static com.memeasaur.potpissersdefault.Classes.ScoreboardData.SCOREBOARD_
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.isMobDamageImmunityToggled;
 
+import java.util.Collection;
+
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_SUPPLY_DROP_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_SUPPLY_DROP_LOCKED_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_PUNISHMENTS_IP_HMAC_KEY;

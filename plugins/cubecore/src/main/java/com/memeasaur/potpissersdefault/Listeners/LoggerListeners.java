@@ -19,6 +19,10 @@ public class LoggerListeners implements Listener {
                     if (piglin.getPersistentDataContainer().has(KEY_PIGLIN_LOGGER) && !loggerDataCache.containsKey(piglin))
                         piglin.remove();
                 }
+//                case VILLAGER -> {
+////                    Villager villager = (Villager) entity;
+////                    villager.set
+//                }
             }
         }
     }

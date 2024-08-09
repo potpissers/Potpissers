@@ -5,9 +5,13 @@ import com.memeasaur.potpissersdefault.Classes.LoggerUpdate;
 import com.memeasaur.potpissersdefault.Classes.PlayerData;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import com.memeasaur.potpissersdefault.Classes.*;
+import org.bukkit.*;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -22,16 +26,40 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.TOTEM_C
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.PROTECTED_WARZONE_CLAIM;
+import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.*;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.TOTEM_CD;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
 
 public class EntityDeathListener implements Listener {
     @EventHandler
     void onEntityDeath(EntityDeathEvent e) {
+        // Cubecore start
+        EntityDamageEvent entityDamageEvent = e.getEntity().getLastDamageCause();
+        if (entityDamageEvent != null && entityDamageEvent.getDamageSource().getCausingEntity() instanceof Player p) {
+            LivingEntity entity = e.getEntity();
+            Map<Enchantment, Integer> enchantments = p.getInventory().getItemInMainHand().getEnchantments();
+            Object claim = getClaim(new ClaimCoordinate(entity.getLocation()));
+            if (enchantments.containsKey(Enchantment.LOOTING)) {
+                e.setDroppedExp(e.getDroppedExp() * getCubecoreLootingModifier(enchantments.get(Enchantment.LOOTING)));
+
+                if (entity.getType().equals(EntityType.ENDERMAN) && entity.getWorld().getEnvironment().equals(World.Environment.THE_END) &&
+                        (!claim.equals(PROTECTED_WARZONE_CLAIM))) {
+                    e.getDrops().clear();
+//                    e.getDrops().addAll(Bukkit.getLootTable(entityType.getKey()).populateLoot(new Random(), new LootContext.Builder(entity.getLocation()).build()));
+                    p.sendMessage(getDangerComponent("enderman looting drops disabled in outer end"));
+                }
+            }
+        }
+        // Cubecore end
         if (e.getEntity() instanceof Piglin piglin && piglin.getPersistentDataContainer().has(KEY_PIGLIN_LOGGER)) {
             e.getDrops().clear();
             e.setDroppedExp(0);
             if (loggerDataCache.getOrDefault(piglin, null) instanceof LoggerData loggerData) {
                 for (ItemStack is : loggerData.playerInventory)
-                    if (is != null && is.getType().equals(Material.TOTEM_OF_UNDYING)) {
+                    if (is != null && is.getType().equals(Material.TOTEM_OF_UNDYING) && loggerData.playerData.totemTimer.timer == 0) { // Cubecore
                         loggerData.doTotemLogger();
                         e.setCancelled(true); // TODO cancel eat?
                         e.setReviveHealth(1);

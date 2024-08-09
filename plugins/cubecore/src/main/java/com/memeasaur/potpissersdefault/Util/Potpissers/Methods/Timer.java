@@ -2,6 +2,7 @@ package com.memeasaur.potpissersdefault.Util.Potpissers.Methods;
 
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.Classes.ScoreboardClassItemTimer;
 import com.memeasaur.potpissersdefault.Classes.ScoreboardData;
 import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
 import net.kyori.adventure.text.Component;
@@ -48,8 +49,9 @@ public class Timer {
         }
         // Shulker cd end
     }
+
     // Scoreboard timers start
-    public static void handleScoreboardTimer(ScoreboardTimer scoreboardTimer, int cooldown, PlayerData data, UUID uuid, Integer sqliteId) {
+    public static void handleScoreboardTimer(ScoreboardTimer scoreboardTimer, int cooldown, PlayerData data, UUID uuid, Integer sqliteId) { // Cubecore
         final ScoreboardData scoreboardData = scoreboardTimer.scoreboardData;
         scoreboardTimer.timer += cooldown;
 
@@ -69,6 +71,14 @@ public class Timer {
                         scoreboardTimer.timer--;
                     if (scoreboardTimer.optionalSpamBuffer != null && scoreboardTimer.optionalSpamBuffer > 0)
                         scoreboardTimer.optionalSpamBuffer--;
+
+                    // Cubecore start
+                    if (scoreboardTimer instanceof ScoreboardClassItemTimer classTimer && classTimer.booster > 0) {
+                        classTimer.booster--;
+                        if (scoreboardTimer.timer > 0)
+                            scoreboardTimer.timer--;
+                    }
+                    // Cubecore end
                     Scoreboard scoreboard = getScoreboard(uuid);
                     if (scoreboard != null)
                         doScoreboardNumbers(scoreboard, scoreboardData, scoreboardTimer.timer);

@@ -41,11 +41,11 @@ public class EntityShootBowListener implements Listener {
                     }
                 }
             }
-//            if (aa instanceof Arrow arrow
-//                    && (!isLowForce || debuffEffects.contains(arrow.getBasePotionType()))) {
-//                handleTippedArrow(arrow, data, p, e, plugin);
-//            }
-//            handleKnockbackArrow(aa, data, e, p, plugin);
+            // Cubecore start
+//            PlayerData data = playerDataMap.get(p);
+//            if (data.cubecoreClass != null && data.cubecoreClass.equals(CLASS_CUBECORE_ARCHER))
+//                archerDistanceArrows.put(aa, aa.getLocation());
+            // Cubecore end
         }
     }
 }

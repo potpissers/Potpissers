@@ -1,6 +1,8 @@
 package com.memeasaur.potpissersdefault;
 
+import com.memeasaur.potpissersdefault.Classes.FactionData;
 import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.Classes.TeamType;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.json.JSONComponentSerializer;
 import org.bukkit.Bukkit;
@@ -15,6 +17,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.getOnlinePartyStream;
+import static com.memeasaur.potpissersdefault.Classes.FactionData.getOnlineFactions;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
@@ -55,9 +58,17 @@ public class PotpissersPluginMessageListener implements PluginMessageListener {
                         .forEach(party -> {
                             if (party.uuid.equals(partyUUID)) {
                                 party.allyCache.remove(partyArgUUID);
+                                // Cubecore start
+                                if (party instanceof FactionData factionData)
+                                    factionData.handleNameplateUpdate(partyArgUUID, TeamType.NEUTRAL); // TODO -> this should be solo/neutrals but whatever
+                                // Cubecore end
                             }
                             else if (party.uuid.equals(partyArgUUID)) {
                                 party.allyCache.remove(partyUUID);
+                                // Cubecore start
+                                if (party instanceof FactionData factionData)
+                                    factionData.handleNameplateUpdate(partyUUID, TeamType.NEUTRAL);
+                                // Cubecore end
                             }
                         });
             }
@@ -69,6 +80,10 @@ public class PotpissersPluginMessageListener implements PluginMessageListener {
                         .findAny()
                         .ifPresent(party -> {
                             party.enemyCache.remove(partyArgUUID);
+                            // Cubecore start
+                            if (party instanceof FactionData factionData && getOnlineFactions().anyMatch(facIter -> facIter.uuid.equals(partyArgUUID)))
+                                factionData.handleNameplateUpdate(partyArgUUID, TeamType.NEUTRAL);
+                            // Cubecore end
                         });
             }
             case PLUGIN_PARTY_ALLIER -> {
@@ -79,9 +94,18 @@ public class PotpissersPluginMessageListener implements PluginMessageListener {
                         .forEach(party -> {
                             if (party.uuid.equals(partyUUID)) {
                                 party.allyCache.add(partyArgUUID);
+                                // Cubecore start
+                                if (party instanceof FactionData factionData)
+                                    factionData.handleNameplateUpdate(partyArgUUID, TeamType.ALLY);
+                                // Cubecore end
                             }
                             else if (party.uuid.equals(partyArgUUID)) {
                                 party.allyCache.add(partyUUID);
+
+                                // Cubecore start
+                                if (party instanceof FactionData factionData)
+                                    factionData.handleNameplateUpdate(partyUUID, TeamType.ALLY);
+                                // Cubecore end
                             }
                         });
             }
@@ -93,6 +117,10 @@ public class PotpissersPluginMessageListener implements PluginMessageListener {
                         .findAny()
                         .ifPresent(party -> {
                             party.enemyCache.add(partyArgUUID);
+                            // Cubecore start
+                            if (party instanceof FactionData factionData && getOnlineFactions().anyMatch(facIteration -> facIteration.uuid.equals(partyArgUUID)))
+                                factionData.handleNameplateUpdate(partyArgUUID, TeamType.ENEMY);
+                            // Cubecore end
                         });
             }
             case PLUGIN_PARTY_DISBANDER -> {
