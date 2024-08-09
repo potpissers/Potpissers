@@ -21,4 +21,9 @@ public class Constants {
     // Spawn kit start
     public static final String DATA_SPAWN_KIT = "potpissers_spawn_kit";
     // Spawn kit end
+
+    // Cubecore start
+    public static final String DATA_CAPZONES = "cubecore_capzones";
+    public static final String DATA_CUBECORE_VILLAGER_UUIDS = "cubecore_villager_uuids";
+    // Cubecore end
 }

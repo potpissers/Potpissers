@@ -6,6 +6,9 @@ import com.memeasaur.potpissersdefault.Classes.PlayerData;
 import com.memeasaur.potpissersdefault.Classes.*;
 import com.memeasaur.potpissersdefault.Commands.*;
 import com.memeasaur.potpissersdefault.Commands.Claims.ClaimsOpCommands;
+import com.memeasaur.potpissersdefault.Commands.Cubecore.CubecoreCommands;
+import com.memeasaur.potpissersdefault.Commands.Cubecore.CubecoreOpCommands;
+import com.memeasaur.potpissersdefault.Commands.Cubecore.Koths.KothsOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Duels.DuelsTabCompleter;
 import com.memeasaur.potpissersdefault.Commands.CustomItemOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Kits.KitsCommands;
@@ -32,6 +35,10 @@ import com.memeasaur.potpissersdefault.Commands.Warps.WarpsTabExecutor;
 import com.memeasaur.potpissersdefault.Listeners.EntityDamageListener;
 import com.memeasaur.potpissersdefault.Listeners.PlayerLaunchProjectileListener;
 import org.bukkit.entity.*;
+import org.bukkit.entity.FishHook;
+import org.bukkit.entity.Piglin;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.ThrownPotion;
 import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
@@ -53,6 +60,7 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static com.memeasaur.potpissersdefault.Classes.PlayerData.JOIN_MESSAGES;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.RecipeUtils.doCubecoreRecipes;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.handleLootChestTask;
@@ -62,7 +70,7 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
 
 public final class PotpissersDefault extends JavaPlugin {
-    public static final String GAMEMODE_NAME = "hub";
+    public static final String GAMEMODE_NAME = "cubecore"; // Cubecore
     public static final String GAMEMODE_NAME_SUFFIX = "";
     public static final Server SERVER = Bukkit.getServer();
     public static final BukkitScheduler SCHEDULER = SERVER.getScheduler();
@@ -71,7 +79,7 @@ public final class PotpissersDefault extends JavaPlugin {
     public static Plugin plugin;
     public static FileConfiguration config;
 
-    public static boolean isExceptionShutdownable = true;
+    public static boolean isExceptionShutdownable = false; // Cubecore
 
     public static final HikariDataSource SQLITE_POOL;
     static {
@@ -87,6 +95,11 @@ public final class PotpissersDefault extends JavaPlugin {
     }
     public static final HikariDataSource POSTGRES_POOL;
     public static final List<Component> POTPISSERS_JOIN_MESSAGES;
+
+    // Cubecore start
+    public static final List<Component> CUBECORE_JOIN_MESSAGES;
+    public static final List<Component> CUBECORE_CLASSES_JOIN_MESSAGES;
+    // Cubecore end
     private static Component getJoinMessageComponent(ResultSet resultSet, String endpoint) throws SQLException {
         Component bold = getFocusComponent(resultSet.getString("tip_title")).decorate(TextDecoration.BOLD).decorate(TextDecoration.UNDERLINED).clickEvent(ClickEvent.openUrl("potpissers.com/" + endpoint));
         Component rest = getFocusComponent(":").decoration(TextDecoration.BOLD, false).appendNewline().append(Component.text(resultSet.getString("tip_message")));
@@ -99,6 +112,15 @@ public final class PotpissersDefault extends JavaPlugin {
     public static Integer sharpnessLimit;
     public static Integer powerLimit;
     public static Integer protectionLimit;
+
+    // Cubecore start
+    public static Integer bardRegenLevel;
+    public static Integer bardStrengthLevel;
+    public static Boolean isWeaknessEnabled;
+    public static Boolean isBardPassiveDebuffingEnabled;
+    public static final int bardRadius = 15;
+    public static final int rogueRadius = 3;
+    // Cubecore end
     static {
         try {
             Class.forName("org.postgresql.Driver"); // I'm not supposed to need this, but I do. probably because paper includes sqlite etc
@@ -111,14 +133,32 @@ public final class PotpissersDefault extends JavaPlugin {
             try (Connection connection = POSTGRES_POOL.getConnection(); Statement statement = connection.createStatement()) {
                 try (ResultSet resultSet = statement.executeQuery("SELECT * FROM get_tips()")) {
                     ArrayList<Component> potpissersJoinMessages = new ArrayList<>();
+
+                    // Cubecore start
+                    ArrayList<Component> cubecoreJoinMessages = new ArrayList<>();
+                    ArrayList<Component> cubecoreClassesJoinMessages = new ArrayList<>();
+                    // Cubecore end
                     System.out.println(resultSet.getMetaData());
                     while (resultSet.next()) {
                         switch (resultSet.getString("game_mode_name")) {
                             case "potpissers" ->
                                     potpissersJoinMessages.add(getJoinMessageComponent(resultSet, ""));
+
+                            // Cubecore start
+                            case "cubecore" ->
+                                    cubecoreJoinMessages.add(getJoinMessageComponent(resultSet, "hcf"));
+                            case "cubecore_classes" ->
+                                    cubecoreClassesJoinMessages.add(getJoinMessageComponent(resultSet, "hcf"));
+                            // Cubecore end
                         }
                     }
                     POTPISSERS_JOIN_MESSAGES = List.copyOf(potpissersJoinMessages);
+
+                    // Cubecore start
+                    CUBECORE_JOIN_MESSAGES = List.copyOf(cubecoreJoinMessages);
+                    CUBECORE_CLASSES_JOIN_MESSAGES = List.copyOf(cubecoreClassesJoinMessages);
+                    // TODO -> get line item lore
+                    // Cubecore end
                 }
 
                 try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT * FROM upsert_server_return_data(?, ?)")) {
@@ -133,6 +173,13 @@ public final class PotpissersDefault extends JavaPlugin {
                         sharpnessLimit = resultSet.getInt("sharpness_limit");
                         powerLimit = resultSet.getInt("power_limit");
                         protectionLimit = resultSet.getInt("protection_limit");
+
+                        // Cubecore start
+                        bardRegenLevel = resultSet.getInt("bard_regen_level");
+                        bardStrengthLevel = resultSet.getInt("bard_strength_level");
+                        isWeaknessEnabled = resultSet.getBoolean("is_weakness_enabled");
+                        isBardPassiveDebuffingEnabled = resultSet.getBoolean("is_bard_passive_debuffing_enabled");
+                        // Cubecore end
                     }
                 }
 
@@ -167,6 +214,9 @@ public final class PotpissersDefault extends JavaPlugin {
     public static CompletableFuture<Void> queueSaveClaimsTaskTask = CompletableFuture.completedFuture(null);
 
     public static final HashMap<String, CompletableFuture<Void>> serializationTasks = new HashMap<>(Map.ofEntries(
+            // Cubecore start
+            Map.entry("capZones", CompletableFuture.completedFuture(null)),
+            // Cubecore end
             Map.entry("arenas", CompletableFuture.completedFuture(null)),
             Map.entry("claimsBlocks", CompletableFuture.completedFuture(null)), // TODO impl
             Map.entry("publicWarps", CompletableFuture.completedFuture(null)),
@@ -209,16 +259,39 @@ public final class PotpissersDefault extends JavaPlugin {
     public static final HashMap<UUID, ItemStack> spawnCannonChestplates = new HashMap<>(); // TODO same as claimsBlockMap
     // SpawnCannon end
     // Strength/weakness start
-    public static final boolean IS_REVERTED_STRENGTH = false;
+    public static final boolean IS_REVERTED_STRENGTH = true; // Cubecore
     // Strength/weakness end
     // Sharpness/mace/trident start
-    public static final boolean IS_NETHERITE_SWORD_NERFED = false;
+    public static final boolean IS_NETHERITE_SWORD_NERFED = true; // Cubecore
     // Sharpness/mace/trident end
     // Spawn kit start
     public static ItemStack[] hubKit;
-    public static final boolean IS_JOIN_SPAWN_TELEPORT = true;
+    public static final boolean IS_JOIN_SPAWN_TELEPORT = false; // Cubecore
     // Spawn kit end
     public static final boolean IS_KIT_SERVER = true;
+
+    // Cubecore start
+    public static final int DEFAULT_KOTH_TIMER = 300;
+    public static Map<LocationCoordinate, Integer> capZones;
+    public static final Set<Integer> movementRestrictedKothsCache = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<UUID> raidableFactionsCache = Collections.newSetFromMap(new WeakHashMap<>());
+    public static boolean raidableFactionsCacheContains(UUID uuid) {
+        fetchPgCallNonnullT("{? = call get_dtr(?, ?)}", Types.REAL, new Object[]{POSTGRESQL_SERVER_ID, uuid}, Float.class)
+                .thenAccept(dtr -> {
+                    if (dtr < 0) // TODO -> 0 == raidable?
+                        raidableFactionsCache.add(uuid);
+                    else
+                        raidableFactionsCache.remove(uuid);
+                });
+        return raidableFactionsCache.contains(uuid);
+    }
+    public static void raidableFactionsCacheRemove(UUID uuid) {
+        raidableFactionsCache.remove(uuid);
+    }
+    public static final WeakHashMap<AbstractArrow, UUID> archerArrows = new WeakHashMap<>();
+    public static final WeakHashMap<ThrownPotion, UUID> rogueDebuffs = new WeakHashMap<>();
+    public static final Set<Block> chatOres = Collections.newSetFromMap(new WeakHashMap<>());
+    // Cubecore end
     @Override
     public void onEnable() {
         // Default start
@@ -229,6 +302,11 @@ public final class PotpissersDefault extends JavaPlugin {
 
         // Default start
         CompletableFuture.allOf(new CompletableFuture[]{
+
+                        // Cubecore start
+                        fetchBinaryFileObject(DATA_CAPZONES, Map.class)
+                                .thenAccept(optionalCapZones -> capZones = optionalCapZones.orElse(Map.of())),
+                        // Cubecore end
                         // Claims start
                         fetchBinaryFileObject(DATA_CLAIMS, ConcurrentHashMap.class)
                                 .thenAccept(optionalClaims -> optionalClaims
@@ -444,6 +522,32 @@ public final class PotpissersDefault extends JavaPlugin {
         getCommand("setspawnkit").setExecutor(potpissersOpCommands);
         // Spawn kit end
         pm.registerEvents(new PlayerItemConsumeListener(), this);
+
+        // Cubecore start
+        pm.registerEvents(new CubecoreListeners(), this);
+        pm.registerEvents(new EntityToggleGlideListener(), this);
+        pm.registerEvents(new PlayerArmorChangeListener(), this);
+        pm.registerEvents(new PlayerItemHeldListener(), this);
+        pm.registerEvents(new PlayerTeleportListener(), this);
+
+        CubecoreOpCommands cubecoreOpCommands = new CubecoreOpCommands();
+        for (String commandName : List.of("opplereset", "totemreset", "getcubecorearmor", "setbalance", "sellsign", "buysign", "adddtr", "setdtrfreeze", "setcubecorevillager", "handlecubecorespawnersdontusethis", "setbardregenlevel", "setbardstrengthlevel", "simulatekothcapture", "oprevive"))
+            getCommand(commandName).setExecutor(cubecoreOpCommands);
+        KothsOpCommands kothsOpCommands = new KothsOpCommands();
+        for (String commandName : List.of("claimkoth", "removekoth", "togglekoth", "setkothmaxtimer", "setkothminloot", "toggleactivekothpearlable", "claimcapzone", "unclaimcapzone"))
+            getCommand(commandName).setExecutor(kothsOpCommands);
+        for (String commandName : List.of("claimwarzone", "claimprotectedwarzone", "claimprotectedroad", "claimoverworldroad"))
+            getCommand(commandName).setExecutor(claimsOpCommands);
+        for (String commandName : List.of("faction", "stuck"))
+            getCommand(commandName).setExecutor(partyCommands);
+        getCommand("faction").setTabCompleter(partyTabCompleter);
+        CubecoreCommands cubecoreCommands = new CubecoreCommands();
+        for (String commandName : List.of("pay", "balance", "event", "classitems")) // TODO -> upstream event with KOTHs
+            getCommand(commandName).setExecutor(cubecoreCommands);
+
+        doCubecoreRecipes();
+
+        // Cubecore end
 
         new BukkitRunnable() {
             @Override

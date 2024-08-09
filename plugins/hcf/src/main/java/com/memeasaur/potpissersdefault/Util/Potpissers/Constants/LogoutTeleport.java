@@ -24,4 +24,9 @@ public class LogoutTeleport {
     // Shulker cd start
     public static final int LONG_LOGOUT_TIMER = 180;
     // Shulker cd end
+
+    // Cubecore start
+    public static final String STRING_F_HOME = "/f home in ";
+    public static final String STRING_F_STUCK = "/f stuck in ";
+    // Cubecore end
 }

@@ -1,10 +1,14 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
 import com.memeasaur.potpissersdefault.Classes.*;
+import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
+import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
+import org.bukkit.block.CreatureSpawner;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.Piglin;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -16,6 +20,7 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
+import org.bukkit.event.entity.SpawnerSpawnEvent;
 
 import java.util.Iterator;
 import java.util.List;
@@ -24,6 +29,7 @@ import java.util.UUID;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_CUBECORE_SPAWNER;
 
 public class ClaimListeners implements Listener {
     @EventHandler
@@ -57,18 +63,26 @@ public class ClaimListeners implements Listener {
 
         duelEntities.put(item, duelTracker);
     }
+    // Cubecore start
+    @EventHandler // TODO -> cubecorelisteners
+    void onSpawnerSpawn(SpawnerSpawnEvent e) {
+        if (e.getSpawner() instanceof CreatureSpawner creatureSpawner && PLACEABLE_CLAIMS.contains(getClaim(new ClaimCoordinate(creatureSpawner.getLocation())))
+                && creatureSpawner.getPersistentDataContainer().has(KEY_CUBECORE_SPAWNER))
+            e.setCancelled(true); // TODO players can just leave faction and temp claim
+    }
+    // Cubecore end
     @EventHandler
     void onBlockExplosion(BlockExplodeEvent e) {
-        handleClaimExplosion(e.blockList());
+        handleClaimExplosion(e.blockList(), null); // Cubecore TODO -> track who placed (?)
     }
     @EventHandler
     void onEntityExplosion(EntityExplodeEvent e) {
-        handleClaimExplosion(e.blockList());
+        handleClaimExplosion(e.blockList(), e.getEntity() instanceof Player p ? playerDataCache.get(p) : e.getEntity() instanceof Piglin piglin && loggerDataCache.get(piglin) instanceof LoggerData loggerData ? loggerData.playerData : null);
     }
     @EventHandler
     void onBlockBurn(BlockBurnEvent e) {
         Block block = e.getBlock();
-        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)))) {
+        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), null)) { // Cubecore
             LocationCoordinate blockCoordinate = new LocationCoordinate(block);
             if (claimsBlocks.containsKey(blockCoordinate))
                 claimsBlocks.get(blockCoordinate)[0] = CLAIM_BLOCK_TIMER;
@@ -81,14 +95,14 @@ public class ClaimListeners implements Listener {
     @EventHandler
     void onFireMove(BlockIgniteEvent e) {
         Block block = e.getBlock();
-        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)))
+        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), null) // Cubecore
                 && !claimsBlocks.containsKey(new LocationCoordinate(block)))
             e.setCancelled(true);
     }
     @EventHandler
     void onMobChangeBlock(EntityChangeBlockEvent e) {
         Block block = e.getBlock();
-        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)))) {
+        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), e.getEntity() instanceof Player player ? playerDataCache.get(player) : e.getEntity() instanceof Piglin piglin && loggerDataCache.get(piglin) instanceof LoggerData loggerData ? loggerData.playerData : null)) { // Cubecore
             LocationCoordinate blockCoordinate = new LocationCoordinate(block);
             if (claimsBlocks.containsKey(blockCoordinate))
                 claimsBlocks.get(blockCoordinate)[0] = CLAIM_BLOCK_TIMER;
@@ -103,7 +117,7 @@ public class ClaimListeners implements Listener {
         if (!e.getPlayer().getGameMode().isInvulnerable()) {
             Block block = e.getBlock();
             Object blockClaim = getClaim(new ClaimCoordinate(block));
-            if (isUnbreakableClaim(blockClaim)) {
+            if (isUnbreakableClaim(blockClaim, playerDataCache.get(e.getPlayer()))) { // Cubecore TODO -> upstream Player player =
                 e.setCancelled(true);
                 return;
             }
@@ -115,7 +129,7 @@ public class ClaimListeners implements Listener {
         if (!e.getPlayer().getGameMode().isInvulnerable()) {
             Block block = e.getBlock();
             Object blockClaim = getClaim(new ClaimCoordinate(block));
-            if (isUnbreakableClaim(blockClaim)) {
+            if (isUnbreakableClaim(blockClaim, playerDataCache.get(e.getPlayer()))) { // Cubecore TODO ^
                 e.setCancelled(true);
                 return;
             }
@@ -128,11 +142,11 @@ public class ClaimListeners implements Listener {
             e.setCancelled(true);
     }
 
-    void handleClaimExplosion(List<Block> blockList) {
+    void handleClaimExplosion(List<Block> blockList, PlayerData data) { // Cubecore
         Iterator<Block> blockIterator = blockList.iterator();
         while (blockIterator.hasNext()) {
             Block block = blockIterator.next();
-            if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)))) {
+            if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), data)) { // Cubecore
                 LocationCoordinate blockCoordinate = new LocationCoordinate(block);
                 if (claimsBlocks.containsKey(blockCoordinate))
                     claimsBlocks.get(blockCoordinate)[0] = CLAIM_BLOCK_TIMER;

@@ -3,6 +3,7 @@ package com.memeasaur.potpissersdefault.Listeners;
 import com.memeasaur.potpissersdefault.Classes.*;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Pose;
 import org.bukkit.event.EventHandler;
@@ -12,6 +13,8 @@ import org.bukkit.util.Vector;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
 import java.nio.charset.StandardCharsets;
+import java.sql.Types;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
@@ -21,6 +24,7 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.worldBorderRadiu
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleTimerCancel;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 
 public class PlayerMoveListener implements Listener {
     @EventHandler
@@ -91,12 +95,20 @@ public class PlayerMoveListener implements Listener {
                         ? CompletableFuture.completedFuture(getNormalComponent(stringName))
                         : data.currentClaim instanceof Integer postgresInteger
                         ? fetchArenaComponent(postgresInteger)
+                        : data.currentClaim instanceof UUID factionUUID // Cubecore
+                        // Cubecore start
+                        ? fetchFactionComponent(factionUUID)
                         : null;
+                // Cubecore end
                 (toClaim instanceof String stringName
                         ? CompletableFuture.completedFuture(getNormalComponent(stringName))
                         : toClaim instanceof Integer postgresInteger
                         ? fetchArenaComponent(postgresInteger)
+                        : toClaim instanceof UUID factionUUID // Cubecore
+                        // Cubecore start
+                        ? fetchFactionComponent(factionUUID)
                         : null)
+                        // Cubecore end
                         .thenAccept(enterClaimComponent -> futureExitClaimComponent
                                 .thenAccept(exitClaimComponent ->
                                         p.sendMessage(
@@ -106,6 +118,14 @@ public class PlayerMoveListener implements Listener {
                                         )));
                 data.currentClaim = toClaim;
             }
+            // Cubecore start
+            if (!p.getGameMode().isInvulnerable() && capZones.get(new LocationCoordinate(location)) instanceof Integer postgresId)
+                fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM update_koths_capper_return_optional_data(?, ?)", new Object[]{postgresId, data.uuid})
+                        .thenAccept(optionalDict -> optionalDict // TODO -> get starting max time (?)
+                                .ifPresent(dict -> new ActiveKothData(data, p, (String) dict.get("name"), (Integer) dict.get("max_timer"), postgresId)));
+            else if (data.activeKothData instanceof ActiveKothData activeKothData)
+                activeKothData.doKnock(data, p.getKiller());
+            // Cubecore end
             // Claims end
 
             // ServerWarping start
@@ -124,6 +144,10 @@ public class PlayerMoveListener implements Listener {
             handleTimerCancel(data, p);
         }
         // Logout end
+        // Cubecore start
+        if (data.isPlayerAttackAirborne && ((LivingEntity) p).isOnGround())
+            data.isPlayerAttackAirborne = false;
+        // Cubecore end
     }
     CompletableFuture<Component> fetchArenaComponent(Integer postgresInteger) {
         return fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM get_arena_data(?)", new Object[]{postgresInteger})
@@ -135,4 +159,12 @@ public class PlayerMoveListener implements Listener {
                                         .append(Component.text(")"))
                         ));
     }
+
+    // Cubecore start
+    CompletableFuture<Component> fetchFactionComponent(UUID postgresUUID) {
+        return fetchPgCallNonnullT("{? = call get_faction_name(?, ?)}", Types.VARCHAR, new Object[]{postgresUUID, POSTGRESQL_SERVER_ID}, String.class)
+                .thenCompose(factionName ->
+                        CompletableFuture.completedFuture(getFocusComponent(factionName)));
+    }
+    // Cubecore end
 }

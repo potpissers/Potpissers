@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.getOnlinePlayerNamesList;
@@ -19,6 +20,15 @@ public class PartyTabCompleter implements TabCompleter {
                 case "party" -> {
                     return handlePartyCompletes(strings);
                 }
+
+                // Cubecore start
+                case "faction" -> {
+                    ArrayList<String> completes = new ArrayList<>(handlePartyCompletes(strings));
+                    completes.addAll(handleFactionCompletes(strings));
+                    return completes;
+                }
+                // Cubecore end
+
             }
         }
         return List.of();
@@ -59,4 +69,21 @@ public class PartyTabCompleter implements TabCompleter {
         }
         return List.of();
     }
+    // Cubecore start
+    List<String> handleFactionCompletes(String[] strings) {
+        switch (strings.length) {
+            case 1 -> {
+                return List.of("claimchunk"
+                        , "claim"
+                        , "home"
+                        , "sethome"
+                        , "rename"
+                        , "deposit"
+                        , "withdraw"
+                        , "unclaimall");
+            }
+        }
+        return List.of();
+    }
+    // Cubecore end
 }

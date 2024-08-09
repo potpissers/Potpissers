@@ -13,6 +13,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
+import static com.memeasaur.potpissersdefault.Classes.FactionData.fetchExistingFactionUUID;
 import static com.memeasaur.potpissersdefault.Classes.NetworkPartyData.fetchExistingNetworkPartyUUID;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
@@ -26,13 +27,30 @@ public abstract class AbstractPartyData extends AbstractData { // TODO -> implem
                 .flatMap(PlayerData::getCurrentParties)
                 .distinct();
     }
-    public static CompletableFuture<Optional<UUID>> fetchOptionalMainPartyUUID(UUID playerUUID) { // TODO -> this should get the main party, then secondary
+    public static CompletableFuture<Optional<UUID>> fetchOptionalMainPartyUUID(UUID playerUUID) {
         CompletableFuture<Optional<UUID>> futureOptionalNetworkPartyUUID = fetchExistingNetworkPartyUUID(playerUUID);
+
+        // Cubecore start
+        return fetchExistingFactionUUID(playerUUID).thenCompose(optional -> {
+            if (optional.isPresent())
+                return CompletableFuture.completedFuture(optional);
+            else
+        // Cubecore end
         return futureOptionalNetworkPartyUUID; // !
+            // Cubecore start
+        });
+        // Cubecore end
     }
     public static CompletableFuture<String> fetchNonnullPartyName(UUID partyUuid) {
         CompletableFuture<Optional<UUID>> futureOptionalPartyLeaderUUID = fetchPgCallOptionalT("{? = call get_party_leader_uuid(?)}", Types.OTHER, new Object[]{partyUuid}, UUID.class);
 
+        // Cubecore start
+        return fetchPgCallOptionalT("{? = call get_faction_name(?, ?)}", Types.VARCHAR, new Object[]{partyUuid, POSTGRESQL_SERVER_ID}, String.class)
+                .thenCompose(optional -> {
+                    if (optional.isPresent())
+                        return CompletableFuture.completedFuture(optional.get());
+                    else
+        // Cubecore end
         return futureOptionalPartyLeaderUUID
                 .thenCompose(optionalLeaderUuid -> {
                     if (optionalLeaderUuid.isPresent())
@@ -40,6 +58,9 @@ public abstract class AbstractPartyData extends AbstractData { // TODO -> implem
                     else
                         return CompletableFuture.completedFuture("null");
                 });
+                    // Cubecore start
+                });
+        // Cubecore end
     }
     public static void executeNetworkPartyMessage(UUID partyUUID, CompletableFuture<String> futurePartyName, Component msg) {
         futurePartyName.thenAccept(partyName ->

@@ -20,6 +20,11 @@ public class FightTracker extends StatTracker {
     public final Set<PlayerFightTracker> party2Allies = Collections.newSetFromMap(new WeakHashMap<>());
 
     final WeakHashMap<AbstractPartyData, WeakHashMap<Player, PlayerFightTracker>> players = new WeakHashMap<>();
+    // Cubecore start
+    public boolean fightPartiesContains(UUID uuid) {
+        return players.keySet().stream().anyMatch(party -> party.uuid.equals(uuid));
+    }
+    // Cubecore end
 
     public FightTracker(Player p1, PlayerData data1, Player p2, PlayerData data2) {
         new PlayerFightTracker(data1, data1.getActiveMutableParty()[0], this, p1);

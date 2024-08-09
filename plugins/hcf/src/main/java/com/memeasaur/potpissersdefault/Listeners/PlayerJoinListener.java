@@ -1,6 +1,7 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
-import com.memeasaur.potpissersdefault.Classes.*;
+import com.memeasaur.potpissersdefault.Classes.LoggerData;
+import com.memeasaur.potpissersdefault.Classes.PlayerData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Sound;

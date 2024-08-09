@@ -121,6 +121,29 @@ public class ClaimsOpCommands implements CommandExecutor {
                     doClaimPosSet(p, playerDataCache.get(p).claimPos2);
                     return true;
                 }
+
+                // Cubecore start
+                case "claimwarzone" -> {
+                    PlayerData data = playerDataCache.get(p);
+                    handleOpClaimArea(p, data.claimPos1, data.claimPos2, WARZONE_CLAIM);
+                    return true;
+                }
+                case "claimprotectedwarzone" -> {
+                    PlayerData data = playerDataCache.get(p);
+                    handleOpClaimArea(p, data.claimPos1, data.claimPos2, PROTECTED_WARZONE_CLAIM);
+                    return true;
+                }
+                case "claimprotectedroad" -> {
+                    PlayerData data = playerDataCache.get(p);
+                    handleOpClaimArea(p, data.claimPos1, data.claimPos2, PROTECTED_ROAD_CLAIM);
+                    return true;
+                }
+                case "claimoverworldroad" -> {
+                    PlayerData data = playerDataCache.get(p);
+                    handleOpClaimArea(p, data.claimPos1, data.claimPos2, OVERWORLD_ROAD_CLAIM);
+                    return true;
+                }
+                // Cubecore end
             }
         }
         return false;

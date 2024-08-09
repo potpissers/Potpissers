@@ -22,6 +22,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
+import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.executeNetworkPartyMessage;
+import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
 import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getLogoutTeleportTimer;
 import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.handleLogoutTeleport;
@@ -36,6 +38,14 @@ public class PlayerQuitListener implements Listener {
         p.getAttribute(Attribute.ARMOR).setBaseValue(0);
         if (data == null)
             return;
+
+        // Cubecore start // TODO -> upstream this?
+        if (!p.isOp()) {
+            data.getCurrentParties()
+                    .forEach(party -> executeNetworkPartyMessage(party.uuid, fetchNonnullPartyName(party.uuid), e.quitMessage()));
+            e.quitMessage(null);
+        }
+        // Cubecore end
 
         if (!p.getGameMode().isInvulnerable() && data.logoutTeleportTimer < getLogoutTeleportTimer(data)) { // Logout, Claims)
             Location location = p.getLocation();
