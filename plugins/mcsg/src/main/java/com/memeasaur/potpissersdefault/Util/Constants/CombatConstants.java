@@ -1,5 +1,8 @@
 package com.memeasaur.potpissersdefault.Util.Constants;
 
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -19,4 +22,9 @@ public class CombatConstants {
     public static final int GRAPPLE_CD = 12;
     public static final int KNOCKBACK_CD = 4;
     // Grapple end
+    // Movement cd start
+    public static PotionEffect getCombatGlow(int duration) {
+        return new PotionEffect(PotionEffectType.GLOWING, duration, 0);
+    }
+    // Movement cd end
 }
