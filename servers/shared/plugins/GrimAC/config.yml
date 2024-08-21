@@ -66,23 +66,23 @@ Simulation:
 
 # Checks to see if a player entered a block during a movement
 Phase:
-  setbackvl: 1 # Glitching into blocks can allow wall climbing, plus this check is relatively stable
+  setbackvl: 0 # Glitching into blocks can allow wall climbing, plus this check is relatively stable
   decay: 0.005
 
 AirLiquidPlace:
   cancelvl: 0
 
 FabricatedPlace:
-  cancelvl: 5
+  cancelvl: 0
 
 FarPlace:
-  cancelvl: 5
+  cancelvl: 0
 
 PositionPlace:
-  cancelvl: 5
+  cancelvl: 0
 
 RotationPlace:
-  cancelvl: 5
+  cancelvl: 0
 
 # Prediction-based no slow check
 # Grim accounts for buggy netcode here... hard to false even when spamming right click and offhand button
@@ -93,7 +93,7 @@ NoSlowA:
   # Flags by 0.03-0.2 consistently with NoSlow on
   threshold: 100
   # Setback fast on the first item to remove any advantage NoSlow gives
-  setbackvl: 5
+  setbackvl: 0
   # Decay's when the player uses an item AND is slowed by it
   decay: 0.05
 
@@ -114,10 +114,10 @@ Knockback:
 
 Explosion:
   threshold: 0.001
-  setbackvl: 3
+  setbackvl: 0
 
 TimerA:
-  setbackvl: 10
+  setbackvl: 0
   # Milliseconds that the player can accumulate for later use when they fall behind
   # Could potentially allow 1.8 fast use/fast heal/fast bow bypasses if set too high, 120 ms seems like a good balance
   drift: 120
@@ -133,10 +133,10 @@ NegativeTimer:
 # Same check method as TimerA, but for vehicles
 TimerVehicle:
   # Target 1.005 timer
-  setbackvl: 10
+  setbackvl: 0
 
 EntityControl:
-  setbackvl: 25
+  setbackvl: 0
 
 Reach:
   # How much should we expand hitboxes by? 0.0005 should detect 3.0005+ reach

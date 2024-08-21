@@ -113,7 +113,7 @@ permission:
   # Whether the specific bypass permissions should be enabled
   per-check-bypass-permission: false
   # If set to 'true', all the bypass permissions are disabled
-  disable-all-bypass-permissions: false
+  disable-all-bypass-permissions: true
 
 ## Violation reset
 violation:
@@ -156,7 +156,7 @@ geyser-hook:
 
 ## The update checker will let you know if a newer version is available
 update-checker:
-  enabled: false
+  enabled: true
   notification:
     console:
       enabled: false
