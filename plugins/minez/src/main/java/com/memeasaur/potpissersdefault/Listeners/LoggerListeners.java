@@ -8,6 +8,8 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 
 import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.loggerDataCache;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_ANIMAL;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KOLLUSION_PASSIVE_MOBS;
 
 public class LoggerListeners implements Listener {
     @EventHandler
@@ -20,6 +22,10 @@ public class LoggerListeners implements Listener {
                         piglin.remove();
                 }
             }
+            // Kollusion start
+            if (KOLLUSION_PASSIVE_MOBS.contains(entity.getType()) && !entity.getPersistentDataContainer().has(KEY_KOLLUSION_ANIMAL))
+                entity.remove();
+            // Kollusion end
         }
     }
 }

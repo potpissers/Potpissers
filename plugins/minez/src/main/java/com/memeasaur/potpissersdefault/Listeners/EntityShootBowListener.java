@@ -1,15 +1,22 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.FireworkEffect;
+import org.bukkit.Material;
 import org.bukkit.entity.AbstractArrow;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import static com.memeasaur.potpissersdefault.Listeners.PlayerInteractListener.doEnchantmentUpdate;
+import java.util.List;
+
 import static com.memeasaur.potpissersdefault.PotpissersDefault.plugin;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.powerLimit;
 import static org.bukkit.enchantments.Enchantment.POWER;
@@ -40,6 +47,22 @@ public class EntityShootBowListener implements Listener {
                         }.runTaskTimer(plugin, 3L, 1L);
                     }
                 }
+                // Kollusion start
+                case FIREWORK_ROCKET -> {
+                    Firework firework = (Firework) e.getProjectile();
+                    FireworkMeta fireworkMeta = firework.getFireworkMeta();
+                    fireworkMeta.addEffects(List.of(
+                            FireworkEffect.builder().build(),
+                            FireworkEffect.builder().build(),
+                            FireworkEffect.builder().build(),
+                            FireworkEffect.builder().build(),
+                            FireworkEffect.builder().build(),
+                            FireworkEffect.builder().build(),
+                            FireworkEffect.builder().build()
+                    ));
+                    firework.setFireworkMeta(fireworkMeta);
+                }
+                // Kollusion end
             }
 //            if (aa instanceof Arrow arrow
 //                    && (!isLowForce || debuffEffects.contains(arrow.getBasePotionType()))) {

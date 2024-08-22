@@ -2,6 +2,7 @@ package com.memeasaur.potpissersdefault.Listeners;
 
 import com.memeasaur.potpissersdefault.Classes.*;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
@@ -24,6 +25,7 @@ import java.util.UUID;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionShulkers;
 
 public class ClaimListeners implements Listener {
     @EventHandler
@@ -31,6 +33,12 @@ public class ClaimListeners implements Listener {
         for (Entity entity : e.getEntities()) {
             if (lootChestItems.contains(entity))
                 entity.remove();
+
+            // Kollusion start
+            else if (entity instanceof Item && entity.getTicksLived() > 0) {
+                entity.setTicksLived(entity.getTicksLived() * 2);
+            } // TODO this double ticks sometimes for some reason, no clue why. I can't even reproduce it
+            // Kollusion end
         }
     }
 
@@ -48,6 +56,13 @@ public class ClaimListeners implements Listener {
     void onPlayerDropItem(PlayerDropItemEvent e) {
         if (playerDataCache.get(e.getPlayer()).playerFightTracker instanceof PlayerFightTracker playerFightTracker && playerFightTracker.statTracker instanceof DuelTracker duelTracker)
             handleDuelItemDrop(e.getItemDrop(), duelTracker);
+
+        // Kollusion start
+        if (e.getItemDrop().getItemStack().getType().equals(Material.SHULKER_BOX)) {
+            Player player = e.getPlayer();
+            handleKollusionShulkers(player, playerDataCache.get(player));
+        }
+        // Kollusion end
     }
     void handleDuelItemDrop(Item item, DuelTracker duelTracker) {
         item.setVisibleByDefault(false);

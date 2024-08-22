@@ -15,6 +15,8 @@ import java.sql.Types;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
+import org.bukkit.Material;
+import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.*;
 
@@ -40,14 +42,14 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.hand
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.fetchBukkitObject;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchChatRankName;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchNullableChatPrefix;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchUserIsBandit;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
 
 public class PlayerData extends AbstractData {
     public final Integer sqliteId; // TODO -> refactor ALL_CAPS
     public boolean frozen;
 
-    public static final List<Component> JOIN_MESSAGES = POTPISSERS_JOIN_MESSAGES;
+    public static final List<Component> JOIN_MESSAGES = Stream.concat(POTPISSERS_JOIN_MESSAGES.stream(), KOLLUSION_JOIN_MESSAGES.stream()).toList(); // Kollusion
     public transient final HashSet<Component> unViewedTipsCache = new HashSet<>(JOIN_MESSAGES);
 
     // Tag + logout start
@@ -147,6 +149,19 @@ public class PlayerData extends AbstractData {
     public final ScoreboardTimer totemTimer;
     // Reverted opple end
 
+    // Kollusion start
+    public final ScoreboardTimer speedPotTimer;
+    public final ScoreboardTimer shearTimer;
+    public float hydrationExhaustion;
+    public Integer zombieSicknessTimer;
+    public Set<int[]> bleedingTimers = Collections.newSetFromMap(new WeakHashMap<>());
+    public Set<int[]> sugarSlownessTimers = Collections.newSetFromMap(new WeakHashMap<>());
+
+    public transient EnumSet<Material> currentHealKitBuffs = EnumSet.noneOf(Material.class);
+    public transient Integer currentHealKitBuffsTimer = null;
+    public transient PotionEffect shulkerSlowness = null;
+    // Kollusion end
+
     public static CompletableFuture<PlayerData> handlePlayerLogin(UUID uuid, Player p, String playerAddress) {
         CompletableFuture<PlayerData> futurePlayerData = new CompletableFuture<>();
 
@@ -202,6 +217,19 @@ public class PlayerData extends AbstractData {
         // Shulker cd end
         this.hostAddress = playerAddress;
 
+        // Kollusion start
+        this.speedPotTimer = new ScoreboardTimer(ScoreboardData.SPEED_POT, (int) resultDict.get("speed_pot_cd"), null, this, uuid, sqliteId);
+        this.shearTimer = new ScoreboardTimer(ScoreboardData.SHEARS, (int) resultDict.get("shear_cd"), null, this, uuid, sqliteId);
+        this.zombieSicknessTimer = (Integer) resultDict.getOrDefault("zombie_sickness_timer", null);
+        this.hydrationExhaustion = ((Double) resultDict.get("hydration_exhaustion")).floatValue();
+
+//        for (int timer : (int[]) resultDict.get("bleeding_timers"))
+//            bleedingTimers.add(new int[]{timer});
+//
+//        for (int timer : (int[]) resultDict.get("sugar_slowness_timers"))
+//            sugarSlownessTimers.add(new int[]{timer}); // TODO impl
+        // Kollusion end
+
         SCHEDULER.runTaskLater(plugin, () ->
                 p.sendMessage(getFocusComponent("discord: ").append(Component.text("https://discord.gg/Cqnvktf7EF").clickEvent(ClickEvent.openUrl("https://discord.gg/Cqnvktf7EF")).decorate(TextDecoration.UNDERLINED))
                 ), RANDOM.nextLong(600, 1800)); // TODO -> make method + make youtube/reddit etc work
@@ -212,8 +240,8 @@ public class PlayerData extends AbstractData {
             handleCombatTag(this, combatTag);
         // Logout + tag end
         // Reverted opple start
-        this.oppleTimer = new ScoreboardTimer(ScoreboardData.OPPLE, (int) resultDict.get("opple_cd"), 0, this, uuid, sqliteId);
-        this.totemTimer = new ScoreboardTimer(ScoreboardData.TOTEM, (int) resultDict.get("totem_cd"), 0, this, uuid, sqliteId);
+        this.oppleTimer = speedPotTimer; // Kollusion
+        this.totemTimer = speedPotTimer; // Kollusion
         // Reverted opple end
         // Nameplates start
         for (Map.Entry<String, NamedTextColor> entry : CHAT_RANK_COLORS.entrySet()) {
@@ -222,29 +250,64 @@ public class PlayerData extends AbstractData {
 
             scoreboard.registerNewTeam(chatRankName).color(chatRankColor);
 
-            // Hub nameplates start
-            for (ChatPrefix chatPrefix : ChatPrefix.values()) {
-                Team team = scoreboard.registerNewTeam(chatPrefix.name() + chatRankName);
+            // Kollusion start
+//            // Hub nameplates start
+//            for (ChatPrefix chatPrefix : ChatPrefix.values()) {
+//                Team team = scoreboard.registerNewTeam(chatPrefix.name() + chatRankName);
+//                team.color(chatRankColor);
+//                team.prefix(Component.text("<", NamedTextColor.WHITE).append(chatPrefix.component).append(Component.text("> ", NamedTextColor.WHITE)));
+//            }
+//            // Hub nameplates end
+            {
+                Team team = scoreboard.registerNewTeam(chatRankName + "BANDIT");
                 team.color(chatRankColor);
-                team.prefix(Component.text("<", NamedTextColor.WHITE).append(chatPrefix.component).append(Component.text("> ", NamedTextColor.WHITE)));
+                team.suffix(getDangerComponent(" [").append(Component.text("bandit", NamedTextColor.WHITE).append(Component.text("]", NamedTextColor.RED))));
             }
-            // Hub nameplates end
+            {
+                Team team = scoreboard.registerNewTeam(chatRankName + "RED_BANDIT");
+                team.color(chatRankColor);
+                team.suffix(getDangerComponent(" [bandit]"));
+            }
+            // Kollusion end
         }
+
+        // Kollusion start
+        CompletableFuture<Integer> futureKillStreak = fetchCurrentKillStreak();
+        CompletableFuture<Boolean> futureIsBandit = fetchUserIsBandit(uuid, p.getAddress().getAddress().getHostAddress());
+        // Kollusion end
         fetchChatRankName(uuid)
                 .thenAccept(chatRankName -> {
                     try {
 
                         // Hub nameplates start
-                        fetchNullableChatPrefix(uuid)
-                                .thenAccept(nullableChatPrefix -> {
-                                    String teamName = nullableChatPrefix != null
-                                            ? nullableChatPrefix + chatRankName
-                                            : chatRankName;
-                                    for (Player playerIteration : Bukkit.getOnlinePlayers()) {
-                                        playerIteration.getScoreboard().getTeam(teamName).addPlayer(p);
-                                        scoreboard.getTeam(playerIteration.getScoreboard().getEntityTeam(playerIteration).getName()).addPlayer(playerIteration);
-                                    }
-                                });
+                        // Kollusion start // TODO -> use donation badge prefix
+//                        fetchNullableChatPrefix(uuid)
+//                                .thenAccept(nullableChatPrefix -> {
+//                                    String teamName = nullableChatPrefix != null
+//                                            ? nullableChatPrefix + chatRankName
+//                                            : chatRankName;
+//                                    for (Player playerIteration : Bukkit.getOnlinePlayers()) {
+//                                        playerIteration.getScoreboard().getTeam(teamName).addPlayer(p);
+//                                        scoreboard.getTeam(playerIteration.getScoreboard().getEntityTeam(playerIteration).getName()).addPlayer(playerIteration);
+//                                    }
+//                                });
+                        futureIsBandit
+                                .thenAccept(isBandit -> (isBandit
+                                        ? futureKillStreak
+                                        .thenCompose(killStreak -> {
+                                            if (killStreak < 5)
+                                                return CompletableFuture.completedFuture(chatRankName + "BANDIT");
+                                            else
+                                                return CompletableFuture.completedFuture(chatRankName + "RED_BANDIT");
+                                        })
+                                        : CompletableFuture.completedFuture(chatRankName))
+                                        .thenAccept(nameTagTeam -> {
+                                            for (Player playerIteration : Bukkit.getOnlinePlayers()) {
+                                                playerIteration.getScoreboard().getTeam(nameTagTeam).addPlayer(p);
+                                                scoreboard.getTeam(playerIteration.getScoreboard().getEntityTeam(playerIteration).getName()).addPlayer(playerIteration);
+                                            }
+                                        }));
+                        // Kollusion end
                         // Hub nameplates end
                     } catch (Exception ex) {
                         handlePotpissersExceptions(null, ex);
@@ -275,6 +338,16 @@ public class PlayerData extends AbstractData {
         if (resultDict.get("health") instanceof Double health) {
             if (health == 0)
                 loggerUpdateDeadPlayers.add(p);
+
+            // Kollusion end
+            else {
+                Component loginMessage = getDangerComponent("a player has appeared nearby");
+                for (Player playerIteration : p.getLocation().getNearbyPlayers(72)) {
+                    Component localDistance = Component.text(" [" + Math.round(p.getLocation().distance(playerIteration.getLocation())) + "]").color(NamedTextColor.WHITE);
+                    playerIteration.sendMessage(loginMessage.append(localDistance));
+                }
+            }
+            // Kollusion end
             p.setHealth(health);
         }
         if (resultDict.get("bukkit_location") instanceof byte[] bytes) // TODO health != null && bukkit_location == null would be a problem, shouldn't be possible

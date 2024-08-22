@@ -1,6 +1,12 @@
 package com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite;
 
 public class Constants {
+    // Kollusion start
+    public static final String RETURN_PLAYER_IS_POTENTIAL_BANDIT = """
+            SELECT is_potential_bandit
+            FROM player_data
+            WHERE user_id = ?""";
+    // Kollusion end
     public static final String RETURN_PLAYER_DATA_LOGGER_UPDATE = """
             SELECT pd.*, lu.health, lu.bukkit_location, lu.bukkit_inventory
             FROM users

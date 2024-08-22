@@ -4,14 +4,19 @@ import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.ShulkerBox;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.persistence.PersistentDataType;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_SMALL_BAG;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.getSmallBagGlass;
 
 public class BlockPlaceListener implements Listener {
     @EventHandler
@@ -22,7 +27,7 @@ public class BlockPlaceListener implements Listener {
             Object blockClaim = getClaim(new ClaimCoordinate(block));
             if (isUnbreakableClaim(blockClaim)) {
                 Material blockType = block.getType();
-                int timerDuration = CLAIM_BLOCK_TIMER;
+                int timerDuration = blockType.equals(Material.OAK_BUTTON) ? 30 : CLAIM_BLOCK_TIMER; // Kollusion
                 if (blockClaim.equals(SPAWN_CLAIM)) {
                     if (!SHULKER_BOXES.contains(blockType)) {
                         e.setCancelled(true);
@@ -40,7 +45,20 @@ public class BlockPlaceListener implements Listener {
                         handleClaimBlockTask(block, timerDuration, Material.AIR);
                 }
             }
-
         }
+        // Kollusion start
+        if (e.getItemInHand().getPersistentDataContainer().has(KEY_KOLLUSION_SMALL_BAG)) {
+            ShulkerBox shulkerBox = (ShulkerBox) e.getBlockPlaced().getState();
+            shulkerBox.getPersistentDataContainer().set(KEY_KOLLUSION_SMALL_BAG, PersistentDataType.BOOLEAN, Boolean.TRUE);
+            shulkerBox.update();
+
+            Inventory inventory = shulkerBox.getInventory();
+//            inventory.setContents();
+            for (int i = 0 ; i < 9 ; i++)
+                inventory.setItem(i, getSmallBagGlass());
+            for (int i = 18; i < 27; i++)
+                inventory.setItem(i, getSmallBagGlass());
+        }
+        // Kollusion end
     }
 }

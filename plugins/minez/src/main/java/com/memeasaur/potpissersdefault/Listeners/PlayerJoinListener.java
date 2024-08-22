@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.permissions.PermissionAttachment;
 
 import java.sql.Timestamp;
@@ -18,6 +19,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 
+import static com.memeasaur.potpissersdefault.Listeners.KollusionListeners.KOLLUSION_ARMOR_HELMETS;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_PUNISHMENTS_IP_HMAC_KEY;
 import static com.memeasaur.potpissersdefault.Util.Crypto.getHmacBytes;
@@ -26,6 +28,8 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.executeDeathbanCheck;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionHydrationLevelTask;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
 
 public class PlayerJoinListener implements Listener {
@@ -33,6 +37,11 @@ public class PlayerJoinListener implements Listener {
     void onPlayerJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         p.getAttribute(Attribute.ARMOR).setBaseValue(0);
+
+        // Kollusion start
+        if (p.getInventory().getHelmet() instanceof ItemStack itemStack && KOLLUSION_ARMOR_HELMETS.contains(itemStack.getType()))
+            p.getAttribute(Attribute.ARMOR).setBaseValue(1);
+        // Kollusion end
         final Component JOIN_MSG = e.joinMessage();
         if (!p.isOp()) {
             // Duels start
@@ -73,6 +82,7 @@ public class PlayerJoinListener implements Listener {
         // Deathbanz start
         executeDeathbanCheck(uuid, p, playerAddress);
         // Deathbanz end
+
 
         if (playerLoggerCache.containsKey(uuid)) {
             Piglin piglin = playerLoggerCache.get(uuid);
@@ -200,5 +210,12 @@ public class PlayerJoinListener implements Listener {
             p.teleport(p.getWorld().getSpawnLocation());
             p.getInventory().setContents(hubKit);
         }
+
+        // Kollusion start
+        p.setPlayerTime(6000, false);
+
+        if (!p.hasPlayedBefore())
+            handleKollusionHydrationLevelTask(p);
+        // Kollusion end
     }
 }

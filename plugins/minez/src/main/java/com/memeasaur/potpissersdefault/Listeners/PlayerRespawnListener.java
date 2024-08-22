@@ -13,6 +13,8 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.executeDeathbanCheck;
 
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionHydrationLevelTask;
+
 public class PlayerRespawnListener implements Listener {
     @EventHandler
     void onPlayerRespawn(PlayerRespawnEvent e) {
@@ -33,6 +35,10 @@ public class PlayerRespawnListener implements Listener {
             if (hubKit != null)
                 p.getInventory().setContents(hubKit);
             // Spawn kit end
+
+            // Kollusion start
+            handleKollusionHydrationLevelTask(e.getPlayer());
+            // Kollusion end
         }
         data.currentClaim = getClaim(new ClaimCoordinate(e.getRespawnLocation()));
     }

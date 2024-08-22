@@ -31,13 +31,29 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.isMobDamageImmun
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.getLocationString;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleTimerCancel;
 import static org.bukkit.enchantments.Enchantment.PROTECTION;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_GIANT;
 
 public class EntityDamageListener implements Listener {
     @EventHandler
     void onDamageCubecore(EntityDamageEvent e) {
+
+        // Kollusion start
+        if (giantStomp != null) {
+            if (e.getEntity() instanceof Player p) {
+                if (!giantStomp.contains(p)) {
+                    double originalDamage = e.getDamage();
+                    double stompDamage = Math.min(originalDamage / 2.25F, 10 + RANDOM.nextInt(3));
+                    p.setHealth(Math.max(p.getHealth() - stompDamage, 0));
+                    giantStomp.add(p);
+                }
+            }
+            e.setDamage(0);
+        }
+        // Kollusion end
         DamageType damageType = e.getDamageSource().getDamageType();
         if (isMobDamageImmunityToggled && !(e.getEntity() instanceof Player) && (damageType.equals(DamageType.FALL) || damageType.equals(DamageType.IN_WALL))) {
             e.setCancelled(true);
@@ -62,6 +78,14 @@ public class EntityDamageListener implements Listener {
                     doArmorEnchantCheck(p, leggings);
                 if (pi.getBoots() instanceof ItemStack boots && boots.getEnchantmentLevel(Enchantment.PROTECTION) > protectionLimit)
                     doArmorEnchantCheck(p, boots);
+
+                // Kollusion start
+                if (grenadeExplosion != null) {
+                    p.setHealth(Math.max(p.getHealth() - Math.min(e.getDamage() / 2.25F, 5), 0));
+                    e.setDamage(0);
+                    p.setKiller(grenadeExplosion);
+                }
+                // Kollusion end
             }
             case PIGLIN -> {
                 Piglin piglin = (Piglin) e.getEntity();
@@ -118,6 +142,15 @@ public class EntityDamageListener implements Listener {
                     }
                 }
             }
+            // Kollusion start
+            case ZOMBIE -> {
+                if (e.getEntity().getPersistentDataContainer().has(KEY_KOLLUSION_GIANT))
+                    if (!(e.getDamageSource().getCausingEntity() instanceof Player)) {
+                    e.setCancelled(true);
+                    return;
+                }
+            }
+            // Kollusion end
         }
     }
     void doArmorEnchantCheck(Player p, ItemStack is) {

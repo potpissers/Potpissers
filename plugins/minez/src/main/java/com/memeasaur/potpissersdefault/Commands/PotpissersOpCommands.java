@@ -12,6 +12,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.Chest;
 import org.bukkit.block.Sign;
 import org.bukkit.block.sign.Side;
+import org.bukkit.block.data.Directional;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -21,7 +22,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
-import org.bukkit.material.Directional;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
@@ -195,6 +195,17 @@ public class PotpissersOpCommands implements CommandExecutor {
                     return true;
                 }
                 // LootChests end
+
+                // Kollusion start // TODO -> method-ize this and above
+                case "setmzchest" -> {
+                    handleUpsertLootTableChestCommand(p, args[0], MINEZ_SERVER_ID);
+                    return true;
+                }
+                case "unsetmzchest" -> {
+                    handleDeleteLootTableChestCommand(p, MINEZ_SERVER_ID);
+                    return true;
+                }
+                // Kollusion end
                 // ServerWarping start
                 case "addservergateway" -> {
                     if (args.length != 1)
