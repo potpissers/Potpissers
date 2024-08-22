@@ -37,6 +37,9 @@ public class Constants {
             PINK_SHULKER_BOX,
             PURPLE_SHULKER_BOX,
             CYAN_SHULKER_BOX,
+            // Kollusion start
+            OAK_BUTTON,
+            // Kollusion end
             LIGHT_BLUE_SHULKER_BOX
     ); // TODO WATER, LAVA - add placing block removes water/lava
     public static final EnumSet<Material> EVENT_NON_COMBAT_PLACEABLE_BLOCKS = EnumSet.of(COBWEB, ROSE_BUSH, LADDER, VINE, RAIL, POWERED_RAIL, DETECTOR_RAIL, ACTIVATOR_RAIL, TRIPWIRE); // TODO  water and lava, maybe no spread

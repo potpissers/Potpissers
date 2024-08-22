@@ -14,6 +14,8 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.json.simple.parser.JSONParser;
 
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.SPEED_POT_CD;
+
 public class Constants1 {
     public static final NamespacedKey KILL_LORE_COUNT_KEY = new NamespacedKey("killlorecount", "killlorecount");
     public static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yy-MM-dd HH:mm:ss");
@@ -115,8 +117,8 @@ public class Constants1 {
     // Combat tag end
 
     // Grapple start
-    public static final int GRAPPLE_CD = 12;
-    public static final int KNOCKBACK_CD = 4;
+    public static final int GRAPPLE_CD = 16; // Kollusion
+    public static final int KNOCKBACK_CD = 6; // Kollusion
     // Grapple end
 
     // Movement cd start
@@ -130,8 +132,8 @@ public class Constants1 {
     // Cubecore swords end
 
     // Reverted opple start
-    public static final int OPPLE_CD = 0; public static final int TICK_OPPLE_CD = OPPLE_CD * 20;
-    public static final int TOTEM_CD = 0; public static final int TICK_TOTEM_CD = TOTEM_CD * 20;
+    public static final int OPPLE_CD = SPEED_POT_CD * 2; public static final int TICK_OPPLE_CD = OPPLE_CD * 20; // Kollusion
+    public static final int TOTEM_CD = SPEED_POT_CD * 2; public static final int TICK_TOTEM_CD = TOTEM_CD * 20; // Kollusion
     public static final int CONSUMABLE_BUFFER = 4;
     public static final NamespacedKey KEY_OPPLE_TOTEM = new NamespacedKey("oppletotem", "oppletotem");
     // Reverted opple end

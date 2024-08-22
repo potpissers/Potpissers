@@ -17,6 +17,12 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.fetc
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 
 public class Methods {
+
+    // Kollusion start
+    public static CompletableFuture<Boolean> fetchUserIsBandit(UUID uuid, String address) {
+        return fetchPgCallNonnullT("{? = CALL get_user_is_bandit(?, ?, ?)}", Types.BOOLEAN, new Object[]{uuid, POSTGRESQL_SERVER_ID, getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address)}, Boolean.class);
+    }
+    // Kollusion end
     public static void executePgNotify(String channel, Object gsonPojo) {
         fetchQueryVoid(POSTGRES_POOL, "SELECT pg_notify(?, ?)", new Object[]{channel, gsonPojo});
     }

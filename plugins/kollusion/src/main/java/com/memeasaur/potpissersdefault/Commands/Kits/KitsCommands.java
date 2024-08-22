@@ -42,7 +42,12 @@ public class KitsCommands implements CommandExecutor {
                     if (!IS_KIT_SERVER)
                         p.sendMessage("invalid (disabled)");
                     else {
-                        String kitName = strings.length > 0 ? strings[0] : defaultKitName;
+
+                        // Kollusion start
+                        if (strings.length > 0)
+                            p.sendMessage("?");
+                        // Kollusion end
+                        String kitName = defaultKitName; // Kollusion strings.length > 0 ? strings[0] : defaultKitName;
                         if (!playerDataCache.get(p).currentClaim.equals(SPAWN_CLAIM) && !p.getGameMode().equals(GameMode.CREATIVE))
                             p.sendMessage("invalid (spawn)");
                         else if (!immutableDefaultKitNamesCache.contains(kitName))

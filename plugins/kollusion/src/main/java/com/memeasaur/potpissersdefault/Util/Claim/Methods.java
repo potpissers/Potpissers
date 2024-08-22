@@ -27,7 +27,7 @@ public class Methods {
                             blockingTasks.add(saveClaimsTask = writeBinaryFile(DATA_CLAIMS, claims)));
     }
     public static boolean isUnbreakableClaim(Object blockClaim) {
-        return !blockClaim.equals(WILDERNESS_CLAIM);
+        return true;// Kollusion !blockClaim.equals(WILDERNESS_CLAIM);
     }
     public static void handleOpClaimArea(Player p, Location pos1, Location pos2, Object string) {
         if (pos1 == null || pos2 == null) {

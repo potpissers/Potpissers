@@ -15,6 +15,7 @@ import org.bukkit.damage.DamageType;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.EntityEquipment;
@@ -22,9 +23,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.inventory.MainHand;
+import org.bukkit.scoreboard.Scoreboard;
 
 import static com.memeasaur.potpissersdefault.Classes.LootTableType.KILL_STREAK_REWARDS;
 import static com.memeasaur.potpissersdefault.Classes.LootTableType.SUPPLY_DROP;
+import static com.memeasaur.potpissersdefault.Listeners.PlayerQuitListener.getPlayerEntity;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
 
 import java.sql.Types;
@@ -35,13 +39,19 @@ import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.fightTrackerItemStacks;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
-import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_DEATHBANS_IP_HMAC_KEY;
-import static com.memeasaur.potpissersdefault.Util.Crypto.getHmacBytes;
+import static com.memeasaur.potpissersdefault.Util.Crypto.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.CUBECORE_SWORD_DAMAGE_TYPES;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.GSON;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_PLAYER_ZOMBIE_DAMAGE;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.serializeBukkitBinary;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.executePgNotify;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchUserIsBandit;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.RETURN_PLAYER_IS_POTENTIAL_BANDIT;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataVoid;
 
 public class PlayerDeathListener implements Listener {
     @EventHandler
@@ -202,6 +212,50 @@ public class PlayerDeathListener implements Listener {
                                             handleGivePlayerItem(p1.getInventory(), p1, is);
                                     }
                                     // KillRewards end
+
+                                    // Kollusion start
+                                    CompletableFuture<Boolean> futureIsVictimPotentialBandit = fetchUserIsPotentialBandit(data.sqliteId);
+                                    futureIsVictimPotentialBandit
+                                            .thenRun(() ->
+                                                    fetchUpdatePlayerDataVoid(new String[]{"is_potential_bandit"}, new Object[]{Boolean.FALSE, data.sqliteId}));
+
+                                    PlayerData data1 = playerDataCache.get(p1);
+                                    UUID uuid1 = data1.uuid;
+                                    String address1 = p1.getAddress().getAddress().getHostAddress();
+                                    CompletableFuture<Boolean> futureIsVictimBandit = fetchUserIsBandit(data.uuid, playerEntity instanceof Player player ? player.getAddress().getAddress().getHostAddress() : data.hostAddress);
+                                    CompletableFuture<Boolean> futureIsKillerPotentialBandit = fetchUserIsPotentialBandit(data1.sqliteId);
+
+                                    fetchUserIsBandit(uuid1, address1)
+                                            .thenAccept(isKillerBandit -> {
+                                                Bukkit.broadcast(Component.text(isKillerBandit));
+                                                if (isKillerBandit) {
+                                                    handleBanditKill(futureDeathId, uuid1, deathLocation, address1);
+
+                                                    if (killStreak == 5) {
+                                                        Scoreboard scoreboard1 = p1.getScoreboard();
+                                                        String currentTeamString = scoreboard1.getPlayerTeam(p1).getName();
+                                                        handleBanditNameTag(scoreboard1, currentTeamString.substring(0, currentTeamString.length() - 6) + "RED_BANDIT", p1);
+                                                    }
+                                                }
+                                                else
+                                                    futureIsVictimBandit
+                                                            .thenAccept(isVictimBandit -> futureIsVictimPotentialBandit
+                                                                    .thenAccept(isVictimPotentialBandit -> {
+                                                                        if (!isVictimBandit && !isVictimPotentialBandit)
+                                                                            futureIsKillerPotentialBandit
+                                                                                    .thenAccept(isKillerPotentialBandit -> {
+                                                                                        if (!isKillerPotentialBandit)
+                                                                                            fetchUpdatePlayerDataVoid(new String[]{"is_potential_bandit"}, new Object[]{Boolean.TRUE, data1.sqliteId});
+                                                                                        else {
+                                                                                            handleBanditKill(futureDeathId, uuid1, deathLocation, address1);
+
+                                                                                            Scoreboard scoreboard1 = p1.getScoreboard();
+                                                                                            handleBanditNameTag(scoreboard1, scoreboard1.getPlayerTeam(p1).getName() + (killStreak > 5 ? "RED_BANDIT" : "BANDIT"), p1);
+                                                                                        }
+                                                                                    });
+                                                                    }));
+                                            });
+                                    // Kollusion end
                                 }));
 
             // Deathbanz start
@@ -230,6 +284,34 @@ public class PlayerDeathListener implements Listener {
             // Deathbanz end
         }
         // Dueling end
+
+        // Kollusion start
+        data.sugarSlownessTimers.clear();
+        data.currentHealKitBuffs.clear();
+        data.bleedingTimers.clear();
+        data.hydrationExhaustion = 5F;
+        data.zombieSicknessTimer = null;
+//        data.isPotentialBandit = false; // TODO -> only do this if not bandit
+
+        e.setDroppedExp(0);
+        e.getDrops().clear();
+
+        Zombie zombie = (Zombie) playerEntity.getWorld().spawnEntity(playerEntity.getLocation(), EntityType.ZOMBIE, CreatureSpawnEvent.SpawnReason.CUSTOM);
+
+        getPlayerEntity(zombie, playerEntity, playerEntity instanceof Player player ? player.getEnderPearls() : List.of(), playerEntity.getEquipment());
+
+        zombie.setLeftHanded(playerEntity instanceof Player player
+                ? player.getMainHand().equals(MainHand.LEFT)
+                : ((Piglin)playerEntity).isLeftHanded());
+        zombie.setAdult();
+        zombie.setPersistent(true);
+        zombie.getPersistentDataContainer().set(KEY_PLAYER_ZOMBIE_DAMAGE, PersistentDataType.DOUBLE, playerEntity.getAttribute(Attribute.ATTACK_DAMAGE).getValue());
+        // TODO this doesn't take strength into account at all
+
+        playerZombiesMap.put(zombie.getUniqueId(), playerInventory);
+        // TODO -> serialize
+        // Kollusion end
+
     }
     static CompletableFuture<Boolean> fetchUserIsIpExempt(UUID uuid) {
         return fetchPgCallNonnullT("{? = call get_user_is_ip_exempt(?, ?)}", Types.BOOLEAN, new Object[]{uuid, POSTGRESQL_SERVER_ID}, Boolean.class);
@@ -255,4 +337,25 @@ public class PlayerDeathListener implements Listener {
             killWeapon.setItemMeta(itemMeta);
         }
     }
+
+    // Kollusion start
+    static CompletableFuture<Boolean> fetchUserIsPotentialBandit(Integer sqliteId) {
+        return fetchSqliteNonnullT(RETURN_PLAYER_IS_POTENTIAL_BANDIT, new Object[]{sqliteId}, "is_potential_bandit", Integer.class)
+                .thenCompose(booleanInt ->
+                        CompletableFuture.completedFuture(!booleanInt.equals(0)));
+    }
+    static void handleBanditKill(CompletableFuture<Integer> futureDeathId, UUID uuid, Location location, String address) {
+        String banditMessage = "x bandit(s?) spotted at " + location.getBlockX() + ", " + location.getBlockZ();
+        futureDeathId
+                .thenAccept(deathId -> fetchQueryVoid(POSTGRES_POOL, "CALL handle_insert_bandit(?, ?, ?, ?, ?, ?)", new Object[]{uuid, POSTGRESQL_SERVER_ID, deathId, OffsetDateTime.now().plusHours(24), banditMessage, getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address)})); // TODO magic number!!!?!?!?!?
+
+        Bukkit.broadcast(getDangerComponent(banditMessage));
+    }
+    static void handleBanditNameTag(Scoreboard scoreboard1, String nameTagTeam, Player p1) {
+        scoreboard1.getTeam(nameTagTeam).addPlayer(p1);
+        Bukkit.getOnlinePlayers()
+                .forEach(player ->
+                        player.getScoreboard().getTeam(nameTagTeam).addPlayer(p1));
+    }
+    // Kollusion end
 }

@@ -11,6 +11,8 @@ import com.memeasaur.potpissersdefault.Commands.CustomItemOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Kits.KitsCommands;
 import com.memeasaur.potpissersdefault.Commands.Kits.KitsOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Kits.KitsTabCompleter;
+import com.memeasaur.potpissersdefault.Commands.Kollusion.KollusionCommands;
+import com.memeasaur.potpissersdefault.Commands.Kollusion.KollusionOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Party.PartyCommands;
 import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
 import com.memeasaur.potpissersdefault.Listeners.*;
@@ -26,6 +28,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.Location;
+import org.bukkit.*;
 import com.memeasaur.potpissersdefault.Commands.Warps.WarpsCommands;
 import com.memeasaur.potpissersdefault.Commands.Warps.WarpsOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Warps.WarpsTabExecutor;
@@ -62,7 +65,7 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
 
 public final class PotpissersDefault extends JavaPlugin {
-    public static final String GAMEMODE_NAME = "hub";
+    public static final String GAMEMODE_NAME = "kollusion"; // Kollusion
     public static final String GAMEMODE_NAME_SUFFIX = "";
     public static final Server SERVER = Bukkit.getServer();
     public static final BukkitScheduler SCHEDULER = SERVER.getScheduler();
@@ -87,6 +90,10 @@ public final class PotpissersDefault extends JavaPlugin {
     }
     public static final HikariDataSource POSTGRES_POOL;
     public static final List<Component> POTPISSERS_JOIN_MESSAGES;
+
+    // Kollusion start
+    public static final List<Component> KOLLUSION_JOIN_MESSAGES;
+    // Kollusion end
     private static Component getJoinMessageComponent(ResultSet resultSet, String endpoint) throws SQLException {
         Component bold = getFocusComponent(resultSet.getString("tip_title")).decorate(TextDecoration.BOLD).decorate(TextDecoration.UNDERLINED).clickEvent(ClickEvent.openUrl("potpissers.com/" + endpoint));
         Component rest = getFocusComponent(":").decoration(TextDecoration.BOLD, false).appendNewline().append(Component.text(resultSet.getString("tip_message")));
@@ -111,14 +118,27 @@ public final class PotpissersDefault extends JavaPlugin {
             try (Connection connection = POSTGRES_POOL.getConnection(); Statement statement = connection.createStatement()) {
                 try (ResultSet resultSet = statement.executeQuery("SELECT * FROM get_tips()")) {
                     ArrayList<Component> potpissersJoinMessages = new ArrayList<>();
+
+                    // Kollusion start
+                    ArrayList<Component> kollusionJoinMessages = new ArrayList<>();
+                    // Kollusion end
                     System.out.println(resultSet.getMetaData());
                     while (resultSet.next()) {
                         switch (resultSet.getString("game_mode_name")) {
                             case "potpissers" ->
                                     potpissersJoinMessages.add(getJoinMessageComponent(resultSet, ""));
+
+                            // Kollusion start
+                            case "kollusion" ->
+                                    kollusionJoinMessages.add(getJoinMessageComponent(resultSet, "mz"));
+                            // Kollusion end
                         }
                     }
                     POTPISSERS_JOIN_MESSAGES = List.copyOf(potpissersJoinMessages);
+
+                    // Kollusion start
+                    KOLLUSION_JOIN_MESSAGES = List.copyOf(kollusionJoinMessages);
+                    // Kollusion end
                 }
 
                 try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT * FROM upsert_server_return_data(?, ?)")) {
@@ -216,9 +236,31 @@ public final class PotpissersDefault extends JavaPlugin {
     // Sharpness/mace/trident end
     // Spawn kit start
     public static ItemStack[] hubKit;
-    public static final boolean IS_JOIN_SPAWN_TELEPORT = true;
+    public static final boolean IS_JOIN_SPAWN_TELEPORT = false; // Kollusion
     // Spawn kit end
     public static final boolean IS_KIT_SERVER = true;
+
+    // Kollusion start
+    public static HashMap<UUID, ItemStack[]> playerZombiesMap = new HashMap<>();
+
+    public static Player grenadeExplosion = null; // single-threading
+    public static HashMap<LocationCoordinate, Zombie> naturallySpawnedGiants = new HashMap<>();
+    public static HashSet<Player> giantStomp = null;
+
+    public static final Integer MINEZ_SERVER_ID;
+    static { // TODO -> method-ize this
+        try (Connection connection = POSTGRES_POOL.getConnection(); PreparedStatement preparedStatement = connection.prepareStatement("SELECT * FROM upsert_server_return_data(?, ?)")) {
+            preparedStatement.setString(1, "mz");
+            preparedStatement.setString(2, "");
+            try (ResultSet resultSet = preparedStatement.executeQuery()) {
+                resultSet.next();
+                MINEZ_SERVER_ID = resultSet.getInt("server_id");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+    }
+    // Kollusion end
     @Override
     public void onEnable() {
         // Default start
@@ -229,6 +271,11 @@ public final class PotpissersDefault extends JavaPlugin {
 
         // Default start
         CompletableFuture.allOf(new CompletableFuture[]{
+
+                        // Kollusion start
+                        fetchDictList(POSTGRES_POOL, "SELECT * FROM get_server_loot_chests(?)", new Object[]{MINEZ_SERVER_ID})
+                                .thenAccept(this::handleLootChestsDictList),
+                        // Kollusion end
                         // Claims start
                         fetchBinaryFileObject(DATA_CLAIMS, ConcurrentHashMap.class)
                                 .thenAccept(optionalClaims -> optionalClaims
@@ -414,6 +461,8 @@ public final class PotpissersDefault extends JavaPlugin {
         pm.registerEvents(new PrepareItemCraftListener(), this);
         // Grapple repair end
 
+
+
         // Cubecore sign start
         getCommand("cubecoresign").setExecutor(potpissersOpCommands);
         // Cubecore sign end
@@ -444,6 +493,26 @@ public final class PotpissersDefault extends JavaPlugin {
         getCommand("setspawnkit").setExecutor(potpissersOpCommands);
         // Spawn kit end
         pm.registerEvents(new PlayerItemConsumeListener(), this);
+
+        // Kollusion start
+        KollusionOpCommands kollusionOpCommands = new KollusionOpCommands();
+        for (String commandName : List.of("getminezitems", "getminezgiant", "setmzrandomspawn", "setmzgiantspawner"))
+            getCommand(commandName).setExecutor(kollusionOpCommands);
+        KollusionCommands kollusionCommands = new KollusionCommands();
+        for (String commandName : List.of("mz", "mzspawn", "mzkill", "mzstuck"))
+            getCommand(commandName).setExecutor(kollusionCommands);
+
+        pm.registerEvents(new KollusionListeners(), this);
+
+        for (World world : Bukkit.getWorlds()) {
+            world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+            world.setGameRule(GameRule.SPAWN_RADIUS, 0);
+            world.setTime(18000);
+        }
+
+        for (String commandName : List.of("setmzchest", "unsetmzchest"))
+            getCommand(commandName).setExecutor(potpissersOpCommands);
+        // Kollusion end
 
         new BukkitRunnable() {
             @Override

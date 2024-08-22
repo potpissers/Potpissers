@@ -2,14 +2,18 @@ package com.memeasaur.potpissersdefault.Listeners;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.EnderPearl;
+import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Piglin;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.grappleHooks;
 
 public class ProjectileHitListener implements Listener {
     @EventHandler
@@ -28,8 +32,21 @@ public class ProjectileHitListener implements Listener {
                 }
                 case ENDER_PEARL -> {
                     EnderPearl enderPearl = (EnderPearl) e.getEntity();
-                    if (enderPearl.getShooter() instanceof Piglin piglin && loggerDataCache.containsKey(piglin))
-                        piglin.damage(5);
+
+                    // Kollusion start
+//                    if (enderPearl.getShooter() instanceof Piglin piglin && loggerDataCache.containsKey(piglin))
+//                        piglin.damage(5);
+                    // Kollusion end
+
+                    // Kollusion start
+                    Location location = enderPearl.getLocation();
+                    if (e.getHitEntity() instanceof LivingEntity entity)
+                        location.setY(entity.getY());
+                    enderPearl.remove();
+                    grenadeExplosion = p;
+                    location.getWorld().createExplosion(location, 2, true, true);
+                    grenadeExplosion = null;
+                    // Kollusion end
                 }
             }
         }

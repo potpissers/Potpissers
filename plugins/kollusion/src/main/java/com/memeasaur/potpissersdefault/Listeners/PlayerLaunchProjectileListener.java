@@ -12,6 +12,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.UUID;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.headSplashPotions;
+
+import static com.memeasaur.potpissersdefault.PotpissersDefault.plugin;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 
@@ -53,7 +56,22 @@ public class PlayerLaunchProjectileListener implements Listener {
                             player.showEntity(plugin, tp);
                 }
                 // Duels end
+
             }
+            // Kollusion start
+//            case ENDER_PEARL -> {
+////                Player p = e.getPlayer();
+////                PlayerData data = playerDataCache.get(p);
+////                if (data[0] == 0) {
+////                    p.setCooldown(Material.ENDER_PEARL, GRENADE_CD_TICKS);
+////                    handleScoreboardTimer(data.grenadeCd, GRENADE_CD, data, SCOREBOARD_GRENADE, SCORE_GRENADE, "grenade_cd", null);
+////                }
+////                else {
+////                    e.setCancelled(true);
+////                    p.sendMessage("cancelled (cooldown)");
+////                }
+//            }
+            // Kollusion end
         }
     }
 }
