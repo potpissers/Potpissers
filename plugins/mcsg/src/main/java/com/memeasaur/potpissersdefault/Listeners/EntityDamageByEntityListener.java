@@ -91,7 +91,7 @@ public class EntityDamageByEntityListener implements Listener {
                     // Fishing rod start
                     case PROJECTILE -> {
                         switch (e.getDamager().getType()) {
-                            case FISHING_BOBBER -> e.setCancelled(true);
+//                            case FISHING_BOBBER -> e.setCancelled(true); // Mcsg
                             // Movement cd start
                             case ARROW -> {
                                 Arrow aa = (Arrow) e.getDamager();

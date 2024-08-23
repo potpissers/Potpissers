@@ -27,4 +27,7 @@ public class CombatConstants {
         return new PotionEffect(PotionEffectType.GLOWING, duration, 0);
     }
     // Movement cd end
+    // Mcsg start
+    public static final PotionEffect MCSG_REGEN = new PotionEffect(PotionEffectType.REGENERATION, 200, 0);
+    // Mcsg end
 }

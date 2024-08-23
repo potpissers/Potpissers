@@ -7,6 +7,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -21,6 +22,7 @@ import java.util.UUID;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataMap;
 import static com.memeasaur.potpissersdefault.Util.Constants.CombatConstants.ATTACK_SPEED_DEFAULT;
+import static com.memeasaur.potpissersdefault.Util.Constants.CombatConstants.MCSG_REGEN;
 
 public class PlayerDeathListener implements Listener {
     private final PotpissersDefault plugin;
@@ -107,5 +109,12 @@ public class PlayerDeathListener implements Listener {
         else
             p.setRespawnLocation(Bukkit.getWorld("world").getSpawnLocation());
         // Dueling end
+        // Mcsg start
+        if (p.getLastDamageCause() != null && p.getLastDamageCause().getDamageSource() instanceof Player p1) {
+            p1.addPotionEffect(MCSG_REGEN);
+            p1.getInventory().addItem(new ItemStack(Material.GOLDEN_APPLE));
+            p1.getInventory().addItem(new ItemStack(Material.ARROW, 8));
+        }
+        // Mcsg end
     }
 }
