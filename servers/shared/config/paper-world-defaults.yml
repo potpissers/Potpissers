@@ -155,7 +155,7 @@ entities:
   spawning:
     all-chunks-are-slime-chunks: false
     alt-item-despawn-rate:
-      enabled: true
+      enabled: false
       items:
         acacia_leaves: 600
         andesite: 600
