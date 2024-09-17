@@ -71,7 +71,6 @@ Punishments:
       - "NoSlow"
       - "Place"
       - "Baritone"
-      - "FastBreak"
       - "TransactionOrder"
     commands:
       - "10:5 [alert]"
