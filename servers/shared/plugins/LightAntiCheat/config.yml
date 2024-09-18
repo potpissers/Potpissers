@@ -234,7 +234,7 @@ checks:
           java: true
           bedrock: true
       flight_c:
-        enabled: true
+        enabled: false
         punishment:
           punishable: false
           punishment-vio: 40
