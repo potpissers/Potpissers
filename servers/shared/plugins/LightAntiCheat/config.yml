@@ -188,7 +188,7 @@ checks:
     flight:
       flight_a:
         # Whether this check is enabled
-        enabled: true
+        enabled: false
         # The punishment commands
         punishment:
           # Should the punishment commands be executed
