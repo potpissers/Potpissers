@@ -219,7 +219,7 @@ checks:
           # Should the players who joined via Geyser be checked
           bedrock: true
       flight_b:
-        enabled: true
+        enabled: false
         punishment:
           punishable: false
           punishment-vio: 40
