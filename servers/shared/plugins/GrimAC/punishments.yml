@@ -69,7 +69,6 @@ Punishments:
     checks:
       - "EntityControl"
       - "NoSlow"
-      - "Place"
       - "Baritone"
       - "TransactionOrder"
     commands:
