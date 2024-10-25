@@ -93,6 +93,15 @@ public class EntityDamageByEntityListener implements Listener {
                     p.sendMessage(getDangerComponent("cancelled (frozen)"));
                     return;
                 }
+
+                // Hcf start
+                else if (data.pvpProtectionTimer != 0 || data1.pvpProtectionTimer != 0) {
+                    e.setCancelled(true);
+                    p.sendMessage("cancelled (pvp protection)");
+                    return;
+                }
+                // Hcf end
+
                 // Combat-tag start
                 boolean isSelfInflicted = p == p1;
                 // Combat-tag end

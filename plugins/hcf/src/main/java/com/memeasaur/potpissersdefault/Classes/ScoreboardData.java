@@ -6,6 +6,9 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.GAMEMODE_NAME;
 
 public enum ScoreboardData {
 
+    // Hcf start
+    PVP_PROTECTION(0, "pvp protection: ", NamedTextColor.YELLOW, "pvp_protection_timer"),
+    // Hcf end
     // Cubecore start
     GAPPLE(2, "§lgolden apple§r: ", NamedTextColor.LIGHT_PURPLE, "gapple_cd"),
     ANTIDOTE_MILK(19, "§lantidote milk§r: ", NamedTextColor.WHITE, "antidote_milk_cd"),

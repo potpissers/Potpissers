@@ -85,6 +85,29 @@ public class CubecoreCommands implements CommandExecutor {
                         p.sendMessage("?");
                     p.sendMessage(CLASS_ITEMS_LORE_COMPONENT);
                 }
+
+                // Hcf start
+                case "pvpenable" -> { // TODO -> make opCommand instead of this weird shit
+                    if (p.isOp() && strings.length > 0) {
+                        Player pArg = Bukkit.getPlayer(strings[0]);
+                        if (pArg != null && playerDataCache.get(pArg).pvpProtectionTimer > 0) {
+                            playerDataCache.get(pArg).pvpProtectionTimer = 0;
+                            p.sendMessage("done");
+                            return true;
+                        }
+                    }
+                    PlayerData data = playerDataCache.get(p);
+                    if (data.pvpProtectionTimer == 0) {
+                        p.sendMessage("invalid (timer)");
+                        return true;
+                    }
+                    else {
+                        data.pvpProtectionTimer = 0;
+                        p.sendMessage("pvp enabled");
+                        return true;
+                    }
+                }
+                // Hcf end
             }
         return false;
     }

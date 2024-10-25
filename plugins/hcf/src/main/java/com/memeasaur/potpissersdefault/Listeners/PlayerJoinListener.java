@@ -24,6 +24,7 @@ import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_PUNISHMENTS_IP
 import static com.memeasaur.potpissersdefault.Util.Crypto.getHmacBytes;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.executeDeathbanCheck;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;

@@ -70,7 +70,7 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
 
 public final class PotpissersDefault extends JavaPlugin {
-    public static final String GAMEMODE_NAME = "cubecore"; // Cubecore
+    public static final String GAMEMODE_NAME = "hcf"; // Cubecore, Hcf
     public static final String GAMEMODE_NAME_SUFFIX = "";
     public static final Server SERVER = Bukkit.getServer();
     public static final BukkitScheduler SCHEDULER = SERVER.getScheduler();
@@ -268,7 +268,7 @@ public final class PotpissersDefault extends JavaPlugin {
     public static ItemStack[] hubKit;
     public static final boolean IS_JOIN_SPAWN_TELEPORT = false; // Cubecore
     // Spawn kit end
-    public static final boolean IS_KIT_SERVER = true;
+    public static final boolean IS_KIT_SERVER = false; // Hcf
 
     // Cubecore start
     public static final int DEFAULT_KOTH_TIMER = 300;
@@ -548,6 +548,11 @@ public final class PotpissersDefault extends JavaPlugin {
         doCubecoreRecipes();
 
         // Cubecore end
+
+        // Hcf start
+        getCommand("pvpenable").setExecutor(cubecoreCommands);
+        getCommand("enablepvpprotection").setExecutor(cubecoreOpCommands);
+        // Hcf end
 
         new BukkitRunnable() {
             @Override

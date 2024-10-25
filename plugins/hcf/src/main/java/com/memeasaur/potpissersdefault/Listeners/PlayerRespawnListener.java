@@ -11,6 +11,8 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
+import static com.memeasaur.potpissersdefault.Util.Constants.CombatConstants.PVP_PROTECTION_TIMER;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.handlePvpProtectionTimer;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.executeDeathbanCheck;
 
 public class PlayerRespawnListener implements Listener {
@@ -33,6 +35,10 @@ public class PlayerRespawnListener implements Listener {
             if (hubKit != null)
                 p.getInventory().setContents(hubKit);
             // Spawn kit end
+
+            // Hcf start
+            handlePvpProtectionTimer(data, PVP_PROTECTION_TIMER);
+            // Hcf end
         }
         data.currentClaim = getClaim(new ClaimCoordinate(e.getRespawnLocation()));
     }

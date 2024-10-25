@@ -409,3 +409,10 @@ commands:
   simulatekothcapture:
     description: simulates a koth capture event on user
     permission: op
+
+  pvpenable:
+    description: disables pvp protection
+    aliases: [enablepvp, disablepvpprotection]
+  enablepvpprotection:
+    description: enables pvp protection on player arg
+    permission: op

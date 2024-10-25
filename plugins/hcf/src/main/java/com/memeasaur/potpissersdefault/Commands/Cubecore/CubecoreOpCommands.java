@@ -23,7 +23,9 @@ import java.time.OffsetDateTime;
 
 import static com.memeasaur.potpissersdefault.Classes.FactionData.fetchExistingFactionUUID;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.CombatConstants.PVP_PROTECTION_TIMER;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CUBECORE_VILLAGER;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.handlePvpProtectionTimer;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getCustomPotion;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.handleKothCapture;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ItemUtils.*;
@@ -274,6 +276,23 @@ public class CubecoreOpCommands implements CommandExecutor {
                     handleKothCapture(playerDataCache.get(p), 1, p, null);
                     return true;
                 }
+
+                // Hcf start
+                case "enablepvpprotection" -> {
+                    if (strings.length < 1) {
+                        p.sendMessage("?");
+                        return true;
+                    }
+                    Player pArg = Bukkit.getPlayer(strings[0]);
+                    if (pArg == null) {
+                        p.sendMessage("?");
+                        return true;
+                    }
+                    handlePvpProtectionTimer(playerDataCache.get(pArg), PVP_PROTECTION_TIMER);
+                    p.sendMessage("done");
+                    return true;
+                }
+                // Hcf end
             }
         }
         return false;

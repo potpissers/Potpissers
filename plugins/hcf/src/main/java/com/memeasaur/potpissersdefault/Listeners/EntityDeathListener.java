@@ -52,6 +52,13 @@ public class EntityDeathListener implements Listener {
                     p.sendMessage(getDangerComponent("enderman looting drops disabled in outer end"));
                 }
             }
+            // Hcf start
+            if (playerDataCache.get(p).pvpProtectionTimer != 0 && claim.equals(PROTECTED_WARZONE_CLAIM)) {
+                e.setCancelled(true);
+                p.sendMessage("cancelled (pvp protection)");
+                return;
+            }
+            // Hcf end
         }
         // Cubecore end
         if (e.getEntity() instanceof Piglin piglin && piglin.getPersistentDataContainer().has(KEY_PIGLIN_LOGGER)) {

@@ -14,16 +14,23 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scoreboard.Scoreboard;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
-import static com.memeasaur.potpissersdefault.Classes.LootTableType.SUPPLY_DROP;
+import static com.memeasaur.potpissersdefault.Classes.LootTableType.*;
+import static com.memeasaur.potpissersdefault.Classes.ScoreboardData.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.getLootTableLoot;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleGivePlayerItem;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
 import static org.bukkit.enchantments.Enchantment.PROTECTION;
 
 public class CombatUtils {
@@ -67,6 +74,11 @@ public class CombatUtils {
         List<ItemStack> kothLoot = new ArrayList<>();
         for (int i = lootFactor; i > 0; i--) {
             kothLoot.addAll(getLootTableLoot(1, 1, SUPPLY_DROP));
+
+            // Hcf start
+            kothLoot.addAll(getLootTableLoot(1, 1, COMBAT_KOTH_LOOT));
+            kothLoot.addAll(getLootTableLoot(1, 0, ECON_KOTH_LOOT));
+            // Hcf end
         }
 
         Component kothLootComponent = getFocusComponent("loot: ");
@@ -105,4 +117,37 @@ public class CombatUtils {
             return false;
     }
     // Cubecore end
+
+    // Hcf start
+    public static void handlePvpProtectionTimer(PlayerData data, int timer) {
+        data.pvpProtectionTimer = Math.max(timer, data.pvpProtectionTimer);
+
+        if (data.pvpProtectionTimerTask == null || data.pvpProtectionTimerTask.isCancelled())
+            data.pvpProtectionTimerTask = new BukkitRunnable() {
+                CompletableFuture<Void> savePvpProtectionTimerQuery = fetchUpdatePlayerDataIntVoid("pvp_protection_timer", data.pvpProtectionTimer, data.sqliteId);
+
+                @Override
+                public void run() {
+                    Scoreboard scoreboard = getScoreboard(data.uuid);
+                    if (data.pvpProtectionTimer == 0) {
+                        if (scoreboard != null)
+                            scoreboard.getObjective(SCOREBOARD_STRING).getScore(PVP_PROTECTION.name()).resetScore();
+
+                        savePvpProtectionTimerQuery.thenRun(() ->
+                                fetchUpdatePlayerDataIntVoid("pvp_protection_timer", data.pvpProtectionTimer, data.sqliteId));
+                        cancel();
+                    } else {
+                        if (!data.currentClaim.equals(SPAWN_CLAIM)) {
+                            data.pvpProtectionTimer--;
+
+                            if (scoreboard != null)
+                                doScoreboardNumbers(scoreboard, PVP_PROTECTION, data.pvpProtectionTimer);
+                        }
+                        if (savePvpProtectionTimerQuery.isDone())
+                            savePvpProtectionTimerQuery = fetchUpdatePlayerDataIntVoid("pvp_protection_timer", data.pvpProtectionTimer, data.sqliteId);
+                    }
+                }
+            }.runTaskTimer(plugin, 0L, 20L);
+    }
+    // Hcf end
 }

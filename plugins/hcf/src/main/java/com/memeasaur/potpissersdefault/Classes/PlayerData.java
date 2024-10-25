@@ -37,7 +37,9 @@ import static com.memeasaur.potpissersdefault.Classes.TeamType.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
+import static com.memeasaur.potpissersdefault.Util.Constants.CombatConstants.PVP_PROTECTION_TIMER;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.CLASS_HIT_TIMER;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.handlePvpProtectionTimer;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.STRING_TPA;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
@@ -248,6 +250,11 @@ public class PlayerData extends AbstractData {
     public ActiveKothData activeKothData;
     // Cubecore end
 
+    // Hcf start
+    public int pvpProtectionTimer;
+    public transient BukkitTask pvpProtectionTimerTask;
+    // Hcf end
+
     public static CompletableFuture<PlayerData> handlePlayerLogin(UUID uuid, Player p, String playerAddress) {
         CompletableFuture<PlayerData> futurePlayerData = new CompletableFuture<>();
 
@@ -329,6 +336,14 @@ public class PlayerData extends AbstractData {
         this.fatigueTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_FATIGUE, (Integer) resultDict.get("fatigue_cd"), null, this, uuid, sqliteId, Material.CHARCOAL);
         this.fallTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_SLOW_FALLING, (Integer) resultDict.get("fall_cd"), null, this, uuid, sqliteId, Material.RABBIT_FOOT);
         // Cubecore end
+
+        // Hcf start
+        this.pvpProtectionTimer = (int) resultDict.get("pvp_protection_timer");
+        if (pvpProtectionTimer != 0)
+            handlePvpProtectionTimer(this, 0);
+        else if (!p.hasPlayedBefore())
+            handlePvpProtectionTimer(this, PVP_PROTECTION_TIMER);
+        // Hcf end
 
         SCHEDULER.runTaskLater(plugin, () ->
                 p.sendMessage(getFocusComponent("discord: ").append(Component.text("https://discord.gg/Cqnvktf7EF").clickEvent(ClickEvent.openUrl("https://discord.gg/Cqnvktf7EF")).decorate(TextDecoration.UNDERLINED))
