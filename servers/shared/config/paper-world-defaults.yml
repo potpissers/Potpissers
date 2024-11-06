@@ -88,15 +88,15 @@ collisions:
   allow-player-cramming-damage: false
   allow-vehicle-collisions: true
   fix-climbing-bypassing-cramming-rule: true
-  max-entity-collisions: 2
+  max-entity-collisions: 3
   only-players-collide: false
 command-blocks:
   force-follow-perm-level: true
   permissions-level: 2
 entities:
   armor-stands:
-    do-collision-entity-lookups: true
-    tick: true
+    do-collision-entity-lookups: false
+    tick: false
   behavior:
     allow-spider-world-border-climbing: true
     baby-zombie-movement-modifier: 0.5
@@ -188,29 +188,29 @@ entities:
     creative-arrow-despawn-rate: '20'
     despawn-ranges:
       ambient:
-        hard: 72
-        soft: 30
+        hard: 168
+        soft: 32
       axolotls:
-        hard: 72
-        soft: 30
+        hard: 168
+        soft: 32
       creature:
-        hard: 72
-        soft: 30
+        hard: 168
+        soft: 32
       misc:
-        hard: 72
-        soft: 30
+        hard: 168
+        soft: 32
       monster:
-        hard: 72
-        soft: 30
+        hard: 168
+        soft: 32
       underground_water_creature:
-        hard: 72
-        soft: 30
+        hard: 168
+        soft: 32
       water_ambient:
-        hard: 64
-        soft: 30
+        hard: 168
+        soft: 32
       water_creature:
-        hard: 72
-        soft: 30
+        hard: 168
+        soft: 32
     disable-mob-spawner-spawn-egg-transformation: false
     duplicate-uuid:
       mode: SAFE_REGEN
@@ -301,7 +301,7 @@ fishing-time-range:
 fixes:
   disable-unloaded-chunk-enderpearl-exploit: true
   falling-block-height-nerf: disabled
-  fix-items-merging-through-walls: false
+  fix-items-merging-through-walls: true
   prevent-tnt-from-moving-in-water: false
   split-overstacked-loot: true
   tnt-entity-height-nerf: disabled
@@ -335,7 +335,7 @@ misc:
   redstone-implementation: ALTERNATE_CURRENT
   shield-blocking-delay: 5
   show-sign-click-command-failure-msgs-to-player: false
-  update-pathfinding-on-block-update: true
+  update-pathfinding-on-block-update: false
 scoreboards:
   allow-non-player-entities-on-scoreboards: true
   use-vanilla-world-scoreboard-name-coloring: false
@@ -344,7 +344,7 @@ spawn:
 tick-rates:
   behavior:
     villager:
-      validatenearbypoi: -1
+      validatenearbypoi: 60
   container-update: 1
   dry-farmland: 1
   grass-spread: 1

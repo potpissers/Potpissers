@@ -51,7 +51,7 @@ world-settings:
     below-zero-generation-in-existing-chunks: true
     merge-radius:
       exp: 4.0
-      item: 2.5
+      item: 3.5
     growth:
       cactus-modifier: 100
       cane-modifier: 100
@@ -76,10 +76,10 @@ world-settings:
       glowberry-modifier: 100
       pitcherplant-modifier: 100
     thunder-chance: 100000
-    simulation-distance: default
+    simulation-distance: 10
     arrow-despawn-rate: 1200
     trident-despawn-rate: 1200
-    view-distance: default
+    view-distance: 10
     nerf-spawner-mobs: false
     mob-spawn-range: 8
     item-despawn-rate: 6000
@@ -89,7 +89,7 @@ world-settings:
       monsters: 48
       misc: 32
       display: 128
-      other: 64
+      other: 32
     max-tnt-per-tick: 100
     max-tick-time:
       tile: 50
@@ -98,10 +98,10 @@ world-settings:
       animals: 16
       monsters: 32
       raiders: 48
-      misc: 16
-      water: 16
+      misc: 8
+      water: 8
       villagers: 16
-      flying-monsters: 32
+      flying-monsters: 48
       wake-up-inactive:
         animals-max-per-tick: 4
         animals-every: 1200
@@ -115,7 +115,7 @@ world-settings:
         flying-monsters-max-per-tick: 8
         flying-monsters-every: 200
         flying-monsters-for: 100
-      villagers-work-immunity-after: 100
+      villagers-work-immunity-after: 0
       villagers-work-immunity-for: 20
       villagers-active-for-panic: true
       tick-inactive-villagers: false
