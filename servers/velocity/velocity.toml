@@ -84,13 +84,13 @@ try = [
 [forced-hosts]
 # Configure your forced hosts here.
 "lobby.example.com" = [
-    "lobby"
+    "hub"
 ]
 "factions.example.com" = [
-    "factions"
+    "hub"
 ]
 "minigames.example.com" = [
-    "minigames"
+    "hub"
 ]
 
 [advanced]
