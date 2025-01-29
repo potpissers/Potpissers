@@ -75,6 +75,8 @@ enable-player-address-logging = false
 hub = "127.0.0.1:30066"
 cubecore = "127.0.0.1:30067"
 kollusion = "127.0.0.1:30068"
+hcf = "127.0.0.1:30069"
+minez = "127.0.0.1:30070"
 
 # In what order we should try servers when a player logs in or is kicked from a server.
 try = [
@@ -83,14 +85,20 @@ try = [
 
 [forced-hosts]
 # Configure your forced hosts here.
-"lobby.example.com" = [
+"hub.potpissers.com" = [
     "hub"
 ]
-"factions.example.com" = [
-    "hub"
+"cubecore.potpissers.com" = [
+    "cubecore"
 ]
-"minigames.example.com" = [
-    "hub"
+"kollusion.potpissers.com" = [
+    "kollusion"
+]
+"hcf.potpissers.com" = [
+    "hcf"
+]
+"minez.potpissers.com" = [
+    "minez"
 ]
 
 [advanced]
@@ -132,7 +140,7 @@ show-ping-requests = false
 failover-on-unexpected-server-disconnect = true
 
 # Declares the proxy commands to 1.13+ clients.
-announce-proxy-commands = true
+announce-proxy-commands = false
 
 # Enables the logging of commands
 log-command-executions = false
