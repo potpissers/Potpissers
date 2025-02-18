@@ -76,7 +76,7 @@ hub = "127.0.0.1:30066"
 cubecore = "127.0.0.1:30067"
 kollusion = "127.0.0.1:30068"
 hcf = "127.0.0.1:30069"
-minez = "127.0.0.1:30070"
+mz = "127.0.0.1:30070"
 
 # In what order we should try servers when a player logs in or is kicked from a server.
 try = [
@@ -98,7 +98,7 @@ try = [
     "hcf"
 ]
 "minez.potpissers.com" = [
-    "minez"
+    "mz"
 ]
 
 [advanced]
