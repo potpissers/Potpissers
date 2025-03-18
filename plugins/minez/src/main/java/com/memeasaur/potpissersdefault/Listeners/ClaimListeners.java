@@ -34,7 +34,7 @@ public class ClaimListeners implements Listener {
             if (lootChestItems.contains(entity))
                 entity.remove();
 
-            // Kollusion start
+                // Kollusion start
             else if (entity instanceof Item && entity.getTicksLived() > 0) {
                 entity.setTicksLived(entity.getTicksLived() * 2);
             } // TODO this double ticks sometimes for some reason, no clue why. I can't even reproduce it

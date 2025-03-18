@@ -65,7 +65,7 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
 
 public final class PotpissersDefault extends JavaPlugin {
-    public static final String GAMEMODE_NAME = "kollusion"; // Kollusion
+    public static final String GAMEMODE_NAME = "mz"; // Minez
     public static final String GAMEMODE_NAME_SUFFIX = "";
     public static final Server SERVER = Bukkit.getServer();
     public static final BukkitScheduler SCHEDULER = SERVER.getScheduler();

@@ -17,6 +17,10 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 public class WarpsCommands implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
+        // MineZ start
+        if (true)
+            return true;
+        // MineZ end
         if (commandSender instanceof Player p) {
             if (!IS_KIT_SERVER)
                 p.sendMessage("invalid (disabled)");
