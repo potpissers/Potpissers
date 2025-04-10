@@ -1,85 +1,48 @@
 package main
 
 import (
-	"context"
 	"encoding/base64"
 	"encoding/json"
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
-	"io"
 	"log"
 	"net/http"
 	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 )
 
-func handleFatalErr(err error) {
-	if err != nil {
-		log.Fatal(err)
-	}
-}
-func handleFatalPgx(_ pgconn.CommandTag, err error) {
-	if err != nil {
-		log.Fatal(err)
-	}
-}
-func handleGetFatalJsonT[T any](request *http.Request) T {
-	resp, err := (&http.Client{}).Do(request)
-	if err != nil {
-		log.Fatal(err)
-	}
-	defer resp.Body.Close()
-	return getFatalJsonT[T](resp)
+type redditVideoPost struct {
+	YoutubeEmbedUrl string `json:"youtube_embed_url"`
+	VideoUrl        string `json:"video_url"`
+	PostUrl         string `json:"post_url"`
+	Title           string `json:"title_url"`
 }
 
-func getFatalJsonT[T any](resp *http.Response) T {
-	var messages T
-//	println(resp.StatusCode)
-	handleFatalErr(json.NewDecoder(resp.Body).Decode(&messages))
-	return messages
+var redditVideoPosts []redditVideoPost
+
+type redditImagePost struct {
+	ImageUrl string `json:"image_url"`
+	PostUrl  string `json:"post_url"`
 }
 
-type sseMessage struct {
-	Type string `json:"type"`
-	Data any    `json:"data"`
-}
+var redditImagePosts []redditImagePost
+var imageRegex = regexp.MustCompile(`(?i)^(https?://)?(i\.redd\.it|i\.imgur\.com)/.*\.(png|jpg|jpeg)$`)
+var youtubeVideoIdRegex = regexp.MustCompile(`[?&]v=([a-zA-Z0-9_-]{11})`)
+var lastCheckedRedditPostId string
+var lastCheckedRedditPostCreatedUtc float64
+var redditPostsChannel = make(chan struct{}, 1)
 
-func handleSseData(bytes []byte, sseConnectionMaps ...sseConnectionsData) {
-	for _, mop := range sseConnectionMaps {
-		go func(data sseConnectionsData) {
-			data.mutex.RLock()
-			for _, ch := range data.mop {
-				ch<- []byte("data: " + string(bytes) + "\n\n")
-			}
-			data.mutex.RUnlock()
-		}(mop)
-	}
-}
-
-func getMojangApiUuidRequest(username string) (*http.Response, error) {
-	return http.Get(minecraftUsernameLookupUrl + username)
-}
-
-func getRowsBlocking(query string, bar func(rows pgx.Rows), params ...any) {
-	rows, err := postgresPool.Query(context.Background(), query, params...)
-	defer rows.Close()
-	handleFatalErr(err)
-	bar(rows)
-}
-
-func getFatalRequest(method string, url string, body io.Reader) *http.Request {
-	req, err := http.NewRequest(method, url, body)
-	handleFatalErr(err)
-	return req
-}
-func addSquareHeaders(request *http.Request) {
-	request.Header.Add("Authorization", "Bearer "+os.Getenv("SQUARE_ACCESS_TOKEN"))
-	request.Header.Add("Content-Type", "application/json")
+func init() {
+	redditVideoPosts, redditImagePosts = getRedditPostData(potpissersRedditApiUrl)
+	http.HandleFunc("/api/reddit", func(w http.ResponseWriter, r *http.Request) {
+		handleRedditPostDataUpdate()
+	})
+	println("reddit done")
 }
 
 const redditAccessTokenDataFileName = "reddit_token_data.txt"
+
 var redditAccessToken string
 var redditAccessTokenExpiration = func() time.Time {
 	csv, err := os.ReadFile(redditAccessTokenDataFileName)
@@ -94,6 +57,41 @@ var redditAccessTokenExpiration = func() time.Time {
 	}
 	return time
 }()
+
+func handleRedditPostDataUpdate() {
+	select {
+	case redditPostsChannel <- struct{}{}:
+		{
+			newVideoPosts, newImagePosts := getRedditPostData(potpissersRedditApiUrl + "&before=" + lastCheckedRedditPostId) // holy fuck sorted by new -> before is newer, after is older
+			for _, post := range newVideoPosts {
+				redditVideoPosts = append([]redditVideoPost{post}, redditVideoPosts...)
+			}
+			for _, post := range newImagePosts {
+				redditImagePosts = append([]redditImagePost{post}, redditImagePosts...)
+			}
+			if len(newVideoPosts) > 0 || len(newImagePosts) > 0 {
+				home = getMainTemplateBytes(homeTemplate, "hub")
+				mz = getMainTemplateBytes(mzTemplate, "mz")
+				hcf = getMainTemplateBytes(hcfTemplate, "hcf")
+
+				handle := func(t any) {
+					jsonData, err := json.Marshal(t)
+					if err != nil {
+						log.Fatal(err)
+					}
+					handleSseData(jsonData, homeConnections, hcfConnections, mzConnections)
+				}
+				for _, post := range newVideoPosts {
+					handle(sseMessage{"videos", post})
+				}
+				// TODO -> text posts
+			}
+			<-redditPostsChannel
+		}
+	default:
+		return
+	}
+}
 func getRedditPostData(redditApiUrl string) ([]redditVideoPost, []redditImagePost) {
 	for redditAccessToken == "" || redditAccessTokenExpiration.Before(time.Now()) {
 		data := url.Values{}
@@ -108,7 +106,7 @@ func getRedditPostData(redditApiUrl string) ([]redditVideoPost, []redditImagePos
 		if err != nil {
 			log.Fatal(err)
 		}
-//		println(authResp.StatusCode) // -> reddit access token rate limits hahd
+		//		println(authResp.StatusCode) // -> reddit access token rate limits hahd
 		defer authResp.Body.Close()
 		var result struct {
 			AccessToken string `json:"access_token"`
@@ -120,8 +118,8 @@ func getRedditPostData(redditApiUrl string) ([]redditVideoPost, []redditImagePos
 			log.Fatal(err)
 		}
 		redditAccessToken = result.AccessToken
-		redditAccessTokenExpiration = time.Now().Add(time.Duration(result.ExpiresIn - 45) * time.Second)
-		err = os.WriteFile(redditAccessTokenDataFileName, []byte(redditAccessToken + "," + redditAccessTokenExpiration.Format(time.RFC3339)), 0644)
+		redditAccessTokenExpiration = time.Now().Add(time.Duration(result.ExpiresIn-45) * time.Second)
+		err = os.WriteFile(redditAccessTokenDataFileName, []byte(redditAccessToken+","+redditAccessTokenExpiration.Format(time.RFC3339)), 0644)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -192,7 +190,7 @@ func getRedditPostData(redditApiUrl string) ([]redditVideoPost, []redditImagePos
 
 			if imageRegex.MatchString(linkPostUrl) {
 				imagePosts = append(imagePosts, redditImagePost{linkPostUrl, getRedditPostUrl(data.Permalink)})
-			} else if strings.Contains(linkPostUrl, "youtube.com") || strings.Contains(linkPostUrl, "youtu.be") {// TODO https ?
+			} else if strings.Contains(linkPostUrl, "youtube.com") || strings.Contains(linkPostUrl, "youtu.be") { // TODO https ?
 				videoPosts = append(videoPosts, redditVideoPost{
 					YoutubeEmbedUrl: "https://www.youtube.com/embed/" + youtubeVideoIdRegex.FindStringSubmatch(data.URL)[1],
 					PostUrl:         getRedditPostUrl(data.Permalink),
@@ -208,69 +206,4 @@ func getRedditPostData(redditApiUrl string) ([]redditVideoPost, []redditImagePos
 		}
 	}
 	return videoPosts, imagePosts
-}
-
-func handleRedditPostDataUpdate() {
-	select {
-	case redditPostsChannel <- struct{}{}:
-		{
-			newVideoPosts, newImagePosts := getRedditPostData(potpissersRedditApiUrl + "&before=" + lastCheckedRedditPostId) // holy fuck sorted by new -> before is newer, after is older
-			for _, post := range newVideoPosts {
-				redditVideoPosts = append([]redditVideoPost{post}, redditVideoPosts...)
-			}
-			for _, post := range newImagePosts {
-				redditImagePosts = append([]redditImagePost{post}, redditImagePosts...)
-			}
-			if len(newVideoPosts) > 0 || len(newImagePosts) > 0 {
-				home = getHome()
-				mz = getMz()
-				hcf = getHcf()
-
-				handle := func(t any) {
-					jsonData, err := json.Marshal(t)
-					if err != nil {
-						log.Fatal(err)
-					}
-					handleSseData(jsonData, homeConnections, hcfConnections, mzConnections)
-				}
-				for _, post := range newVideoPosts {
-					handle(sseMessage{"videos", post})
-				}
-				// TODO -> text posts
-			}
-			<-redditPostsChannel
-		}
-	default:
-		return
-	}
-}
-
-func handleDiscordMessagesUpdate(channel chan struct{}, discordChannelId string, mostRecentMessageId *string, slice *[]discordMessage, sseMessageType string) {
-	select {
-	case channel <- struct{}{}:
-		{
-			newMessages := getDiscordMessages(discordChannelId, "after="+*mostRecentMessageId+"&")
-			if len(newMessages) > 0 {
-				*mostRecentMessageId = newMessages[0].ID
-
-				home = getHome()
-				hcf = getHcf()
-				mz = getMz()
-
-				for _, msg := range newMessages {
-					*slice = append([]discordMessage{msg}, *slice...)
-
-					jsonData, err := json.Marshal(sseMessage{sseMessageType, msg})
-					if err != nil {
-						log.Fatal(err)
-					}
-					handleSseData(jsonData, homeConnections, mzConnections, hcfConnections)
-				}
-			}
-			time.Sleep(time.Second)
-			<-channel
-		}
-	default:
-		return
-	}
 }

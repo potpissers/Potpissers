@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"io"
 	"log"
@@ -13,157 +12,9 @@ import (
 	"strings"
 	"sync"
 	"time"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-var postgresPool = func() *pgxpool.Pool {
-	pool, err := pgxpool.New(context.Background(), os.Getenv("POSTGRES_CONNECTION_STRING"))
-	handleFatalErr(err)
-	// defer'd => main
-	return pool
-}()
-
-func init() {
-	connection, err := postgresPool.Acquire(context.Background())
-	if err != nil {
-		log.Fatal(err)
-	}
-	// defer'd -> below goroutine
-	for _, channelName := range []string{"referrals", "deaths", "events", "online", "chat", "server_data"} {
-		_, err = connection.Exec(context.Background(), "LISTEN "+channelName)
-		if err != nil {
-			connection.Release()
-			log.Fatal(err)
-		}
-	}
-	go func() {
-		defer connection.Release()
-		for {
-			notification, err := connection.Conn().WaitForNotification(context.Background())
-			if err != nil {
-				log.Fatal(err)
-			}
-			switch notification.Channel { // TODO -> transitioning from ssr to csr like this absolutely can desync, oh well
-			case "referrals":
-				{ // TODO -> NVM just block the response if csr is happening
-					var t newPlayer
-					handleFatalErr(json.Unmarshal([]byte(notification.Payload), &t))
-					jsonBytes, err := json.Marshal(sseMessage{"referrals", t})
-					if err != nil {
-						log.Fatal(err)
-					}
-
-					newPlayers = append([]newPlayer{t}, newPlayers...)
-
-					home = getHome()
-					mz = getMz()
-					hcf = getHcf()
-
-					handleSseData(jsonBytes, homeConnections, mzConnections, hcfConnections)
-				}
-			case "deaths":
-				{
-					var t death
-					handleFatalErr(json.Unmarshal([]byte(notification.Payload), &t))
-					jsonBytes, err := json.Marshal(sseMessage{"deaths", t})
-					handleFatalErr(err)
-					serverData := serverDatas[t.GameModeName+t.ServerName]
-					handleServerDataJsonPrepend[death](&deaths, t, jsonBytes, &serverData.deaths, serverData.gameModeName)
-				}
-			case "events":
-				{
-					var t event
-					handleFatalErr(json.Unmarshal([]byte(notification.Payload), &t))
-					jsonBytes, err := json.Marshal(sseMessage{"events", t})
-					handleFatalErr(err)
-					serverData := serverDatas[t.GameModeName+t.ServerName]
-					handleServerDataJsonPrepend[event](&events, t, jsonBytes, &serverData.events, serverData.gameModeName)
-				}
-			case "chat":
-				{
-					var t ingameMessage
-					handleFatalErr(json.Unmarshal([]byte(notification.Payload), &t))
-					jsonBytes, err := json.Marshal(sseMessage{"chat", t})
-					handleFatalErr(err)
-					serverData := serverDatas[t.GameModeName+t.ServerName]
-					handleServerDataJsonPrepend[ingameMessage](&messages, t, jsonBytes, &serverData.messages, serverData.gameModeName)
-				}
-			case "online":
-				{
-					var t onlinePlayer
-					handleFatalErr(json.Unmarshal([]byte(notification.Payload), &t))
-					jsonBytes, err := json.Marshal(sseMessage{"online", t})
-					handleFatalErr(err)
-					serverData := serverDatas[t.GameModeName+t.ServerName]
-					handleServerDataJsonPrepend[onlinePlayer](&currentPlayers, t, jsonBytes, &serverData.currentPlayers, serverData.gameModeName)
-				}
-			case "offline":
-				{
-					var t onlinePlayer
-					handleFatalErr(json.Unmarshal([]byte(notification.Payload), &t))
-					jsonBytes, err := json.Marshal(sseMessage{"offline", t})
-					handleFatalErr(err)
-
-					for i, data := range currentPlayers {
-						if data == t {
-							currentPlayers = append(currentPlayers[:i], currentPlayers[i+1:]...)
-							break
-						}
-					}
-					home = getHome()
-					handleSseData(jsonBytes, homeConnections)
-
-					serverData := serverDatas[t.GameModeName+t.ServerName]
-					for i, data := range serverData.currentPlayers {
-						if data == t {
-							serverData.currentPlayers = append(serverData.currentPlayers[:i], serverData.currentPlayers[i+1:]...)
-							break
-						}
-					}
-					switch serverData.gameModeName {
-					case "hcf":
-						{
-							hcf = getHcf()
-							handleSseData(jsonBytes, hcfConnections)
-						}
-					case "mz":
-						{
-							mz = getMz()
-							handleSseData(jsonBytes, mzConnections)
-						}
-					}
-				}
-			case "bandits":
-				{
-				} //TODO
-			case "server_data":
-				{
-				} // TODO
-			default:
-				log.Fatal("postgres listen err")
-			}
-		}
-	}()
-}
-
-type sseConnectionsData struct {
-	mop   map[*struct{}]chan []byte
-	mutex *sync.RWMutex
-}
-
-var homeConnections = sseConnectionsData{make(map[*struct{}]chan []byte), &sync.RWMutex{}}
-var mzConnections = sseConnectionsData{make(map[*struct{}]chan []byte), &sync.RWMutex{}}
-var hcfConnections = sseConnectionsData{make(map[*struct{}]chan []byte), &sync.RWMutex{}}
-
-const minecraftUsernameLookupUrl = "https://api.minecraftservices.com/minecraft/profile/lookup/name/"
-const potpissersRedditApiUrl = "https://oauth.reddit.com/r/potpissers/new.json?limit=100"
-
-func main() {
-	defer postgresPool.Close()
-
-	println("init done")
-
+func doApi() {
 	const mojangUsernameProxyEndpoint = "/api/proxy/mojang/username/"
 	http.HandleFunc(mojangUsernameProxyEndpoint, func(w http.ResponseWriter, r *http.Request) {
 		resp, err := http.Get(minecraftUsernameLookupUrl + strings.TrimPrefix(r.URL.Path, mojangUsernameProxyEndpoint))
@@ -461,58 +312,5 @@ func main() {
 				mutex.Unlock()
 			}
 		})
-	}
-
-	println("main api done")
-
-	home = getHome()
-	println("home template done")
-	hcf = getHcf()
-	println("hcf template done")
-	mz = getMz()
-	println("mz template done")
-
-	http.HandleFunc("/github", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "https://github.com/potpissers", http.StatusMovedPermanently)
-	})
-	http.HandleFunc("/reddit", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "https://www.reddit.com/r/potpissers/", http.StatusMovedPermanently)
-	})
-	http.HandleFunc("/discord", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "https://discord.gg/Cqnvktf7EF", http.StatusFound)
-	})
-
-	http.Handle("/static.css", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
-
-	http.Handle("/static.js", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
-	http.Handle("/static-donate.js", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
-	http.Handle("/static-init.js", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
-
-	http.Handle("/potpisser.jpg", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
-	http.Handle("/favicon.png", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
-
-	http.Handle("/mz-map/", http.StripPrefix("/mz-map", http.FileServer(http.Dir(frontendDirName+"/mz-map"))))
-
-	println("starting server")
-	log.Println(http.ListenAndServeTLS(":443", "/etc/letsencrypt/live/potpissers.com/fullchain.pem", "/etc/letsencrypt/live/potpissers.com/privkey.pem", nil))
-}
-
-func handleServerDataJsonPrepend[T any](homeSlice *[]T, t T, bytes []byte, serverSlice *[]T, gameModeName string) {
-	*homeSlice = append([]T{t}, *homeSlice...) // TODO -> this is necessary because html/css and go's templating can't handle reversing it for some reason. go's templater could maybe do it but it seems like more processing than this takes
-	home = getHome()
-	handleSseData(bytes, homeConnections)
-
-	*serverSlice = append([]T{t}, *serverSlice...)
-	switch gameModeName {
-	case "hcf":
-		{
-			hcf = getHcf()
-			handleSseData(bytes, hcfConnections)
-		}
-	case "mz":
-		{
-			mz = getMz()
-			handleSseData(bytes, mzConnections)
-		}
 	}
 }
