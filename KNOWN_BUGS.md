@@ -16,6 +16,7 @@ Recorded 2026-12-23 from the handoff and test notes for `main` at `26dbaa3`. Non
 - **Subclaims, hanging signs:** they say "subclaim created" but protect nothing.
 - **Subclaims, plain members:** a plain member can lock others out of an unprotected chest with their own sign.
 - **Shulker boxes:** one placed by an outsider during a fight in a faction claim is removed after about a minute, along with its contents.
+- **Red shulker boxes:** unlike the other colours, they are not in the list of blocks that can be placed during an event (`DEFAULT_EVENT_PLACEABLE_BLOCKS`).
 - **Faction deposit and withdraw:** a number that is too large causes a console error.
 - **`/pay`:** extra arguments are ignored and the payment still goes through.
 - **Shears:** they use the wrong cooldown timer (`LONG_LOGOUT_TIMER`).

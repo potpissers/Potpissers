@@ -200,28 +200,12 @@ public class Methods {
                     doMineZItemStack(is, 9);
             case GLASS_BOTTLE ->
                     doMineZItemStack(is, 64);
-            case RED_SHULKER_BOX,
-                 SHULKER_BOX,
-                 BLUE_SHULKER_BOX,
-                 BLACK_SHULKER_BOX,
-                 YELLOW_SHULKER_BOX,
-                 BROWN_SHULKER_BOX,
-                 LIME_SHULKER_BOX,
-                 GRAY_SHULKER_BOX,
-                 LIGHT_GRAY_SHULKER_BOX,
-                 MAGENTA_SHULKER_BOX,
-                 GREEN_SHULKER_BOX,
-                 WHITE_SHULKER_BOX,
-                 ORANGE_SHULKER_BOX,
-                 PINK_SHULKER_BOX,
-                 PURPLE_SHULKER_BOX,
-                 CYAN_SHULKER_BOX,
-                 LIGHT_BLUE_SHULKER_BOX ->
-                    handleKollusionShulkers(p, playerDataCache.get(p));
             case ARROW, SPECTRAL_ARROW ->
                     doMineZItemStack(is, 16);
             default -> {
-                if (!is.getType().isAir()) // this is beyond retarded
+                if (SHULKER_BOXES.contains(is.getType()))
+                    handleKollusionShulkers(p, playerDataCache.get(p));
+                else if (!is.getType().isAir()) // this is beyond retarded
                     doMineZItemStack(is, 1);
             }
         }

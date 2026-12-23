@@ -47,4 +47,25 @@ public class Constants {
             CYAN_SHULKER_BOX,
             LIGHT_BLUE_SHULKER_BOX
     );
+
+    // What can be placed during an event. A mode with more adds to a copy of this.
+    public static final EnumSet<Material> DEFAULT_EVENT_PLACEABLE_BLOCKS = EnumSet.of(
+            LILY_PAD, FIRE, SOUL_FIRE, TWISTING_VINES, TWISTING_VINES_PLANT, SCAFFOLDING, CAKE,
+            SHULKER_BOX,
+            BLUE_SHULKER_BOX,
+            BLACK_SHULKER_BOX,
+            YELLOW_SHULKER_BOX,
+            BROWN_SHULKER_BOX,
+            LIME_SHULKER_BOX,
+            GRAY_SHULKER_BOX,
+            LIGHT_GRAY_SHULKER_BOX,
+            MAGENTA_SHULKER_BOX,
+            GREEN_SHULKER_BOX,
+            WHITE_SHULKER_BOX,
+            ORANGE_SHULKER_BOX,
+            PINK_SHULKER_BOX,
+            PURPLE_SHULKER_BOX,
+            CYAN_SHULKER_BOX,
+            LIGHT_BLUE_SHULKER_BOX
+    ); // TODO WATER, LAVA - add placing block removes water/lava
 }

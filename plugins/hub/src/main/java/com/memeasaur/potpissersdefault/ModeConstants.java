@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault;
 
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.DEFAULT_EVENT_PLACEABLE_BLOCKS;
 import java.util.*;
 import org.bukkit.potion.PotionType;
 import java.util.EnumSet;
@@ -21,21 +22,5 @@ public class ModeConstants {
     public static final int TOTEM_CD = 0; public static final int TICK_TOTEM_CD = TOTEM_CD * 20;
     public static final EnumSet<PotionType> NOT_NERFED_SPLASH_EFFECTS = EnumSet.of(PotionType.HEALING, PotionType.STRONG_HEALING, PotionType.HARMING, PotionType.STRONG_HARMING);
     public static final HashSet<String> MOBLESS_CLAIMS = new HashSet<>(List.of(SPAWN_CLAIM));
-    public static final EnumSet<Material> EVENT_PLACEABLE_BLOCKS = EnumSet.of(LILY_PAD, FIRE, SOUL_FIRE, TWISTING_VINES, TWISTING_VINES_PLANT, SCAFFOLDING, CAKE, SHULKER_BOX,
-            BLUE_SHULKER_BOX,
-            BLACK_SHULKER_BOX,
-            YELLOW_SHULKER_BOX,
-            BROWN_SHULKER_BOX,
-            LIME_SHULKER_BOX,
-            GRAY_SHULKER_BOX,
-            LIGHT_GRAY_SHULKER_BOX,
-            MAGENTA_SHULKER_BOX,
-            GREEN_SHULKER_BOX,
-            WHITE_SHULKER_BOX,
-            ORANGE_SHULKER_BOX,
-            PINK_SHULKER_BOX,
-            PURPLE_SHULKER_BOX,
-            CYAN_SHULKER_BOX,
-            LIGHT_BLUE_SHULKER_BOX
-    ); // TODO WATER, LAVA - add placing block removes water/lava
+    public static final EnumSet<Material> EVENT_PLACEABLE_BLOCKS = DEFAULT_EVENT_PLACEABLE_BLOCKS;
 }
