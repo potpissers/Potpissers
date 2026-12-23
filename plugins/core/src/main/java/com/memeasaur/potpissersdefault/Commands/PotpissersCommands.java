@@ -1,39 +1,25 @@
 package com.memeasaur.potpissersdefault.Commands;
 
-import com.memeasaur.potpissersdefault.Classes.ChatPrefix;
-import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.chat.ChatPrefix;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
-
 import java.sql.Types;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
-
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.plugin;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
-import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleTimerCancel;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchInsertUserReferralVoid;
-import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.serializeBukkitBinary;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.handleUserReferralDataFetchExists;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataVoid;
+import static com.memeasaur.potpissersdefault.server.ServerState.IS_KIT_SERVER;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.handleLogoutTeleport;
 
 public class PotpissersCommands implements CommandExecutor {
     @Override
@@ -130,91 +116,6 @@ public class PotpissersCommands implements CommandExecutor {
         return false;
     }
 
-    public static void handleLogoutTeleport(Player p, PlayerData data, String logoutTeleportString, Location logoutTeleportLocation) {
-        final boolean flag;
-        if (data.logoutTeleportTask instanceof BukkitTask task && !task.isCancelled()) {
-            if (Objects.equals(data.logoutTeleportLocation, logoutTeleportLocation)) {
-                p.sendMessage(Component.text("invalid (active)"));
-                return;
-            } else if (data.logoutTeleportLocation == null)
-                p.sendMessage(Component.text("logout swapped to teleport"));
-            else if (logoutTeleportLocation == null)
-                p.sendMessage(Component.text("teleport swapped to logout"));
-            else
-                p.sendMessage(Component.text("teleport location swapped"));
-            flag = true;
-        }
-        else
-            flag = false;
-        data.logoutTeleportString = logoutTeleportString;
-        data.logoutTeleportLocation = logoutTeleportLocation;
-        (data.logoutTeleportLocation != null ? serializeBukkitBinary(data.logoutTeleportLocation.clone()) : CompletableFuture.completedFuture(null))
-                .thenAccept(locationBytes ->
-                        fetchUpdatePlayerDataVoid(new String[]{"logout_teleport_location", "logout_teleport_string"}, new Object[]{locationBytes, data.logoutTeleportString, data.sqliteId}));
-
-        if (!flag) {
-            p.sendActionBar(Component.text(data.logoutTeleportString + (getLogoutTeleportTimer(data) - data.logoutTeleportTimer)));
-            data.logoutTeleportTask = new BukkitRunnable() {
-                CompletableFuture<Void> saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid("logout_teleport_timer", data.logoutTeleportTimer, data.sqliteId);
-                final UUID uuid = data.uuid;
-                @Override
-                public void run() {
-                    LivingEntity playerEntity = Bukkit.getPlayer(uuid) instanceof Player player ? player : playerLoggerCache.get(uuid);
-                    data.logoutTeleportTimer++;
-                    int currentLogoutTeleportTimer = getLogoutTeleportTimer(data);
-                    if (data.logoutTeleportTimer >= currentLogoutTeleportTimer) {
-                        if (!(data.logoutTeleportLocation instanceof Location location)) {
-                            if (playerEntity instanceof Player p) {
-                                p.kick(getNormalComponent("logout successful"));
-                                handleTimerCancel(data, playerEntity);
-                            }
-                        } else {
-                            if (PVP_WARPS.contains(data.logoutTeleportString)) {
-                                location.setPitch(playerEntity.getPitch());
-                                location.setYaw(playerEntity.getYaw());
-                                location.setDirection(playerEntity.getLocation().getDirection());
-                            }
-                            if (playerEntity != null)
-                                playerEntity.teleport(location);
-//                            else
-                                // TODO -> make the logger teleport before it gets away
-
-                            // Claims start
-                            if (getClaim(new ClaimCoordinate(location)).equals(SPAWN_CLAIM))
-                                data.combatTag = 0;
-                            // Claims end
-                            handleTimerCancel(data, playerEntity);
-                        }
-                        playerEntity.sendActionBar(Component.text(""));
-                        saveLogoutTimerQuery
-                                .thenRun(() -> fetchUpdatePlayerDataIntVoid("logout_teleport_timer", data.logoutTeleportTimer, data.sqliteId));
-                        cancel();
-                    } else {
-                        playerEntity.sendActionBar(Component.text(data.logoutTeleportString + (currentLogoutTeleportTimer - data.logoutTeleportTimer)));
-                        if (saveLogoutTimerQuery.isDone())
-                            saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid("logout_teleport_timer", data.logoutTeleportTimer, data.sqliteId);
-                    }
-                }
-            }.runTaskTimer(plugin, 20L, 20L);
-        }
-    }
-
-    public static int getLogoutTeleportTimer(PlayerData data) {
-        if (data.currentClaim.equals(SPAWN_CLAIM))
-            return 0;
-        else if (data.combatTag == 0)
-            return SAFE_LOGOUT_TIMER;
-        else
-            return TAG_LOGOUT_TIMER;
-    }
-    public static int getShulkerTimer(PlayerData data) {
-        if (data.currentClaim.equals(SPAWN_CLAIM))
-            return 0;
-        else if (data.combatTag == 0)
-            return TAG_LOGOUT_TIMER;
-        else
-            return LONG_LOGOUT_TIMER;
-    }
     private void handleAbstractRevive(String gameModeName, Player p, UUID revivedOfflinePlayerUuid, int serverId, String commandName, String revivedPlayerName) {
         fetchPgCallOptionalT("{? = CALL handle_insert_revive_return_result_in_cents_if_successful(?, ?, ?, ?, ?)}", Types.INTEGER, new Object[]{gameModeName, p.getUniqueId(), revivedOfflinePlayerUuid, serverId, commandName}, Integer.class)
                 .thenAccept(optionalNewLivesInCents -> {

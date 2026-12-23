@@ -1,7 +1,7 @@
 package com.memeasaur.potpissersdefault.Commands.Cubecore.Koths;
 
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.Command;
@@ -9,22 +9,24 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-
 import java.sql.Types;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.doObjectUnclaim;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.handleOpClaimArea;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
-import static com.memeasaur.potpissersdefault.ModeConstants.DATA_CAPZONES;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.DATA_CAPZONES;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handleBlockingFileSerialization;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.writeBinaryFile;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
-import static com.memeasaur.potpissersdefault.CubecoreState.*;
+import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.config;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
 public class KothsOpCommands implements CommandExecutor {
     @Override

@@ -1,6 +1,6 @@
 package com.memeasaur.potpissersdefault.Util.Constants.Cubecore;
 
-import static com.memeasaur.potpissersdefault.ModeConstants.GRAPPLE_CD;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.GRAPPLE_CD;
 
 public class Cooldowns {
     public static final int GAPPLE_CD = 30; public static final int tickGAPPLE_CD = GAPPLE_CD * 20; // /harming cd

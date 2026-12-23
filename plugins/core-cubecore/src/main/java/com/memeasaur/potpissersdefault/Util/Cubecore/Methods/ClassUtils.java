@@ -1,6 +1,5 @@
 package com.memeasaur.potpissersdefault.Util.Cubecore.Methods;
 
-import com.memeasaur.potpissersdefault.Classes.*;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.*;
@@ -9,21 +8,22 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitRunnable;
-
 import java.sql.Types;
 import java.util.Collection;
 import java.util.Objects;
-
-import static com.memeasaur.potpissersdefault.Classes.BardEffect.*;
-import static com.memeasaur.potpissersdefault.Classes.CubecoreClass.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.BardEffect.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Collections.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffects.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgCallOptionalT;
-import static com.memeasaur.potpissersdefault.CubecoreState.*;
+import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
+import com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass;
+import com.memeasaur.potpissersdefault.player.PlayerData;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
 
 public class ClassUtils {
     public static void handleBardEffectHold(Player p, PlayerData data, Material isType) {

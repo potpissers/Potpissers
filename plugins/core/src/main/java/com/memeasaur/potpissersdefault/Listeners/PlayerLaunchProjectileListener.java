@@ -1,8 +1,8 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
 import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
-import com.memeasaur.potpissersdefault.Classes.DuelTracker;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.DuelTracker;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -10,11 +10,12 @@ import org.bukkit.entity.ThrownPotion;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.scheduler.BukkitRunnable;
-
 import java.util.UUID;
-
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.world.WorldState.headSplashPotions;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.duelEntities;
 
 public class PlayerLaunchProjectileListener implements Listener {
     @EventHandler

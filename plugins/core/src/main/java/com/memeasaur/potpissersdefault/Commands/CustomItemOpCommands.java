@@ -12,7 +12,6 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
-
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Item.Constants.KEY_SERVER_COMPASS;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.*;

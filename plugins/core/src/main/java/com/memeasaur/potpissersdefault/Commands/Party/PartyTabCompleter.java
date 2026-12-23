@@ -1,18 +1,16 @@
 package com.memeasaur.potpissersdefault.Commands.Party;
 
+import com.memeasaur.potpissersdefault.Commands.Support.PartyCompletes;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.List;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.getOnlinePlayerNamesList;
-import com.memeasaur.potpissersdefault.ModeHooks;
-
-public class PartyTabCompleter implements TabCompleter {
+public class PartyTabCompleter extends PartyCompletes implements TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         if (commandSender instanceof Player) {
@@ -23,42 +21,6 @@ public class PartyTabCompleter implements TabCompleter {
                 default -> {
                     if (ModeHooks.handleModeTabComplete(this, command.getName().toLowerCase(), strings) instanceof List<String> completes)
                         return completes;
-                }
-            }
-        }
-        return List.of();
-    }
-    public List<String> handlePartyCompletes(String[] strings) {
-        switch (strings.length) {
-            case 1 -> {
-                return List.of("create"
-                        , "disband"
-                        , "invite"
-                        , "uninvite"
-                        , "kick"
-                        , "join"
-                        , "leave"
-                        , "officer"
-                        , "demote"
-                        , "ally"
-                        , "enemy"
-                        , "neutral"
-                        , "focus"
-                        , "leader"
-                        , "rally"
-                        , "warp"
-                        , "setwarp");
-            }
-            case 2 -> {
-                switch (strings[0]) {
-                    case "invite" -> {
-                        return getOnlinePlayerNamesList();
-                        // TODO subtract current members
-                    }
-                    case "kick", "officer", "demote", "leader" -> {
-                    }
-                    case "uninvite" -> {
-                    }
                 }
             }
         }

@@ -5,12 +5,12 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.DATA_PRIVATE_WARPS;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.DATA_PUBLIC_WARPS;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handleBlockingFileSerialization;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.writeBukkitBinaryFile;
+import static com.memeasaur.potpissersdefault.world.WorldState.publicWarps;
+import static com.memeasaur.potpissersdefault.world.WorldState.privateWarps;
 
 public class WarpsOpCommands implements CommandExecutor {
     @Override

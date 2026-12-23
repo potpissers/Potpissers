@@ -1,21 +1,14 @@
 package com.memeasaur.potpissersdefault.Util.Constants.Cubecore;
 
-import com.memeasaur.potpissersdefault.Classes.CubecoreClass;
 import org.bukkit.Material;
-import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
-
 import java.util.*;
-
-import static com.memeasaur.potpissersdefault.Classes.CubecoreClass.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffects.*;
 import static org.bukkit.Material.*;
 import static org.bukkit.Material.TRIDENT;
-import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
-import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.AREA_EFFECT_CLOUD;
-import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.ARROW;
 import static org.bukkit.potion.PotionEffectType.*;
 import static org.bukkit.potion.PotionType.*;
 import static org.bukkit.potion.PotionType.FIRE_RESISTANCE;

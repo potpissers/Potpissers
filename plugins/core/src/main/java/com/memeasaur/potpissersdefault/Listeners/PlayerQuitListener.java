@@ -1,33 +1,30 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
-import com.memeasaur.potpissersdefault.Classes.LoggerData;
-import com.memeasaur.potpissersdefault.Classes.LoggerUpdate;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
-import net.kyori.adventure.text.Component;
+import com.memeasaur.potpissersdefault.player.LoggerData;
+import com.memeasaur.potpissersdefault.player.LoggerUpdate;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.EntityEquipment;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
-
-import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
-
-import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getLogoutTeleportTimer;
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.handleLogoutTeleport;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.player.LoggerData.KEY_PIGLIN_LOGGER;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.getLogoutTeleportTimer;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.handleLogoutTeleport;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerLoggerCache;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.getPlayerWeapon;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.getPlayerEntity;
 
 public class PlayerQuitListener implements Listener {
     @EventHandler
@@ -125,69 +122,6 @@ public class PlayerQuitListener implements Listener {
                 }
             }.runTaskTimer(plugin, 20L, 20L);
             // Logout + tag end
-        }
-    }
-    public static void getPlayerWeapon(PlayerInventory pi, EntityEquipment ee) {
-        ItemStack weapon = pi.getItemInMainHand();
-        double highestWeaponDamage = 0;
-        double iteratorWeaponDamage = 0;
-        for (int i = 0; i <= 8; i++) {
-            ItemStack is = pi.getItem(i);
-            if (is != null) {
-                ItemMeta im = is.getItemMeta();
-                if (im != null && im.hasAttributeModifiers()) {
-                    Collection<AttributeModifier> damageModifiers = im.getAttributeModifiers(Attribute.ATTACK_DAMAGE);
-                    if (damageModifiers != null)
-                        for (AttributeModifier modifier : damageModifiers)
-                            iteratorWeaponDamage += modifier.getAmount();
-                    if (iteratorWeaponDamage > highestWeaponDamage) {
-                        weapon = is;
-                        highestWeaponDamage = iteratorWeaponDamage;
-                    }
-                }
-            }
-        }
-        ee.setItemInMainHand(weapon);
-    }
-    public static void getPlayerEntity(Ageable entity, LivingEntity playerEntity, Collection<EnderPearl> statelessPearls, EntityEquipment entityEquipment) {
-        entity.setCanPickupItems(false);
-        entity.setCustomNameVisible(true);
-        entity.customName(Component.text(playerEntity.getName()));
-        entity.setKiller(playerEntity.getKiller()); // TODO unsure if this works
-        entity.setFireTicks(playerEntity.getFireTicks());
-        entity.setArrowsInBody(playerEntity.getArrowsInBody());
-        entity.setFreezeTicks(playerEntity.getFreezeTicks());
-        entity.setVelocity(playerEntity.getVelocity());
-        entity.setBeeStingersInBody(playerEntity.getBeeStingersInBody());
-        entity.setBodyYaw(playerEntity.getBodyYaw());
-        entity.setNoDamageTicks(playerEntity.getNoDamageTicks());
-        entity.setRemoveWhenFarAway(false);
-        entity.setAbsorptionAmount(playerEntity.getAbsorptionAmount());
-        entity.setFrictionState(playerEntity.getFrictionState());
-        entity.setAbsorptionAmount(playerEntity.getAbsorptionAmount());
-        entity.addPotionEffects(playerEntity.getActivePotionEffects());
-        entity.setFallDistance(playerEntity.getFallDistance());
-        entity.getAttribute(Attribute.MAX_HEALTH).setBaseValue(20);
-        entity.setAdult();
-
-        for (EnderPearl enderPearl : statelessPearls)
-            enderPearl.setShooter(entity);
-
-        EntityEquipment ee = entity.getEquipment();
-        ee.setHelmet(entityEquipment.getHelmet());
-        ee.setChestplate(entityEquipment.getChestplate());
-        ee.setLeggings(entityEquipment.getLeggings());
-        ee.setBoots(entityEquipment.getBoots());
-        ee.setItemInMainHand(entityEquipment.getItemInMainHand());
-        ee.setItemInOffHand(entityEquipment.getItemInOffHand());
-        //  TODO SIMULATE/TRACK DURABILITY LOSS
-
-        if (ee.getHelmet() == null && playerEntity instanceof Player player) {
-            ItemStack zombieHead = new ItemStack(Material.PLAYER_HEAD);
-            SkullMeta skullMeta = (SkullMeta) zombieHead.getItemMeta();
-            skullMeta.setOwningPlayer(Bukkit.getOfflinePlayer(player.getUniqueId()));
-            zombieHead.setItemMeta(skullMeta);
-            ee.setHelmet(zombieHead);
         }
     }
 }

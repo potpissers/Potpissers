@@ -3,14 +3,14 @@ package com.memeasaur.potpissersdefault.Listeners;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.FishHook;
-import org.bukkit.entity.Piglin;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
-
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.world.WorldState.grappleHooks;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
 public class ProjectileHitListener implements Listener {
     @EventHandler

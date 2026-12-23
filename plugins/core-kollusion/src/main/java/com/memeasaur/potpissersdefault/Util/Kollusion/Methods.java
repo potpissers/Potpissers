@@ -1,8 +1,7 @@
 package com.memeasaur.potpissersdefault.Util.Kollusion;
 
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
@@ -11,29 +10,29 @@ import org.bukkit.entity.Zombie;
 import org.bukkit.event.Cancellable;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
 import org.bukkit.scheduler.BukkitRunnable;
-
 import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
-
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SHULKER_BOXES;
-import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.*;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.getShulkerTimer;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SHULKER_BOXES;
+import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_UNCLICKABLE_ITEM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
 import static org.bukkit.potion.PotionEffectType.*;
-import static com.memeasaur.potpissersdefault.KollusionState.*;
+import static com.memeasaur.potpissersdefault.world.KollusionState.*;
+import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.SPEED_POT_CD;
 
 public class Methods {
     public static boolean isKollusionShulkerLocked(PlayerData data, boolean isSmallBag) {
@@ -47,37 +46,6 @@ public class Methods {
         im.displayName(Component.text(""));
         im.lore(null);
         im.getPersistentDataContainer().set(KEY_UNCLICKABLE_ITEM, PersistentDataType.BOOLEAN, Boolean.TRUE);
-        is.setItemMeta(im);
-        return is;
-    }
-    public static ItemStack getKollusionSmallBag() {
-        Material material = SHULKER_BOXES.stream().skip(RANDOM.nextInt(SHULKER_BOXES.size())).findAny().get();
-        ItemStack is = new ItemStack(material);
-        ItemMeta im = is.getItemMeta();
-        StringBuilder nameBuilder = new StringBuilder();
-        {
-            String[] nameParts = material.name().replace("SHULKER_BOX", "SMALL_BAG").toLowerCase().split("_");
-            boolean flag = false;
-            for (String part : nameParts) {
-                if (flag)
-                    nameBuilder.append(" ");
-                flag = true;
-                nameBuilder.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
-            }
-        }
-        im.displayName(Component.text(nameBuilder.toString()).decoration(TextDecoration.ITALIC, false));
-        im.getPersistentDataContainer().set(KEY_KOLLUSION_SMALL_BAG, PersistentDataType.BOOLEAN, Boolean.TRUE);
-        is.setItemMeta(im);
-        return is;
-    }
-    public static ItemStack getKollusionGlassBottle(Material material, String bottleTier) {
-        ItemStack is = new ItemStack(material);
-        ItemMeta im = is.getItemMeta();
-        im.displayName(Component.text((material == Material.GLASS_BOTTLE ? "Glass " : "Water ") + bottleTier).decoration(TextDecoration.ITALIC, false));
-        im.lore(null);
-        if (im instanceof PotionMeta potionMeta)
-            potionMeta.setBasePotionType(PotionType.WATER);
-        im.getPersistentDataContainer().set(KEY_KOLLUSION_BOTTLE, PersistentDataType.STRING, bottleTier);
         is.setItemMeta(im);
         return is;
     }

@@ -1,8 +1,6 @@
 package com.memeasaur.potpissersdefault;
 
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
-import com.memeasaur.potpissersdefault.Classes.*;
-import com.memeasaur.potpissersdefault.Commands.*;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import com.memeasaur.potpissersdefault.Commands.Claims.ClaimsOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Duels.DuelsTabCompleter;
 import com.memeasaur.potpissersdefault.Commands.CustomItemOpCommands;
@@ -11,12 +9,7 @@ import com.memeasaur.potpissersdefault.Commands.Kits.KitsOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Kits.KitsTabCompleter;
 import com.memeasaur.potpissersdefault.Commands.Party.PartyCommands;
 import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
-import com.memeasaur.potpissersdefault.Listeners.*;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Material;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
-import org.bukkit.Location;
 import com.memeasaur.potpissersdefault.Commands.Warps.WarpsCommands;
 import com.memeasaur.potpissersdefault.Commands.Warps.WarpsOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Warps.WarpsTabExecutor;
@@ -26,19 +19,47 @@ import org.bukkit.entity.*;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
-import java.sql.*;
 import java.util.*;
 import java.util.List;
-import static com.memeasaur.potpissersdefault.Classes.PlayerData.JOIN_MESSAGES;
+import static com.memeasaur.potpissersdefault.player.PlayerData.JOIN_MESSAGES;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.handleLootChestTask;
-import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
-import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.*;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import com.memeasaur.potpissersdefault.Commands.DeathbanOpCommands;
+import com.memeasaur.potpissersdefault.Commands.PotpissersCommands;
+import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
+import com.memeasaur.potpissersdefault.Listeners.AreaEffectCloudApplyListener;
+import com.memeasaur.potpissersdefault.Listeners.AsyncChatListener;
+import com.memeasaur.potpissersdefault.Listeners.BlockBreakListener;
+import com.memeasaur.potpissersdefault.Listeners.BlockDamageListener;
+import com.memeasaur.potpissersdefault.Listeners.BlockPlaceListener;
+import com.memeasaur.potpissersdefault.Listeners.ClaimListeners;
+import com.memeasaur.potpissersdefault.Listeners.CreatureSpawnListener;
+import com.memeasaur.potpissersdefault.Listeners.EntityDamageByEntityListener;
+import com.memeasaur.potpissersdefault.Listeners.EntityDeathListener;
+import com.memeasaur.potpissersdefault.Listeners.EntityExhaustionListener;
+import com.memeasaur.potpissersdefault.Listeners.EntityPotionEffectListener;
+import com.memeasaur.potpissersdefault.Listeners.EntityShootBowListener;
+import com.memeasaur.potpissersdefault.Listeners.InventoryClickListener;
+import com.memeasaur.potpissersdefault.Listeners.LoggerListeners;
+import com.memeasaur.potpissersdefault.Listeners.PlayerAttemptPickupItemListener;
+import com.memeasaur.potpissersdefault.Listeners.PlayerDeathListener;
+import com.memeasaur.potpissersdefault.Listeners.PlayerFishListener;
+import com.memeasaur.potpissersdefault.Listeners.PlayerInteractListener;
+import com.memeasaur.potpissersdefault.Listeners.PlayerItemConsumeListener;
+import com.memeasaur.potpissersdefault.Listeners.PlayerJoinListener;
+import com.memeasaur.potpissersdefault.Listeners.PlayerMoveListener;
+import com.memeasaur.potpissersdefault.Listeners.PlayerOpenSignListener;
+import com.memeasaur.potpissersdefault.Listeners.PlayerQuitListener;
+import com.memeasaur.potpissersdefault.Listeners.PlayerRespawnListener;
+import com.memeasaur.potpissersdefault.Listeners.PotionSplashListener;
+import com.memeasaur.potpissersdefault.Listeners.PotpissersListeners;
+import com.memeasaur.potpissersdefault.Listeners.PrepareItemCraftListener;
+import com.memeasaur.potpissersdefault.Listeners.ProjectileHitListener;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.server.ServerState.MESSENGER;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
-class PotpissersStartup {
+public class PotpissersStartup {
     static void start(JavaPlugin plugin) {
         PluginManager pm = plugin.getServer().getPluginManager();
         pm.registerEvents(new EntityDamageByEntityListener(), plugin);
@@ -225,21 +246,4 @@ class PotpissersStartup {
         }.runTaskTimer(plugin, 0L, 2400L);
     }
 
-    static void handleLootChestsDictList(ArrayList<HashMap<String, Object>> dictList) {
-        try {
-            for (HashMap<String, Object> dict : dictList) {
-                LocationCoordinate locationCoordinate = new LocationCoordinate((String) dict.get("world_name"), (Integer) dict.get("x"), (Integer) dict.get("y"), (Integer) dict.get("z"));
-                LootChestData lootChestData = new LootChestData(LootTableType.valueOf((String) dict.get("loot_table_name")), (Integer) dict.get("min_amount"), (Integer) dict.get("loot_variance"), (Integer) dict.get("restock_time"), dict.get("direction") instanceof String string ? BlockFace.valueOf(string) : null, Material.valueOf((String) dict.get("block_type")));
-                lootChestsCache.put(locationCoordinate, lootChestData);
-
-                Location location = locationCoordinate.toLocation();
-                Block block = location.getBlock();
-                if (!block.getType().equals(lootChestData.blockMaterial()))
-                    handleLootChestTask(location, block, lootChestData);
-            }
-        }
-        catch (Exception e) {
-            handlePotpissersExceptions(null, e);
-        }
-    }
 }

@@ -11,11 +11,9 @@ import org.bukkit.damage.DamageType;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
-
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.getDiamondSwordDamageDifference;
 
 public class Constants {

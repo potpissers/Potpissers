@@ -8,15 +8,12 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
-
 import java.sql.Timestamp;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
-
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleGivePlayerItem;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SPAWN_CLAIM;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.handleGivePlayerItem;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.EST;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
@@ -24,7 +21,13 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.fetc
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.executeDefaultConsumableKitNamesCacheUpdate;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchDefaultKitContents;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
+import static com.memeasaur.potpissersdefault.server.ServerState.defaultKitName;
+import static com.memeasaur.potpissersdefault.server.ServerState.IS_KIT_SERVER;
+import static com.memeasaur.potpissersdefault.world.WorldState.immutableDefaultKitNamesCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
 public class KitsCommands implements CommandExecutor {
     @Override

@@ -7,9 +7,8 @@ import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-
 import static com.memeasaur.potpissersdefault.Util.Item.Constants.KEY_GRAPPLE;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
 public class PrepareItemCraftListener implements Listener {
     // Grapple repair start

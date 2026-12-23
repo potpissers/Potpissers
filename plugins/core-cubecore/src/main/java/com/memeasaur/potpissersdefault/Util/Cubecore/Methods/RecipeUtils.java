@@ -5,9 +5,8 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapelessRecipe;
-
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_NETHERITE_REPAIR_INGOT;
-import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ItemUtils.*;
+import static com.memeasaur.potpissersdefault.Util.Item.ItemUtils.*;
 import static com.memeasaur.potpissersdefault.Util.Item.Constants.KEY_GRAPPLE;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getGrapple;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_OPPLE_TOTEM;

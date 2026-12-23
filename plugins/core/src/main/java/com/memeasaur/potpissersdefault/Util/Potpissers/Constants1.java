@@ -4,16 +4,14 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
-
 import java.util.*;
-
 import com.google.gson.Gson;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.NamespacedKey;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.json.simple.parser.JSONParser;
-import static com.memeasaur.potpissersdefault.ModeConstants.GRAPPLE_CD;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.GRAPPLE_CD;
 
 public class Constants1 {
     public static final NamespacedKey KILL_LORE_COUNT_KEY = new NamespacedKey("killlorecount", "killlorecount");
@@ -114,9 +112,6 @@ public class Constants1 {
     // Combat tag start
     public static final int COMBAT_TAG = 120; // TODO make command
     // Combat tag end
-
-    // Grapple start
-    // Grapple end
 
     // Movement cd start
     public static PotionEffect getCombatGlow(int duration) {

@@ -5,10 +5,9 @@ import org.bukkit.entity.Piglin;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.EntitiesLoadEvent;
-
-import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.loggerDataCache;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import static com.memeasaur.potpissersdefault.player.LoggerData.KEY_PIGLIN_LOGGER;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
 public class LoggerListeners implements Listener {
     @EventHandler

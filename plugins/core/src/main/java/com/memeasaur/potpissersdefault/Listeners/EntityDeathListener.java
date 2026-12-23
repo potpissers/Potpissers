@@ -1,8 +1,8 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
-import com.memeasaur.potpissersdefault.Classes.LoggerData;
-import com.memeasaur.potpissersdefault.Classes.LoggerUpdate;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.LoggerData;
+import com.memeasaur.potpissersdefault.player.LoggerUpdate;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.*;
@@ -10,19 +10,17 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.inventory.ItemStack;
-
 import java.util.*;
-
-import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.executeNetworkPartyMessage;
-import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
-import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
+import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNetworkPartyMessage;
+import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
+import static com.memeasaur.potpissersdefault.player.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.Listeners.PlayerDeathListener.handlePlayerDeath;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.ModeConstants.TOTEM_CD;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.TOTEM_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
 
 public class EntityDeathListener implements Listener {
     @EventHandler

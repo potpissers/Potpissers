@@ -1,14 +1,13 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityExhaustionEvent;
-
-import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SPAWN_CLAIM;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
 public class EntityExhaustionListener implements Listener {
     @EventHandler

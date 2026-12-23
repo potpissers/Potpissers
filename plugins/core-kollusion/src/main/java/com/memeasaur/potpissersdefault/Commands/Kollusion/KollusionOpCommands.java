@@ -15,11 +15,12 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
-
-import static com.memeasaur.potpissersdefault.PotpissersDefault.POSTGRES_POOL;
-import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.*;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
+import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.getKollusionGlassBottle;
+import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.getKollusionSmallBag;
 
 public class KollusionOpCommands implements CommandExecutor {
     @Override

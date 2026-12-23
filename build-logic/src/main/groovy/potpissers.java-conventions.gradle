@@ -47,5 +47,17 @@ tasks.named('shadowJar') {
 }
 
 tasks.named('assemble') {
-    dependsOn 'shadowJar'
+    dependsOn 'shadowJar', 'test'
+}
+
+// The package cycle check. It is a test, and assemble runs it too, so neither build nor assemble passes with a cycle.
+sourceSets.test.java.srcDir rootProject.file('architecture-test/java')
+
+dependencies {
+    testImplementation 'com.tngtech.archunit:archunit-junit5:1.4.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
 }

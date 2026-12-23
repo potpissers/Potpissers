@@ -7,10 +7,8 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-
 import java.util.function.BiConsumer;
-
-import static com.memeasaur.potpissersdefault.CubecoreState.CUBECORE_CLASSES_JOIN_MESSAGES;
+import static com.memeasaur.potpissersdefault.world.CubecoreState.CUBECORE_CLASSES_JOIN_MESSAGES;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Sounds.CLASS_ACTIVE_SOUND;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.getBardActiveMaterialMessage;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;

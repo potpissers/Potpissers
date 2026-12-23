@@ -6,16 +6,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-
-import java.util.EnumSet;
-
-import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
-import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.POTION_SPLASH;
 import static org.bukkit.potion.PotionEffectType.SLOW_FALLING;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.PLAYER_DEBUFF_EFFECT_CAUSES;
 
 public class EntityPotionEffectListener implements Listener {
-    public static final EnumSet<EntityPotionEffectEvent.Cause> PLAYER_DEBUFF_EFFECT_CAUSES = EnumSet.of(ARROW, AREA_EFFECT_CLOUD, POTION_SPLASH);
     @EventHandler
     void onPotionEffect (EntityPotionEffectEvent e) {
         if (e.getEntity() instanceof Player p && e.getNewEffect() instanceof PotionEffect potionEffect) {

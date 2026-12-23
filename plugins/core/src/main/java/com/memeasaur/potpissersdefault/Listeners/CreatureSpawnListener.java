@@ -5,10 +5,9 @@ import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
-
-import static com.memeasaur.potpissersdefault.ModeConstants.MOBLESS_CLAIMS;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.MOBLESS_CLAIMS;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
 public class CreatureSpawnListener implements Listener {
     @EventHandler

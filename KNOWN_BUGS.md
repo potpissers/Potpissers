@@ -22,6 +22,8 @@ Recorded 2026-12-23 from the handoff and test notes for `main` at `26dbaa3`. Non
 - **`/pay`:** extra arguments are ignored and the payment still goes through.
 - **Shears:** they use the wrong cooldown timer (`LONG_LOGOUT_TIMER`).
 - **Logger death message:** it leaves out the weapon.
+- **Party duels and spawn:** a party's spawn check gives the opposite answer to a player's, so a party fully in spawn is treated as out of spawn (`AbstractPartyData.isInSpawn`). Found by reading the code, not tried.
+- **Dequeue with several duel requests out:** only one of the players is told the request was revoked (`AbstractData.handleQueueCancel` empties the list while looping over it). Found by reading the code, not tried.
 
 ## Website live updates
 
@@ -43,6 +45,14 @@ Found while moving the database to migrations. The first four were confirmed on 
 - **Website lists:** the newest KOTHs and supply drops are sorted oldest first, and `get_14_newest_network_koths` returns the world and cap message in each other's columns.
 - **Bandit notifications:** `handle_insert_bandit` never sends its notification.
 - **Payment webhook (`web/init-orders.go`):** it reads the item and player from `ItemType` instead of `Name`, reads the order from the wrong request, and accepts any request if `SQUARE_ACCESS_TOKEN` is empty. Do not take real payments until it is fixed and tested.
+
+## Seen while smoke testing the package reorganization
+
+All three also happen with the jars built from `main` before the reorganization.
+
+- **Deathbans:** `PlayerDeathListener` calls `handle_insert_deathban_return_duration_data_if_inserted` without the player's id (four arguments, the function takes five). On a test server, killing a player raised the SQL error and shut the server down.
+- **Mobs targeting players:** on a second start of MineZ, `ClaimListeners.onMobSelect` threw a `NullPointerException` reading `currentClaim` when a mob targeted a player with no cached data.
+- **`/mzspawn`:** on a second start of MineZ and Kollusion it threw "THE METHOD CLEARLY SAYS NON NULL!", because `get_random_kollusion_spawn` returned no row.
 
 ## Suspected, not confirmed
 

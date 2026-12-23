@@ -1,6 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands.Cubecore;
 
-import com.memeasaur.potpissersdefault.VariantHooks;
+import com.memeasaur.potpissersdefault.hooks.variant.VariantHooks;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -18,25 +18,24 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
-
 import java.sql.Types;
 import java.time.OffsetDateTime;
-
-import static com.memeasaur.potpissersdefault.Classes.FactionData.fetchExistingFactionUUID;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.player.FactionData.fetchExistingFactionUUID;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CUBECORE_VILLAGER;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getCustomPotion;
-import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.handleKothCapture;
-import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ItemUtils.*;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
+import static com.memeasaur.potpissersdefault.player.ActiveKothData.handleKothCapture;
+import static com.memeasaur.potpissersdefault.Util.Item.ItemUtils.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
-import static com.memeasaur.potpissersdefault.ModeConstants.UPDATE_SET_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
-import static com.memeasaur.potpissersdefault.ModeConstants.KEY_SELL_SIGN_STRING;
-import static com.memeasaur.potpissersdefault.ModeConstants.KEY_SELL_SIGN_VALUE;
-import static com.memeasaur.potpissersdefault.ModeConstants.KEY_BUY_SIGN_ITEM_BYTE_ARRAY;
-import static com.memeasaur.potpissersdefault.ModeConstants.KEY_BUY_SIGN_VALUE;
-import static com.memeasaur.potpissersdefault.CubecoreState.*;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.UPDATE_SET_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_SELL_SIGN_STRING;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_SELL_SIGN_VALUE;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_BUY_SIGN_ITEM_BYTE_ARRAY;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_BUY_SIGN_VALUE;
+import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
 public class CubecoreOpCommands implements CommandExecutor {
     @Override
