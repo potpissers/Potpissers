@@ -50,9 +50,13 @@ public class VariantHooks {
             handlePvpProtectionTimer(data, 0);
     }
     public static void handleVariantDisable() {
-        for (Player p : Bukkit.getOnlinePlayers())
-            handleVariantQuit(playerDataCache.get(p));
-        PVP_TIMER_SAVES.flush();
+        try {
+            for (Player p : Bukkit.getOnlinePlayers())
+                handleVariantQuit(playerDataCache.get(p));
+            PVP_TIMER_SAVES.flush();
+        } catch (RuntimeException e) { // the other saves must still finish
+            plugin.getLogger().log(java.util.logging.Level.SEVERE, "pvp timers were not all saved", e);
+        }
     }
     public static void addVariantKothLoot(List<ItemStack> kothLoot) {
         kothLoot.addAll(getLootTableLoot(1, 1, COMBAT_KOTH_LOOT));
