@@ -409,6 +409,9 @@ public class ModeHooks {
     public static boolean handleModeSignInteract(PlayerOpenSignEvent e, Player p, Sign sign) {
         return false;
     }
+    public static boolean isModeEntityChangeAllowed(Entity entity, Object blockClaim) {
+        return false;
+    }
     public static void handleModeEntityUnload(Entity entity) {
         // Kollusion start
         if (entity instanceof Item && entity.getTicksLived() > 0) {

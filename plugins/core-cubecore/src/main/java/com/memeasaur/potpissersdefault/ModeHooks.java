@@ -983,6 +983,11 @@ public class ModeHooks {
         // Cubecore end
         return false;
     }
+    public static boolean isModeEntityChangeAllowed(Entity entity, Object blockClaim) {
+        // gravity and ordinary farm life carry on inside faction claims; other mobs cannot change them
+        return blockClaim instanceof UUID && (entity instanceof FallingBlock || entity instanceof Sheep || entity instanceof Villager
+                || entity instanceof Bee || entity instanceof Turtle || entity instanceof Frog);
+    }
     public static void handleModeEntityUnload(Entity entity) {
     }
     public static void handleModeDropItem(PlayerDropItemEvent e) {
