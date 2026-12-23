@@ -163,6 +163,12 @@ public class ModeHooks {
     }
     public static void handleModeEntityLoad(Entity entity) {
     }
+    public static void handleModeQuit(PlayerData data) {
+    }
+    public static void handleModeLoggerRejoin(PlayerData data) {
+    }
+    public static void handleModeDisable() {
+    }
     public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
     }
     public static void handleModeJoinArmor(Player p) {

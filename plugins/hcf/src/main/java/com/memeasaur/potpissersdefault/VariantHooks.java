@@ -17,7 +17,7 @@ import static com.memeasaur.potpissersdefault.Classes.LootTableType.*;
 import static com.memeasaur.potpissersdefault.ModeConstants.PROTECTED_WARZONE_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.getLootTableLoot;
 import static com.memeasaur.potpissersdefault.Util.Constants.CombatConstants.PVP_PROTECTION_TIMER;
-import static com.memeasaur.potpissersdefault.Util.Hcf.Methods.handlePvpProtectionTimer;
+import static com.memeasaur.potpissersdefault.Util.Hcf.Methods.*;
 
 import org.bukkit.Bukkit;
 import java.util.HashMap;
@@ -29,11 +29,30 @@ public class VariantHooks {
         plugin.getCommand("enablepvpprotection").setExecutor(cubecoreOpCommands);
     }
     public static void handleVariantLogin(PlayerData data, HashMap<String, Object> resultDict, Player p) {
-        data.pvpProtectionTimer = (int) resultDict.get("pvp_protection_timer");
+        int timer = PVP_TIMER_SAVES.recall(data.uuid, (int) resultDict.get("pvp_protection_timer"));
+        if (timer == 0 && !p.hasPlayedBefore())
+            timer = PVP_PROTECTION_TIMER;
+        if (!p.isConnected()) { // quit while loading
+            data.pvpProtectionTimer = timer;
+            savePvpProtectionTimer(data);
+        } else if (timer != 0)
+            handlePvpProtectionTimer(data, timer);
+    }
+    public static void handleVariantQuit(PlayerData data) {
+        if (data == null)
+            return;
+        if (data.pvpProtectionTimerTask != null)
+            data.pvpProtectionTimerTask.cancel();
+        savePvpProtectionTimer(data);
+    }
+    public static void handleVariantLoggerRejoin(PlayerData data) {
         if (data.pvpProtectionTimer != 0)
             handlePvpProtectionTimer(data, 0);
-        else if (!p.hasPlayedBefore())
-            handlePvpProtectionTimer(data, PVP_PROTECTION_TIMER);
+    }
+    public static void handleVariantDisable() {
+        for (Player p : Bukkit.getOnlinePlayers())
+            handleVariantQuit(playerDataCache.get(p));
+        PVP_TIMER_SAVES.flush();
     }
     public static void addVariantKothLoot(List<ItemStack> kothLoot) {
         kothLoot.addAll(getLootTableLoot(1, 1, COMBAT_KOTH_LOOT));

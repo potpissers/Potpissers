@@ -814,6 +814,15 @@ public class ModeHooks {
     }
     public static void handleModeEntityLoad(Entity entity) {
     }
+    public static void handleModeQuit(PlayerData data) {
+        VariantHooks.handleVariantQuit(data);
+    }
+    public static void handleModeLoggerRejoin(PlayerData data) {
+        VariantHooks.handleVariantLoggerRejoin(data);
+    }
+    public static void handleModeDisable() {
+        VariantHooks.handleVariantDisable();
+    }
     public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
         // Cubecore start // TODO -> upstream this?
         if (!p.isOp()) {

@@ -246,6 +246,12 @@ public class ModeHooks {
             entity.remove();
         // Kollusion end
     }
+    public static void handleModeQuit(PlayerData data) {
+    }
+    public static void handleModeLoggerRejoin(PlayerData data) {
+    }
+    public static void handleModeDisable() {
+    }
     public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
     }
     public static void handleModeJoinArmor(Player p) {

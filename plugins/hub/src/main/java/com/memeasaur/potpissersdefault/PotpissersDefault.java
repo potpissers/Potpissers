@@ -257,6 +257,7 @@ public final class PotpissersDefault extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        ModeHooks.handleModeDisable();
         // Default start
         CompletableFuture.allOf(blockingTasks.toArray(new CompletableFuture[0]))
                 .join();
