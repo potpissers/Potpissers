@@ -36,7 +36,7 @@ import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
 import com.memeasaur.potpissersdefault.player.ScoreboardClassItemTimer;
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import java.util.UUID;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import com.memeasaur.potpissersdefault.player.LoggerData;
 import org.bukkit.entity.Piglin;
@@ -125,7 +125,7 @@ import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatT
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.doClientMovementTimers;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.GRAPPLE_CD;
 import org.bukkit.event.entity.PotionSplashEvent;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SPAWN_CLAIM;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_ANTIDOTE;
 import org.bukkit.event.Cancellable;

@@ -11,7 +11,7 @@ import org.bukkit.util.Vector;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CompletableFuture;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.server.ServerState.worldBorderRadius;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;

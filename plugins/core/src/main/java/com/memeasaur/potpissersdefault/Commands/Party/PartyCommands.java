@@ -20,7 +20,7 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.DuelOptions.getNullableDuelOptionsOfArgs;
 import static com.memeasaur.potpissersdefault.player.NetworkPartyData.*;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.getLocationString;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;

@@ -25,7 +25,7 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.persistence.PersistentDataType;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SHULKER_BOXES;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SHULKER_BOXES;
 
 public class Constants {
     public static final NamespacedKey KEY_KOLLUSION_SMALL_BAG = new NamespacedKey("smallbag", "smallbag");
@@ -39,7 +39,6 @@ public class Constants {
     public static final BlockData REDSTONE_BLOCK_DATA = Bukkit.createBlockData(Material.REDSTONE_BLOCK);
     public static final BlockData END_STONE_BLOCK_DATA = Bukkit.createBlockData(Material.END_STONE);
 
-    public static final int SPEED_POT_CD = 1800;
     public static final int GRENADE_CD = KNOCKBACK_CD; // TODO make harming Cd meme
     public static final int GRENADE_CD_TICKS = GRENADE_CD * 20;
     public static final int KNOCKBACK_BUFFER = 4;

@@ -18,7 +18,7 @@ import org.bukkit.event.world.EntitiesUnloadEvent;
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import static com.memeasaur.potpissersdefault.player.PlayerModeHooks.isUnbreakableClaim;
 import org.bukkit.entity.Piglin;

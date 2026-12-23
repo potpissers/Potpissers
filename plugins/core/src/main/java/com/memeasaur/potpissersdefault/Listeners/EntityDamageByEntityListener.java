@@ -20,7 +20,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import java.util.HashMap;
 import static com.memeasaur.potpissersdefault.Listeners.PlayerInteractListener.doEnchantmentUpdate;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Combat.Constants.HARMING_DAMAGE_CD;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.TAG_LOGOUT_TIMER;

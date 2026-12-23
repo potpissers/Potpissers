@@ -1,4 +1,4 @@
-package com.memeasaur.potpissersdefault.Util.Claim;
+package com.memeasaur.potpissersdefault.Util.Constants.Claim;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;

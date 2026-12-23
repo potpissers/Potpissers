@@ -1,13 +1,13 @@
 package com.memeasaur.potpissersdefault.mode;
 
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.DEFAULT_EVENT_PLACEABLE_BLOCKS;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.DEFAULT_EVENT_PLACEABLE_BLOCKS;
 import java.util.*;
 import org.bukkit.potion.PotionType;
 import java.util.EnumSet;
 import org.bukkit.Material;
 import java.util.HashSet;
 import java.util.List;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SPAWN_CLAIM;
 
 public class ModeConstants {
     public static final boolean IS_EXCEPTION_SHUTDOWNABLE = true;

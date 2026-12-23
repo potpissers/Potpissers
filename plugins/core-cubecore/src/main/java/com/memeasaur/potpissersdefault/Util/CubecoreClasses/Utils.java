@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatTag;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.*;

@@ -21,7 +21,7 @@ import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNe
 import static com.memeasaur.potpissersdefault.player.NetworkPartyData.fetchExistingNetworkParty;
 import static com.memeasaur.potpissersdefault.player.ScoreboardData.SCOREBOARD_STRING;
 import static com.memeasaur.potpissersdefault.player.LogoutMethods.handleLogoutTeleport;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatTag;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.STRING_TPA;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;

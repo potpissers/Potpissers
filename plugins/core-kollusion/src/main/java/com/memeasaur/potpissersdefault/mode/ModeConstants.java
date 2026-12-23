@@ -1,15 +1,14 @@
 package com.memeasaur.potpissersdefault.mode;
 
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.DEFAULT_EVENT_PLACEABLE_BLOCKS;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.DEFAULT_EVENT_PLACEABLE_BLOCKS;
 import java.util.*;
-import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.SPEED_POT_CD;
 import org.bukkit.potion.PotionType;
 import java.util.EnumSet;
 import org.bukkit.Material;
 import java.util.HashSet;
 import java.util.List;
 import static org.bukkit.Material.*;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SPAWN_CLAIM;
 
 public class ModeConstants {
     public static final boolean IS_EXCEPTION_SHUTDOWNABLE = true;
@@ -18,6 +17,7 @@ public class ModeConstants {
     public static final boolean IS_JOIN_SPAWN_TELEPORT = false;
     public static final int GRAPPLE_CD = 16; // Kollusion
     public static final int KNOCKBACK_CD = 6; // Kollusion
+    public static final int SPEED_POT_CD = 1800;
     public static final int OPPLE_CD = SPEED_POT_CD * 2; public static final int TICK_OPPLE_CD = OPPLE_CD * 20; // Kollusion
     public static final int TOTEM_CD = SPEED_POT_CD * 2; public static final int TICK_TOTEM_CD = TOTEM_CD * 20; // Kollusion
     public static final EnumSet<PotionType> NOT_NERFED_SPLASH_EFFECTS = EnumSet.of(PotionType.HEALING, PotionType.HARMING, PotionType.STRONG_HARMING); // Kollusion PotionType.STRONG_HEALING,

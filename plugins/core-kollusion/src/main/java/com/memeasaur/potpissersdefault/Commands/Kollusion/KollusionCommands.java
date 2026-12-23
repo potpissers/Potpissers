@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleGivePlayerItem;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getEnchantedDamageableItemStack;
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.KOLLUSION_SPAWN_KIT;

@@ -13,7 +13,7 @@ import static com.memeasaur.potpissersdefault.player.AbstractPartyData.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import org.bukkit.block.Block;
 import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.*;
 import java.util.List;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.entity.FishHook;

@@ -33,7 +33,7 @@ import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNe
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleTotemCdReturnValid;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.PROTECTED_WARZONE_CLAIM;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.player.PlayerModeHooks.isUnbreakableClaim;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Collections.*;
@@ -48,7 +48,7 @@ import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.event.entity.SpawnerSpawnEvent;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_CUBECORE_SPAWNER;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.PLACEABLE_CLAIMS;
