@@ -1,0 +1,11 @@
+// A Paper (Bukkit) server plugin.
+plugins {
+    id 'potpissers.java-conventions'
+}
+
+repositories {
+    maven {
+        name = 'sonatype'
+        url = 'https://oss.sonatype.org/content/groups/public/'
+    }
+}

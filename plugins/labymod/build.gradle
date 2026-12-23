@@ -1,0 +1,16 @@
+plugins {
+    id 'potpissers.paper-plugin'
+}
+
+base.archivesName = 'CubecoreLaby'
+java.sourceCompatibility = JavaVersion.VERSION_1_9
+java.targetCompatibility = JavaVersion.VERSION_1_9
+
+repositories {
+    maven { url = 'https://dist.labymod.net/api/v1/maven/release/' }
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.21-R0.1-SNAPSHOT'
+    implementation 'net.labymod.serverapi:server-bukkit:1.0.2'
+}

@@ -1,0 +1,13 @@
+pluginManagement {
+    includeBuild('build-logic')
+}
+
+rootProject.name = 'potpissers'
+
+include 'plugins:hub'
+include 'plugins:kollusion'
+include 'plugins:cubecore'
+include 'plugins:mcsg'
+include 'plugins:soup'
+include 'plugins:labymod'
+include 'proxy'

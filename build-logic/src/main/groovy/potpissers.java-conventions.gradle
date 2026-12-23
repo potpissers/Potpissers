@@ -1,0 +1,51 @@
+// Settings shared by every jar in this repository.
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow'
+}
+
+group = 'com.memeasaur'
+version = '1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    // Some plugins target older bytecode than the Paper API they compile against, as their poms did.
+    disableAutoTargetJvm()
+}
+
+repositories {
+    maven {
+        name = 'papermc'
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+    mavenCentral()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// Same as Maven resource filtering for the only placeholder the resources use.
+tasks.named('processResources', ProcessResources) {
+    def projectVersion = project.version.toString()
+    inputs.property('projectVersion', projectVersion)
+    filteringCharset = 'UTF-8'
+    filter(org.apache.tools.ant.filters.ReplaceTokens,
+            beginToken: '${', endToken: '}',
+            tokens: ['project.version': projectVersion])
+}
+
+// Like maven-shade, the shaded jar replaces the plain jar.
+tasks.named('jar', Jar) {
+    archiveClassifier = 'plain'
+}
+
+tasks.named('shadowJar') {
+    archiveClassifier = ''
+}
+
+tasks.named('assemble') {
+    dependsOn 'shadowJar'
+}
