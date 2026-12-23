@@ -1,12 +1,12 @@
 package com.memeasaur.potpissersdefault.player;
 
+import com.memeasaur.database.postgres.Routines;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.json.JSONComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.json.simple.JSONObject;
 import java.nio.charset.StandardCharsets;
-import java.sql.Types;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,7 +31,7 @@ public abstract class AbstractPartyData extends AbstractData { // TODO -> implem
         return PlayerModeHooks.handleModeMainPartyUUID(playerUUID, futureOptionalNetworkPartyUUID);
     }
     public static CompletableFuture<String> fetchNonnullPartyName(UUID partyUuid) {
-        CompletableFuture<Optional<UUID>> futureOptionalPartyLeaderUUID = fetchPgCallOptionalT("{? = call get_party_leader_uuid(?)}", Types.OTHER, new Object[]{partyUuid}, UUID.class);
+        CompletableFuture<Optional<UUID>> futureOptionalPartyLeaderUUID = fetchPgOptional(c -> Routines.getPartyLeaderUuid(c, partyUuid));
 
         return PlayerModeHooks.handleModePartyName(partyUuid, () -> futureOptionalPartyLeaderUUID
                 .thenCompose(optionalLeaderUuid -> {
@@ -62,7 +62,7 @@ public abstract class AbstractPartyData extends AbstractData { // TODO -> implem
     public final HashSet<UUID> allyCache;
     public final HashSet<UUID> enemyCache;
     public static CompletableFuture<Optional<Boolean>> fetchOptionalPartyRelation(UUID partyUUID, UUID partyArgUUID) {
-        return fetchPgCallOptionalT("{? = call get_party_relation_is_ally_else_enemy(?, ?)}", Types.BOOLEAN, new Object[]{partyUUID, partyArgUUID}, Boolean.class);
+        return fetchPgOptional(c -> Routines.getPartyRelationIsAllyElseEnemy(c, partyUUID, partyArgUUID));
     }
 
     protected AbstractPartyData(UUID partyUuid, HashSet<UUID> allyCache, HashSet<UUID> enemyCache) {
@@ -71,7 +71,7 @@ public abstract class AbstractPartyData extends AbstractData { // TODO -> implem
         this.enemyCache = enemyCache;
     }
     private static CompletableFuture<Void> fetchDeleteRelationVoid(UUID partyUUID, UUID partyArgUUID) {
-        return fetchQueryVoid(POSTGRES_POOL, "call delete_party_relation(?, ?)", new Object[]{partyUUID, partyArgUUID});
+        return fetchPgVoid(c -> Routines.deletePartyRelation(c, partyUUID, partyArgUUID));
     }
     public CompletableFuture<Void> fetchNetworkUnAllyVoid(UUID partyArgUUID, CompletableFuture<String> futurePartyName, CompletableFuture<String> futurePartyArgName, String pName, String pArgName) {
         CompletableFuture<Void> futureUnAllyVoid = CompletableFuture.allOf(fetchDeleteRelationVoid(this.uuid, partyArgUUID), fetchDeleteRelationVoid(partyArgUUID, this.uuid));
@@ -102,10 +102,10 @@ public abstract class AbstractPartyData extends AbstractData { // TODO -> implem
     }
 
     public static CompletableFuture<Void> fetchCreateRelationVoid(UUID partyUUID, UUID partyArgUUID, Boolean isAllyElseEnemy) {
-        return fetchQueryVoid(POSTGRES_POOL, "call insert_party_relation(?, ?, ?)", new Object[]{partyUUID, partyArgUUID, isAllyElseEnemy});
+        return fetchPgVoid(c -> Routines.insertPartyRelation(c, partyUUID, partyArgUUID, isAllyElseEnemy));
     }
     public CompletableFuture<Optional<String>> fetchOptionalInviteRankName(UUID playerUuid) {
-        return fetchPgCallOptionalT("{? = call get_user_party_invite_rank_name(?, ?)}", Types.VARCHAR, new Object[]{playerUuid, this.uuid}, String.class);
+        return fetchPgOptional(c -> Routines.getUserPartyInviteRankName(c, playerUuid, this.uuid));
     }
 
     public CompletableFuture<Void> executeLeaveReturnVoid(String rankName, Player p, UUID playerUUID, PlayerData data) {

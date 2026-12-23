@@ -1,5 +1,7 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
+import com.memeasaur.database.postgres.Routines;
+import java.time.OffsetDateTime;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Sound;
@@ -10,8 +12,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.permissions.PermissionAttachment;
-import java.sql.Timestamp;
-import java.sql.Types;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -53,13 +53,13 @@ public class PlayerJoinListener implements Listener {
             permissionAttachment.setPermission("minecraft.command.say", true);
         }
         UUID uuid = p.getUniqueId();
-        fetchQueryVoid(POSTGRES_POOL, "CALL upsert_user_data(?)", new Object[]{uuid});
+        fetchPgVoid(c -> Routines.upsertUserData(c, uuid));
 
-        fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM get_farthest_user_punishment(?, ?, ?)", new Object[]{"ban", uuid, POSTGRESQL_SERVER_ID})
+        fetchPgOptionalRow(c -> Routines.getFarthestUserPunishment(c, "ban", uuid, POSTGRESQL_SERVER_ID))
                 .thenAccept(optional -> optional
                         .ifPresent(dict -> {
                             try {
-                                p.kick(getDangerComponent("banned " + Duration.between(LocalDateTime.now(), ((Timestamp)dict.get("expiration")).toLocalDateTime()).toSeconds() + "s: " + dict.get("reason")));
+                                p.kick(getDangerComponent("banned " + Duration.between(OffsetDateTime.now(), dict.getExpiration()).toSeconds() + "s: " + dict.getReason()));
                             }
                             catch (Exception ex) {
                                 handlePotpissersExceptions(null, new RuntimeException(ex));
@@ -67,11 +67,12 @@ public class PlayerJoinListener implements Listener {
                         }));
 
         String playerAddress = p.getAddress().getAddress().getHostAddress();
-        fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM get_farthest_user_ip_punishment(?, ?, ?, ?)", new Object[]{uuid, getHmacBytes(CURRENT_PUNISHMENTS_IP_HMAC_KEY, playerAddress), POSTGRESQL_SERVER_ID, "ban"})
+        byte[] ipBytes = getHmacBytes(CURRENT_PUNISHMENTS_IP_HMAC_KEY, playerAddress);
+        fetchPgOptionalRow(c -> Routines.getFarthestUserIpPunishment(c, uuid, ipBytes, POSTGRESQL_SERVER_ID, "ban"))
                 .thenAccept(optional -> optional
                         .ifPresent(dict -> {
                             try {
-                                p.kick(getDangerComponent("ip-banned " + Duration.between(LocalDateTime.now(), ((Timestamp)dict.get("expiration")).toLocalDateTime()).toSeconds() + "s: " + dict.get("reason")));
+                                p.kick(getDangerComponent("ip-banned " + Duration.between(OffsetDateTime.now(), dict.getExpiration()).toSeconds() + "s: " + dict.getReason()));
                             }
                             catch (Exception ex) {
                                 handlePotpissersExceptions(null, ex);
@@ -173,7 +174,7 @@ public class PlayerJoinListener implements Listener {
                                 handlePotpissersExceptions(null, e);
                             }
                         }));
-        fetchPgCallNonnullT("{? = call get_user_id_chat_mod(?)}", Types.BOOLEAN, new Object[]{uuid}, Boolean.class)
+        fetchPgNonnull(c -> Routines.getUserIdChatMod(c, uuid))
                 .thenAccept(isChatMod -> {
                     try {
                         if (isChatMod) {

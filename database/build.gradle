@@ -1,0 +1,68 @@
+// jOOQ code generation. Run supabase/generate-code.sh, which provides the databases; ordinary builds only compile
+// the committed result in src/main/java, which the plugins and the proxy each compile into their own jar.
+plugins {
+    id 'base'
+    id 'org.jooq.jooq-codegen-gradle' version '3.19.40'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    jooqCodegen 'org.postgresql:postgresql:42.7.5'
+    jooqCodegen 'org.xerial:sqlite-jdbc:3.47.1.0'
+}
+
+def output = file('src/main/java').path
+def sqliteFile = layout.buildDirectory.file('codegen.sqlite').get().asFile
+
+jooq {
+    executions {
+        postgres {
+            configuration {
+                jdbc {
+                    url = providers.gradleProperty('postgresUrl').getOrElse('')
+                    user = 'postgres'
+                    password = 'postgres'
+                }
+                generator {
+                    database {
+                        inputSchema = 'public'
+                    }
+                    target {
+                        packageName = 'com.memeasaur.database.postgres'
+                        directory = output
+                    }
+                }
+            }
+        }
+        sqlite {
+            configuration {
+                jdbc {
+                    url = 'jdbc:sqlite:' + sqliteFile.path
+                    initScript = rootProject.file('servers/shared/semicolon-separated-sqlite.sql').getText('UTF-8')
+                }
+                generator {
+                    database {
+                        // SQLite is loose about types, so the ones the code needs are set by hand.
+                        forcedTypes {
+                            forcedType {
+                                name = 'UUID'
+                                includeExpression = 'users\\.user_uuid'
+                            }
+                            forcedType {
+                                name = 'DOUBLE'
+                                includeExpression = 'player_data\\.hydration_exhaustion'
+                            }
+                        }
+                    }
+                    target {
+                        packageName = 'com.memeasaur.database.sqlite'
+                        directory = output
+                    }
+                }
+            }
+        }
+    }
+}

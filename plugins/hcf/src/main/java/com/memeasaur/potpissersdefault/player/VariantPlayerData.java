@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.player;
 
+import com.memeasaur.database.sqlite.tables.records.PlayerDataRecord;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 import java.util.HashMap;
@@ -11,12 +12,12 @@ public abstract class VariantPlayerData extends BasePlayerData {
     public int pvpProtectionTimer;
     public transient BukkitTask pvpProtectionTimerTask;
 
-    protected VariantPlayerData(UUID uuid, HashMap<String, Object> resultDict, Player p, String playerAddress) {
-        super(uuid, resultDict, p, playerAddress);
+    protected VariantPlayerData(UUID uuid, PlayerDataRecord saved, Player p, String playerAddress) {
+        super(uuid, saved, p, playerAddress);
     }
 
-    public static void handleVariantLogin(PlayerData data, HashMap<String, Object> resultDict, Player p) {
-        int timer = PVP_TIMER_SAVES.recall(data.uuid, (int) resultDict.get("pvp_protection_timer"));
+    public static void handleVariantLogin(PlayerData data, PlayerDataRecord saved, Player p) {
+        int timer = PVP_TIMER_SAVES.recall(data.uuid, saved.getPvpProtectionTimer());
         if (timer == 0 && !p.hasPlayedBefore())
             timer = PVP_PROTECTION_TIMER;
         if (!p.isConnected()) { // quit while loading

@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
+import static com.memeasaur.database.sqlite.Tables.PLAYER_DATA;
 import com.memeasaur.potpissersdefault.player.LoggerData;
 import com.memeasaur.potpissersdefault.player.LoggerUpdate;
 import com.memeasaur.potpissersdefault.player.PlayerData;
@@ -16,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.player.LogoutMethods.getLogoutTeleportTimer;
 import static com.memeasaur.potpissersdefault.player.LogoutMethods.handleLogoutTeleport;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.PlayerDataUpdates.fetchUpdatePlayerDataIntVoid;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
@@ -88,7 +89,7 @@ public class PlayerQuitListener implements Listener {
 
             new BukkitRunnable() {
                 Chunk currentChunk = piglinLogger.getChunk();
-                CompletableFuture<Void> saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid("logout_teleport_timer", data.logoutTeleportTimer, data.sqliteId);
+                CompletableFuture<Void> saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid(PLAYER_DATA.LOGOUT_TELEPORT_TIMER, data.logoutTeleportTimer, data.sqliteId);
                 @Override
                 public void run() {
                     if (piglinLogger.isDead()) {
@@ -117,7 +118,7 @@ public class PlayerQuitListener implements Listener {
                             cancel();
                         }
                         else if (saveLogoutTimerQuery.isDone())
-                            saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid("logout_teleport_timer", data.logoutTeleportTimer, data.sqliteId);
+                            saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid(PLAYER_DATA.LOGOUT_TELEPORT_TIMER, data.logoutTeleportTimer, data.sqliteId);
                     }
                 }
             }.runTaskTimer(plugin, 20L, 20L);

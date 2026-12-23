@@ -19,16 +19,17 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 
 import java.nio.charset.StandardCharsets;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.UUID;
+import com.memeasaur.database.postgres.Routines;
+import org.jooq.impl.DSL;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static com.memeasaur.potpissers.Util.executeQueryOptionalRunnable;
 import static com.memeasaur.potpissers.Util.getIpBytes;
+import static com.memeasaur.potpissers.Util.postgres;
+import static com.memeasaur.database.postgres.Tables.USER_REFERRALS;
 
 @Plugin(
     id = "potpissers",
@@ -48,6 +49,8 @@ public class Listeners {
     public static final HikariDataSource PQ_POOL;
     static {
         try {
+            System.setProperty("org.jooq.no-logo", "true");
+            System.setProperty("org.jooq.no-tips", "true");
             Class.forName("org.postgresql.Driver");
         } catch (ClassNotFoundException e) {
             throw new RuntimeException(e);
@@ -139,26 +142,22 @@ public class Listeners {
     @Subscribe
     public void onPlayerConnect(ServerPostConnectEvent e) {
         proxy.getScheduler().buildTask(plugin, () -> {
-            try (Connection connection = PQ_POOL.getConnection(); PreparedStatement preparedStatement = connection.prepareStatement(RETURN_USER_REFERRAL_STAR)) {
-                preparedStatement.setObject(1, e.getPlayer().getUniqueId());
-                try (ResultSet resultSet = preparedStatement.executeQuery()) {
-                    if (!resultSet.next() && e.getPlayer() != null)
-                        newPlayers.put(e.getPlayer(), OffsetDateTime.now());
-                }
-            } catch (SQLException ex) {
-                throw new RuntimeException(ex);
-            }
+            boolean isReferred = DSL.using(postgres())
+                    .fetchExists(USER_REFERRALS, USER_REFERRALS.USER_UUID.eq(e.getPlayer().getUniqueId()));
+            if (!isReferred && e.getPlayer() != null)
+                newPlayers.put(e.getPlayer(), OffsetDateTime.now());
         }).schedule();
     }
-    public static final String RETURN_USER_REFERRAL_STAR = """
-            SELECT *
-            FROM user_referrals
-            WHERE user_uuid = ?""";
     @Subscribe
     public void onPlayerDisconnect(DisconnectEvent e) {
         Player player = e.getPlayer();
-        if (newPlayers.containsKey(player)) // TODO -> network msg ?
-            executeQueryOptionalRunnable("CALL handle_upsert_user_referral(?, ?, ?, ?)", new Object[]{player.getUniqueId(), newPlayers.get(player), getIpBytes(player.getRemoteAddress().getAddress().getHostAddress()), player.getUsername()}, () -> newPlayers.remove(player));
-        executeQueryOptionalRunnable("CALL handle_delete_online_player(?)", new Object[]{player.getUniqueId()}, null);
+        if (newPlayers.containsKey(player)) { // TODO -> network msg ?
+            UUID uuid = player.getUniqueId();
+            OffsetDateTime joined = newPlayers.get(player);
+            byte[] ipBytes = getIpBytes(player.getRemoteAddress().getAddress().getHostAddress());
+            String username = player.getUsername();
+            executeQueryOptionalRunnable(c -> Routines.handleUpsertUserReferral(c, uuid, joined, ipBytes, username), () -> newPlayers.remove(player));
+        }
+        executeQueryOptionalRunnable(c -> Routines.handleDeleteOnlinePlayer(c, player.getUniqueId()), null);
     }
 }

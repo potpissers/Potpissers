@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands.Claims;
 
+import com.memeasaur.database.postgres.Routines;
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.command.Command;
@@ -7,7 +8,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import java.sql.Types;
 import java.util.ArrayList;
 import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
@@ -71,7 +71,7 @@ public class ClaimsOpCommands implements CommandExecutor {
                         p.sendMessage("?");
                         return true;
                     }
-                    fetchPgCallNonnullT("{? = call upsert_server_arena_return_id(?, ?, ?)}", Types.INTEGER, new Object[]{strings[0], strings[1], POSTGRESQL_SERVER_ID}, Integer.class)
+                    fetchPgNonnull(c -> Routines.upsertServerArenaReturnId(c, strings[0], strings[1], POSTGRESQL_SERVER_ID))
                             .thenAccept(id -> {
                                 if (claims.containsValue(id))
                                     p.sendMessage("invalid (claim exists)");
@@ -86,7 +86,7 @@ public class ClaimsOpCommands implements CommandExecutor {
                     if (strings.length != 1)
                         p.sendMessage("?");
                     else
-                        fetchPgCallOptionalT("{? = call delete_server_arena_return_id(?, ?)}", Types.INTEGER, new Object[]{strings[0], POSTGRESQL_SERVER_ID}, Integer.class)
+                        fetchPgOptional(c -> Routines.deleteServerArenaReturnId(c, strings[0], POSTGRESQL_SERVER_ID))
                                 .thenAccept(optionalId -> {
                                     if (optionalId.isEmpty())
                                         p.sendMessage("?");
@@ -99,7 +99,7 @@ public class ClaimsOpCommands implements CommandExecutor {
                     if (strings.length != 1)
                         p.sendMessage("?");
                     else
-                        fetchPgCallNonnullT("{? = call get_server_arena_name_exists(?, ?)}", Types.BOOLEAN, new Object[]{strings[0], POSTGRESQL_SERVER_ID}, Boolean.class)
+                        fetchPgNonnull(c -> Routines.getServerArenaNameExists(c, strings[0], POSTGRESQL_SERVER_ID))
                                 .thenAccept(exists -> {
                                     if (!exists)
                                         p.sendMessage("invalid (arena)");

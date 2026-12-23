@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands.Support;
 
+import com.memeasaur.database.postgres.Routines;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
@@ -25,7 +26,7 @@ public class LootChestCommands {
         else {
             LootChestData data = new LootChestData(LootTableType.valueOf(argLootTableName), 1, 2, 600, getLootChestDirection(block), block.getType());
             LocationCoordinate locationCoordinate = new LocationCoordinate(block);
-            fetchQueryVoid(POSTGRES_POOL, "call upsert_loot_table_chest(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", new Object[]{serverId, argLootTableName, locationCoordinate.worldName(), locationCoordinate.x(), locationCoordinate.y(), locationCoordinate.z(), data.minAmount(), data.lootVariance(), data.restockTime(), data.enumChestDirection() instanceof BlockFace blockFace ? blockFace.name() : null, data.blockMaterial().name()})
+            fetchPgVoid(c -> Routines.upsertLootTableChest(c, serverId, argLootTableName, locationCoordinate.worldName(), locationCoordinate.x(), locationCoordinate.y(), locationCoordinate.z(), data.minAmount(), data.lootVariance(), data.restockTime(), data.enumChestDirection() instanceof BlockFace blockFace ? blockFace.name() : null, data.blockMaterial().name()))
                     .thenRun(() -> {
                         lootChestsCache.put(locationCoordinate, data);
                         handleLootChestLoot(blockInventoryHolder, data.minAmount(), data.lootVariance(), LootTableType.valueOf(argLootTableName));
@@ -46,7 +47,7 @@ public class LootChestCommands {
             p.sendMessage("?");
         else {
             LocationCoordinate locationCoordinate = new LocationCoordinate(block);
-            fetchQueryVoid(POSTGRES_POOL, "call delete_server_loot_chest(?, ?, ?, ?, ?)", new Object[]{serverId, locationCoordinate.worldName(), locationCoordinate.x(), locationCoordinate.y(), locationCoordinate.z()})
+            fetchPgVoid(c -> Routines.deleteServerLootChest(c, serverId, locationCoordinate.worldName(), locationCoordinate.x(), locationCoordinate.y(), locationCoordinate.z()))
                     .thenRun(() -> {
                         lootChestsCache.remove(locationCoordinate);
                         p.sendMessage("done");

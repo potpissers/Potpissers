@@ -48,11 +48,16 @@ Found while moving the database to migrations. The first four were confirmed on 
 
 ## Seen while smoke testing the package reorganization
 
-All three also happen with the jars built from `main` before the reorganization.
+Both also happen with the jars built from `main` before the reorganization.
 
-- **Deathbans:** `PlayerDeathListener` calls `handle_insert_deathban_return_duration_data_if_inserted` without the player's id (four arguments, the function takes five). On a test server, killing a player raised the SQL error and shut the server down.
 - **Mobs targeting players:** on a second start of MineZ, `ClaimListeners.onMobSelect` threw a `NullPointerException` reading `currentClaim` when a mob targeted a player with no cached data.
 - **`/mzspawn`:** on a second start of MineZ and Kollusion it threw "THE METHOD CLEARLY SAYS NON NULL!", because `get_random_kollusion_spawn` returned no row.
+
+## Seen while moving the plugins to jOOQ
+
+- **Party relations:** `get_party_relations` returns no name, so ally and enemy lists in `/p who` show "?'s party" and leave out parties with nobody online (`PartyWho`). Found by reading the code, not tried.
+- **Arena claims:** `upsert_server_arena_return_id` fails with a duplicate key error when the arena is already claimed on that server. Seen on a test database.
+- **Kit cooldowns:** `KitsCommands` reads the last use time as local time and then treats it as New York time, so the cooldown is off on a machine in another time zone. Found by reading the code, not tried.
 
 ## Suspected, not confirmed
 

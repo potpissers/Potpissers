@@ -1,5 +1,9 @@
 package com.memeasaur.potpissersdefault.Commands.Kits;
 
+import com.memeasaur.database.postgres.Routines;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.UUID;
 import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -8,7 +12,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
-import java.sql.Timestamp;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
@@ -84,18 +87,18 @@ public class KitsCommands implements CommandExecutor {
                     if (strings.length == 0)
                         p.sendMessage("invalid (args)");
                     else
-                        fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM get_nullable_newest_server_consumable_kits_data_timestamp(?, ?, ?)", new Object[]{p.getUniqueId(), POSTGRESQL_SERVER_ID, strings[0]})
+                        fetchPgOptionalRow(c -> Routines.getNullableNewestServerConsumableKitsDataTimestamp(c, p.getUniqueId(), POSTGRESQL_SERVER_ID, strings[0]))
                                 .thenAccept(optionalDict -> {
                                     if (optionalDict.isEmpty())
                                         p.sendMessage("invalid (kit name)");
                                     else {
-                                        HashMap<String, Object> dict = optionalDict.get();
-                                        Integer cooldownSeconds = (Integer) dict.get("cooldown");
-                                        if (dict.get("timestamp") instanceof Timestamp timestamp && timestamp.toLocalDateTime().atZone(EST).plusSeconds(cooldownSeconds).isAfter(ZonedDateTime.now()))
+                                        var dict = optionalDict.get();
+                                        Integer cooldownSeconds = dict.getCooldown();
+                                        if (dict.getTimestamp() instanceof OffsetDateTime timestamp && timestamp.atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime().atZone(EST).plusSeconds(cooldownSeconds).isAfter(ZonedDateTime.now()))
                                             p.sendMessage("invalid (cooldown)");
                                         else {
-                                            CompletableFuture<ItemStack[]> futureKitContents = fetchBukkitObject((byte[]) dict.get("bukkit_kit_contents"), ItemStack[].class);
-                                            fetchQueryVoid(POSTGRES_POOL, "call insert_user_consumable_kit_history_entry(?, ?)", new Object[]{p.getUniqueId(), dict.get("id")})
+                                            CompletableFuture<ItemStack[]> futureKitContents = fetchBukkitObject(dict.getBukkitKitContents(), ItemStack[].class);
+                                            fetchPgVoid(c -> Routines.insertUserConsumableKitHistoryEntry(c, p.getUniqueId(), dict.getId()))
                                                     .thenRun(() -> futureKitContents
                                                             .thenAccept(kitContents -> {
                                                                 PlayerInventory playerInventory = p.getInventory();

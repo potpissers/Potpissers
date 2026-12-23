@@ -21,10 +21,6 @@ public class ModeConstants {
     public static final int OPPLE_CD = SPEED_POT_CD * 2; public static final int TICK_OPPLE_CD = OPPLE_CD * 20; // Kollusion
     public static final int TOTEM_CD = SPEED_POT_CD * 2; public static final int TICK_TOTEM_CD = TOTEM_CD * 20; // Kollusion
     public static final EnumSet<PotionType> NOT_NERFED_SPLASH_EFFECTS = EnumSet.of(PotionType.HEALING, PotionType.HARMING, PotionType.STRONG_HARMING); // Kollusion PotionType.STRONG_HEALING,
-    public static final String RETURN_PLAYER_IS_POTENTIAL_BANDIT = """
-            SELECT is_potential_bandit
-            FROM player_data
-            WHERE user_id = ?""";
     public static final HashSet<String> MOBLESS_CLAIMS = new HashSet<>(List.of(SPAWN_CLAIM));
     public static final EnumSet<Material> EVENT_PLACEABLE_BLOCKS = EnumSet.copyOf(DEFAULT_EVENT_PLACEABLE_BLOCKS);
     static {

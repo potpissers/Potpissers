@@ -1,5 +1,8 @@
 package com.memeasaur.potpissersdefault.player;
 
+import com.memeasaur.database.postgres.Routines;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.CurrentBalance.fetchAddCurrentBalance;
+import com.memeasaur.database.sqlite.tables.records.PlayerDataRecord;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.WeatherType;
@@ -20,7 +23,6 @@ import static com.memeasaur.potpissersdefault.player.TeamType.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.CLASS_HIT_TIMER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
-import static com.memeasaur.potpissersdefault.mode.ModeConstants.UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass;
@@ -36,7 +38,7 @@ public class PlayerData extends VariantPlayerData {
         mutableFaction[0] = factionData;
         if (factionData != null) {
             factionData.handleNameplateCreate(p.getScoreboard(), p, this);
-            fetchQueryVoid(POSTGRES_POOL, "call insert_dtr_regen_player(?, ?)", new Object[]{uuid, factionData.uuid});
+            fetchPgVoid(c -> Routines.insertDtrRegenPlayer(c, uuid, factionData.uuid));
         }
     }
     public FactionData getNullableFaction() {
@@ -117,41 +119,41 @@ public class PlayerData extends VariantPlayerData {
 
     public ActiveKothData activeKothData;
 
-    PlayerData(UUID uuid, HashMap<String, Object> resultDict, Player p, String playerAddress) {
-        super(uuid, resultDict, p, playerAddress);
+    PlayerData(UUID uuid, PlayerDataRecord saved, Player p, String playerAddress) {
+        super(uuid, saved, p, playerAddress);
 
-        this.gappleTimer = new ScoreboardTimer(ScoreboardData.GAPPLE, (Integer) resultDict.get("gapple_cd"), 0, this, uuid, sqliteId);
+        this.gappleTimer = new ScoreboardTimer(ScoreboardData.GAPPLE, saved.getGappleCd(), 0, this, uuid, sqliteId);
 
-        this.antidoteMilkTimer = new ScoreboardTimer(ScoreboardData.ANTIDOTE_MILK, (Integer) resultDict.get("antidote_milk_cd"), null, this, uuid, sqliteId);
+        this.antidoteMilkTimer = new ScoreboardTimer(ScoreboardData.ANTIDOTE_MILK, saved.getAntidoteMilkCd(), null, this, uuid, sqliteId);
 
-        this.featherTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_FEATHER, (Integer) resultDict.get("feather_cd"), 0, this, uuid, sqliteId, Material.FEATHER);
-        this.membraneTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_MEMBRANE, (Integer) resultDict.get("membrane_cd"), 0, this, uuid, sqliteId, Material.PHANTOM_MEMBRANE);
+        this.featherTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_FEATHER, saved.getFeatherCd(), 0, this, uuid, sqliteId, Material.FEATHER);
+        this.membraneTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_MEMBRANE, saved.getMembraneCd(), 0, this, uuid, sqliteId, Material.PHANTOM_MEMBRANE);
 
-        this.sugarTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_SUGAR, (Integer) resultDict.get("sugar_cd"), null, this, uuid, sqliteId, Material.SUGAR);
-        this.regenTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_REGEN, (Integer) resultDict.get("regen_cd"), null, this, uuid, sqliteId, Material.GHAST_TEAR);
-        this.invisTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_INVIS, (Integer) resultDict.get("invis_cd"), null, this, uuid, sqliteId, Material.ENDER_EYE);
-        this.fresTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_FRES, (Integer) resultDict.get("fres_cd"), null, this, uuid, sqliteId, Material.MAGMA_CREAM);
-        this.waterTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_WATER_BREATHING, (Integer) resultDict.get("water_cd"), null, this, uuid, sqliteId, Material.PUFFERFISH);
-        this.hasteTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_HASTE, (Integer) resultDict.get("haste_cd"), null, this, uuid, sqliteId, Material.GOLD_INGOT);
-        this.wheatTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_WHEAT, (Integer) resultDict.get("wheat_cd"), null, this, uuid, sqliteId, Material.WHEAT);
-        this.strengthTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_STRENGTH, (Integer) resultDict.get("strength_cd"), null, this, uuid, sqliteId, Material.BLAZE_POWDER);
-        this.resistanceTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_RESISTANCE, (Integer) resultDict.get("resistance_cd"), null, this, uuid, sqliteId, Material.IRON_INGOT);
-        this.melonTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_MELON, (Integer) resultDict.get("melon_cd"), null, this, uuid, sqliteId, Material.GLISTERING_MELON_SLICE);
-        this.weaknessTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_WEAKNESS, (Integer) resultDict.get("weakness_cd"), null, this, uuid, sqliteId, Material.INK_SAC);
-        this.poisonTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_POISON, (Integer) resultDict.get("poison_cd"), null, this, uuid, sqliteId, Material.SPIDER_EYE);
-        this.slownessTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_SLOWNESS, (Integer) resultDict.get("slowness_cd"), null, this, uuid, sqliteId, Material.FERMENTED_SPIDER_EYE);
-        this.witherTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_WITHER, (Integer) resultDict.get("wither_cd"), null, this, uuid, sqliteId, Material.COAL);
-        this.hungerTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_HUNGER, (Integer) resultDict.get("hunger_cd"), null, this, uuid, sqliteId, Material.BOWL);
-        this.fatigueTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_FATIGUE, (Integer) resultDict.get("fatigue_cd"), null, this, uuid, sqliteId, Material.CHARCOAL);
-        this.fallTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_SLOW_FALLING, (Integer) resultDict.get("fall_cd"), null, this, uuid, sqliteId, Material.RABBIT_FOOT);
+        this.sugarTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_SUGAR, saved.getSugarCd(), null, this, uuid, sqliteId, Material.SUGAR);
+        this.regenTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_REGEN, saved.getRegenCd(), null, this, uuid, sqliteId, Material.GHAST_TEAR);
+        this.invisTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_INVIS, saved.getInvisCd(), null, this, uuid, sqliteId, Material.ENDER_EYE);
+        this.fresTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_FRES, saved.getFresCd(), null, this, uuid, sqliteId, Material.MAGMA_CREAM);
+        this.waterTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_WATER_BREATHING, saved.getWaterCd(), null, this, uuid, sqliteId, Material.PUFFERFISH);
+        this.hasteTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_HASTE, saved.getHasteCd(), null, this, uuid, sqliteId, Material.GOLD_INGOT);
+        this.wheatTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_WHEAT, saved.getWheatCd(), null, this, uuid, sqliteId, Material.WHEAT);
+        this.strengthTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_STRENGTH, saved.getStrengthCd(), null, this, uuid, sqliteId, Material.BLAZE_POWDER);
+        this.resistanceTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_RESISTANCE, saved.getResistanceCd(), null, this, uuid, sqliteId, Material.IRON_INGOT);
+        this.melonTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_MELON, saved.getMelonCd(), null, this, uuid, sqliteId, Material.GLISTERING_MELON_SLICE);
+        this.weaknessTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_WEAKNESS, saved.getWeaknessCd(), null, this, uuid, sqliteId, Material.INK_SAC);
+        this.poisonTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_POISON, saved.getPoisonCd(), null, this, uuid, sqliteId, Material.SPIDER_EYE);
+        this.slownessTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_SLOWNESS, saved.getSlownessCd(), null, this, uuid, sqliteId, Material.FERMENTED_SPIDER_EYE);
+        this.witherTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_WITHER, saved.getWitherCd(), null, this, uuid, sqliteId, Material.COAL);
+        this.hungerTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_HUNGER, saved.getHungerCd(), null, this, uuid, sqliteId, Material.BOWL);
+        this.fatigueTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_FATIGUE, saved.getFatigueCd(), null, this, uuid, sqliteId, Material.CHARCOAL);
+        this.fallTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_SLOW_FALLING, saved.getFallCd(), null, this, uuid, sqliteId, Material.RABBIT_FOOT);
 
-        VariantPlayerData.handleVariantLogin(this, resultDict, p);
+        VariantPlayerData.handleVariantLogin(this, saved, p);
 
         sendDiscordLink(p);
         resumeCombatTag();
         // Reverted opple start
-        this.oppleTimer = new ScoreboardTimer(ScoreboardData.OPPLE, (int) resultDict.get("opple_cd"), 0, this, uuid, sqliteId);
-        this.totemTimer = new ScoreboardTimer(ScoreboardData.TOTEM, (int) resultDict.get("totem_cd"), 0, this, uuid, sqliteId);
+        this.oppleTimer = new ScoreboardTimer(ScoreboardData.OPPLE, saved.getOppleCd(), 0, this, uuid, sqliteId);
+        this.totemTimer = new ScoreboardTimer(ScoreboardData.TOTEM, saved.getTotemCd(), 0, this, uuid, sqliteId);
         // Reverted opple end
         for (ItemStack i : p.getInventory().getContents()) {
             if (i != null && i.containsEnchantment(Enchantment.RIPTIDE)) {
@@ -227,6 +229,6 @@ public class PlayerData extends VariantPlayerData {
         }
     }
     public CompletableFuture<Integer> fetchAddBalanceReturningNewBalance(int amount) {
-        return fetchSqliteNonnullT(UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE, new Object[]{amount, sqliteId}, "current_balance", Integer.class);
+        return fetchAddCurrentBalance(amount, sqliteId);
     }
 }

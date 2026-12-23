@@ -1,5 +1,15 @@
 package com.memeasaur.potpissersdefault.hooks;
 
+import com.memeasaur.database.postgres.Routines;
+import com.memeasaur.database.postgres.tables.records.GetDtrDataRecord;
+import com.memeasaur.database.postgres.tables.records.GetFListDataRecord;
+import com.memeasaur.database.postgres.tables.records.UpsertServerReturnDataRecord;
+import java.time.OffsetDateTime;
+import java.util.Map;
+import java.sql.Timestamp;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.CurrentBalance.fetchCurrentBalance;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.CurrentBalance.fetchSubtractCurrentBalance;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.CurrentBalance.fetchAddCurrentBalance;
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -11,10 +21,8 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.Scoreboard;
-import java.sql.Types;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.sql.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
@@ -30,8 +38,6 @@ import static com.memeasaur.potpissersdefault.mode.ModeConstants.STRING_F_STUCK;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
-import static com.memeasaur.potpissersdefault.mode.ModeConstants.RETURN_CURRENT_BALANCE;
-import static com.memeasaur.potpissersdefault.mode.ModeConstants.UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE;
 import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
 import com.memeasaur.potpissersdefault.player.ScoreboardClassItemTimer;
 import com.memeasaur.potpissersdefault.player.PlayerData;
@@ -87,9 +93,6 @@ import org.bukkit.persistence.PersistentDataType;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleGivePlayerItem;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchSqliteNonnullT;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchSqliteOptionalT;
-import static com.memeasaur.potpissersdefault.mode.ModeConstants.UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_SELL_SIGN_STRING;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_SELL_SIGN_VALUE;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_BUY_SIGN_ITEM_BYTE_ARRAY;
@@ -112,7 +115,6 @@ import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_CUBECORE_SPAWNER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;
 import org.bukkit.event.entity.EntityDamageEvent;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.*;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.doTotemDisable;
@@ -172,8 +174,6 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.RecipeUtils.doCubecoreRecipes;
 import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.DATA_CAPZONES;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.fetchBinaryFileObject;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
@@ -247,13 +247,14 @@ public class ModeHooks extends ModeHookDefaults {
                                 p.sendMessage("invalid (faction)");
                             else {
                                 UUID factionUUID = optionalPartyUUID.get();
-                                CompletableFuture<ArrayList<HashMap<String, Object>>> futureFactionRelations = fetchDictList(POSTGRES_POOL, "SELECT * FROM get_party_relations(?)", new Object[]{factionUUID});
-                                CompletableFuture<ArrayList<HashMap<String, Object>>> futureFactionMembers = fetchDictList(POSTGRES_POOL, "SELECT * FROM get_faction_members(?)", new Object[]{factionUUID});
-                                CompletableFuture<Float> futureFactionMaxDtr = fetchPgCallNonnullT("{? = call get_faction_max_dtr(?, ?)}", Types.REAL, new Object[]{POSTGRESQL_SERVER_ID, factionUUID}, Float.class);
+                                var futureFactionRelations = fetchPg(c -> Routines.getPartyRelations(c, factionUUID));
+                                var futureFactionMembers = fetchPg(c -> Routines.getFactionMembers(c, factionUUID))
+                                        .thenApply(members -> members.stream().map(member -> Map.entry(member.getUserUuid(), member.getName())).toList());
+                                CompletableFuture<Float> futureFactionMaxDtr = fetchPgNonnull(c -> Routines.getFactionMaxDtr(c, POSTGRESQL_SERVER_ID, factionUUID));
 
                                 CompletableFuture<String> futureFactionName = fetchNonnullPartyName(factionUUID);
-                                CompletableFuture<HashMap<String, Object>> futureFactionDtrData = fetchNonnullFactionCurrentDtr(factionUUID);
-                                fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM get_faction_data(?)", new Object[]{factionUUID})
+                                CompletableFuture<GetDtrDataRecord> futureFactionDtrData = fetchNonnullFactionCurrentDtr(factionUUID);
+                                fetchPgNonnullRow(c -> Routines.getFactionData(c, factionUUID))
                                         .thenAccept(factionData -> futureFactionName
                                                 .thenAccept(name -> futureFactionDtrData
                                                         .thenAccept(dtrData -> futureFactionMaxDtr
@@ -261,13 +262,13 @@ public class ModeHooks extends ModeHookDefaults {
                                                                         commands.handleAbstractPartyWhoMessageSuffix(futureFactionRelations, futureFactionMembers, p,
                                                                                 commands.getFWhoConsolePlainComponent("- faction: ").append(commands.getFWhoGreenPlainComponent(name))
                                                                                         .appendNewline()
-                                                                                        .append(commands.getFWhoConsolePlainComponent("dtr: ")).append(commands.getFWhoGreenPlainComponent(String.format("%.2f", Math.round((float) dtrData.get("current_regen_adjusted_dtr") * 100) / 100F) + " / " + dtrData.get("current_max_dtr") + " -> " + maxDtr))
+                                                                                        .append(commands.getFWhoConsolePlainComponent("dtr: ")).append(commands.getFWhoGreenPlainComponent(String.format("%.2f", Math.round(dtrData.getCurrentRegenAdjustedDtr() * 100) / 100F) + " / " + dtrData.getCurrentMaxDtr() + " -> " + maxDtr))
                                                                                         .appendNewline()
-                                                                                        .append(commands.getFWhoConsolePlainComponent("freeze: ")).append(commands.getFWhoGreenPlainComponent(Math.max(Duration.between(LocalDateTime.now(), ((Timestamp) dtrData.get("frozen_until")).toLocalDateTime()).toSeconds(), 0) + "s"))
+                                                                                        .append(commands.getFWhoConsolePlainComponent("freeze: ")).append(commands.getFWhoGreenPlainComponent(Math.max(Duration.between(OffsetDateTime.now(), dtrData.getFrozenUntil()).toSeconds(), 0) + "s"))
                                                                                         .appendNewline()
-                                                                                        .append(commands.getFWhoConsolePlainComponent("balance: ")).append(commands.getFWhoGreenPlainComponent(String.valueOf(factionData.get("balance"))))
+                                                                                        .append(commands.getFWhoConsolePlainComponent("balance: ")).append(commands.getFWhoGreenPlainComponent(String.valueOf(factionData.getBalance())))
                                                                                         .appendNewline()
-                                                                                        .append(commands.getFWhoConsolePlainComponent("home location: ")).append(commands.getFWhoGreenPlainComponent(factionData.get("home_world_name") instanceof String worldName ? worldName + ": " + factionData.get("home_x") + ", " + factionData.get("home_y") + ", " + factionData.get("home_z") : "null"))
+                                                                                        .append(commands.getFWhoConsolePlainComponent("home location: ")).append(commands.getFWhoGreenPlainComponent(factionData.getHomeWorldName() instanceof String worldName ? worldName + ": " + factionData.getHomeX() + ", " + factionData.getHomeY() + ", " + factionData.getHomeZ() : "null"))
                                                                                 , factionUUID)))));
                             }
                         }));
@@ -306,15 +307,15 @@ public class ModeHooks extends ModeHookDefaults {
                                     .comparing(party -> party.getOnlineRosterPlayerStream().count()))
                             .collect(Collectors.toCollection(ArrayList::new));
 
-                    fetchDictList(POSTGRES_POOL, "SELECT * FROM get_f_list_data(?, ?)", new Object[]{POSTGRESQL_SERVER_ID, onlineFactionUUIDS})
+                    fetchPg(c -> Routines.getFListData(c, POSTGRESQL_SERVER_ID, onlineFactionUUIDS))
                             .thenAccept(dictList -> {
                                 HashMap<UUID, String> names = new HashMap<>();
                                 HashMap<UUID, Float> currentDtrs = new HashMap<>();
 
-                                for (HashMap<String, Object> dict : dictList) {
-                                    UUID uuid = (UUID) dict.get("party_uuid");
-                                    names.put(uuid, (String) dict.get("name"));
-                                    currentDtrs.put(uuid, (Float) dict.get("current_regen_adjusted_dtr"));
+                                for (GetFListDataRecord dict : dictList) {
+                                    UUID uuid = dict.getPartyUuid();
+                                    names.put(uuid, dict.getName());
+                                    currentDtrs.put(uuid, dict.getCurrentRegenAdjustedDtr());
                                 }
 
                                 Component fListMessage = commands.getFWhoConsolePlainComponent("- end");
@@ -391,7 +392,7 @@ public class ModeHooks extends ModeHookDefaults {
                                     else {
                                         String name = args[1];
                                         String message = p.getName() + " has /f rename'd the faction to " + name;
-                                        fetchPgCallNonnullT("{? = CALL handle_update_faction_name_return_result(?, ?, ?, ?, ?)}", Types.BOOLEAN, new Object[]{name, POSTGRESQL_SERVER_ID, factionData.uuid, message, data.uuid}, Boolean.class)
+                                        fetchPgNonnull(c -> Routines.handleUpdateFactionNameReturnResult(c, name, POSTGRESQL_SERVER_ID, factionData.uuid, message, data.uuid))
                                                 .thenAccept(wasChanged -> {
                                                     if (!wasChanged) {
                                                         // TODO -> send f who
@@ -411,7 +412,7 @@ public class ModeHooks extends ModeHookDefaults {
                     else if (!(mutableAbstractPartyData[0] instanceof FactionData factionData))
                         p.sendMessage("invalid (faction)");
                     else
-                        fetchSqliteNonnullT(RETURN_CURRENT_BALANCE, new Object[]{data.sqliteId}, "current_balance", Integer.class)
+                        fetchCurrentBalance(data.sqliteId)
                                 .thenAccept(currentBalance -> {
                                     final int value;
                                     if (args[1].equalsIgnoreCase("all"))
@@ -426,7 +427,7 @@ public class ModeHooks extends ModeHookDefaults {
                                             return;
                                         }
                                     }
-                                    fetchSqliteOptionalT(UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE, new Object[]{value, data.sqliteId, value}, "current_balance", Integer.class)
+                                    fetchSubtractCurrentBalance(value, data.sqliteId)
                                             .thenAccept(optionalNewBalance -> optionalNewBalance
                                                     .ifPresent(newBalance ->
                                                             factionData.executeUpdateBalanceAdd(p.getName() + " has deposited (" + value + ") into the faction's balance", data.uuid, value)));
@@ -450,13 +451,13 @@ public class ModeHooks extends ModeHookDefaults {
                                     if (!isOfficer)
                                         executeNetworkPartyMessage(factionData.uuid, futurePartyName, getNormalComponent(p.getName() + " has tried to /withdraw (" + value + ")"));
                                     else
-                                        fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM update_withdraw_faction_balance_return_results(?, ?)", new Object[]{factionData.uuid, value})
+                                        fetchPgNonnullRow(c -> Routines.updateWithdrawFactionBalanceReturnResults(c, factionData.uuid, value))
                                                 .thenAccept(dict -> {
-                                                    int withdrawAmount = (int) dict.get("withdraw_amount");
+                                                    int withdrawAmount = dict.getWithdrawAmount();
                                                     data.fetchAddBalanceReturningNewBalance(withdrawAmount)
                                                             .thenAccept(balance ->
                                                                     p.sendMessage("current balance: " + balance));
-                                                    executeNetworkPartyMessage(factionData.uuid, futurePartyName, getNormalComponent(p.getName() + " has /withdraw'n " + withdrawAmount + ", remaining balance: " + dict.get("balance")));
+                                                    executeNetworkPartyMessage(factionData.uuid, futurePartyName, getNormalComponent(p.getName() + " has /withdraw'n " + withdrawAmount + ", remaining balance: " + dict.getBalance()));
                                                 });
                                 });
                     }
@@ -594,7 +595,7 @@ public class ModeHooks extends ModeHookDefaults {
                                 }));
     }
     private static CompletableFuture<Boolean> fetchIsUserInFaction(UUID uuid, UUID partyUUID) {
-        return fetchPgCallNonnullT("{? = call get_user_is_in_faction(?, ?)}", Types.BOOLEAN, new Object[]{uuid, partyUUID}, Boolean.class);
+        return fetchPgNonnull(c -> Routines.getUserIsInFaction(c, uuid, partyUUID));
     }
     private static void handleFocusPlayerIteration(Scoreboard scoreboard, PlayerData dataArg, PlayerData data, OfflinePlayer offlinePlayerArg) {
         scoreboard.getTeam(dataArg.getIsArgTaggingMe(data) ? FOCUS.taggedTeamName : FOCUS.name()).addPlayer(offlinePlayerArg);
@@ -792,9 +793,9 @@ public class ModeHooks extends ModeHookDefaults {
     public static void handleModeClaimMove(Player p, PlayerData data, Location location) {
         // Cubecore start
         if (!p.getGameMode().isInvulnerable() && capZones.get(new LocationCoordinate(location)) instanceof Integer postgresId)
-            fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM update_koths_capper_return_optional_data(?, ?)", new Object[]{postgresId, data.uuid})
+            fetchPgOptionalRow(c -> Routines.updateKothsCapperReturnOptionalData(c, postgresId, data.uuid))
                     .thenAccept(optionalDict -> optionalDict // TODO -> get starting max time (?)
-                            .ifPresent(dict -> new ActiveKothData(data, p, (String) dict.get("name"), (Integer) dict.get("max_timer"), postgresId)));
+                            .ifPresent(dict -> new ActiveKothData(data, p, dict.getName(), dict.getMaxTimer(), postgresId)));
         else if (data.activeKothData instanceof ActiveKothData activeKothData)
             activeKothData.doKnock(data, p.getKiller());
         // Cubecore end
@@ -806,7 +807,7 @@ public class ModeHooks extends ModeHookDefaults {
         // Cubecore end
     }
     private static CompletableFuture<Component> fetchFactionComponent(UUID postgresUUID) {
-        return fetchPgCallNonnullT("{? = call get_faction_name(?, ?)}", Types.VARCHAR, new Object[]{postgresUUID, POSTGRESQL_SERVER_ID}, String.class)
+        return fetchPgNonnull(c -> Routines.getFactionName(c, postgresUUID, POSTGRESQL_SERVER_ID))
                 .thenCompose(factionName ->
                         CompletableFuture.completedFuture(getFocusComponent(factionName)));
     }
@@ -862,7 +863,7 @@ public class ModeHooks extends ModeHookDefaults {
             else {
                 int grossProfit = price * p.getInventory().getItemInMainHand().getAmount();
                 p.getInventory().setItemInMainHand(null);
-                fetchSqliteNonnullT(UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE, new Object[]{grossProfit, playerDataCache.get(p).sqliteId}, "current_balance", Integer.class)
+                fetchAddCurrentBalance(grossProfit, playerDataCache.get(p).sqliteId)
                         .thenAccept(currentBalance ->
                                 p.sendMessage(getNormalComponent("sold: " + grossProfit + ". new balance: " + currentBalance)));
                 return true;
@@ -871,7 +872,7 @@ public class ModeHooks extends ModeHookDefaults {
         else if (sign.getPersistentDataContainer().get(KEY_BUY_SIGN_VALUE, PersistentDataType.INTEGER) instanceof Integer price) {
             e.setCancelled(true);
 
-            fetchSqliteOptionalT(UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE, new Object[]{price, playerDataCache.get(p).sqliteId, price}, "current_balance", Integer.class)
+            fetchSubtractCurrentBalance(price, playerDataCache.get(p).sqliteId)
                     .thenAccept(optional -> {
                         if (optional.isEmpty())
                             p.sendMessage("invalid (balance)");
@@ -985,13 +986,13 @@ public class ModeHooks extends ModeHookDefaults {
                 if (!p.getInventory().getItemInMainHand().getEnchantments().containsKey(Enchantment.SILK_TOUCH)) {
                     PlayerData data = playerDataCache.get(p);
                     UUID factionUUID = data.getNullableFaction() instanceof FactionData factionData ? factionData.uuid : null;
-                    fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM handle_diamond_ores_mined_upsert_return_results(?, ?, ?, ?)", new Object[]{data.uuid, POSTGRESQL_SERVER_ID, 1, factionUUID})
+                    fetchPgNonnullRow(c -> Routines.handleDiamondOresMinedUpsertReturnResults(c, data.uuid, POSTGRESQL_SERVER_ID, 1, factionUUID))
                             .thenAccept(dict -> {
-                                data.diamondsMinedCache = (int) dict.get("user_diamonds_mined");
+                                data.diamondsMinedCache = dict.getUserDiamondsMined();
                                 if (broadCastedAmount != null) {
                                     p.sendMessage(getConsoleComponent("current diamonds mined: ~" + (data.diamondsMinedCache - 1 + broadCastedAmount)));
                                     if (factionUUID != null)
-                                        executeNetworkPartyMessage(factionUUID, fetchNonnullPartyName(factionUUID), getConsoleComponent("current diamonds mined: ~" + ((Integer) dict.get("faction_diamonds_mined") - 1 + broadCastedAmount)));
+                                        executeNetworkPartyMessage(factionUUID, fetchNonnullPartyName(factionUUID), getConsoleComponent("current diamonds mined: ~" + (dict.getFactionDiamondsMined() - 1 + broadCastedAmount)));
                                 }
                             });
                 }
@@ -1404,11 +1405,12 @@ public class ModeHooks extends ModeHookDefaults {
         // Cubecore start
         if (data.getNullableFaction() instanceof FactionData faction) {
             CompletableFuture<String> futureFactionName = fetchNonnullPartyName(faction.uuid);
-            fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM handle_dtr_death_return_result(?, ?, ?, ?)", new Object[]{faction.uuid, POSTGRESQL_SERVER_ID, faction.getOnlineRosterPlayerDataStream().map(dataIteration -> dataIteration.uuid).distinct().toArray(UUID[]::new), 1})
+            UUID[] regenPlayers = faction.getOnlineRosterPlayerDataStream().map(dataIteration -> dataIteration.uuid).distinct().toArray(UUID[]::new);
+            fetchPgNonnullRow(c -> Routines.handleDtrDeathReturnResult(c, faction.uuid, POSTGRESQL_SERVER_ID, regenPlayers, 1F))
                     .thenAccept(dict -> {
                         faction.handleExecuteRegenNotificationsTask();
-                        float newDtr = (float) dict.get("current_minimum_dtr");
-                        executeNetworkPartyMessage(faction.uuid, futureFactionName, getFocusComponent("current dtr: " + newDtr + ". current dtr freeze: " + dict.get("dtr_freeze_timer") + "s (" + dict.get("frozen_until") + ")"));
+                        float newDtr = dict.getCurrentMinimumDtr();
+                        executeNetworkPartyMessage(faction.uuid, futureFactionName, getFocusComponent("current dtr: " + newDtr + ". current dtr freeze: " + dict.getDtrFreezeTimer() + "s (" + (dict.getFrozenUntil() != null ? Timestamp.from(dict.getFrozenUntil().toInstant()) : null) + ")"));
                         if (killer != null)
                             futureFactionName.thenAccept(factionName -> {
                                 Component killerMsg = getFocusComponent(factionName + " dtr: " + newDtr);
@@ -2287,11 +2289,11 @@ public class ModeHooks extends ModeHookDefaults {
     public static String getModeTipEndpoint(String tipModeName) {
         return "cubecore".equals(tipModeName) || "cubecore_classes".equals(tipModeName) ? "hcf" : null;
     }
-    public static void handleModeServerData(ResultSet serverData) throws SQLException {
-        bardRegenLevel = serverData.getInt("bard_regen_level");
-        bardStrengthLevel = serverData.getInt("bard_strength_level");
-        isWeaknessEnabled = serverData.getBoolean("is_weakness_enabled");
-        isBardPassiveDebuffingEnabled = serverData.getBoolean("is_bard_passive_debuffing_enabled");
+    public static void handleModeServerData(UpsertServerReturnDataRecord serverData) {
+        bardRegenLevel = Objects.requireNonNullElse(serverData.getBardRegenLevel(), 0);
+        bardStrengthLevel = Objects.requireNonNullElse(serverData.getBardStrengthLevel(), 0);
+        isWeaknessEnabled = Boolean.TRUE.equals(serverData.getIsWeaknessEnabled());
+        isBardPassiveDebuffingEnabled = Boolean.TRUE.equals(serverData.getIsBardPassiveDebuffingEnabled());
     }
     public static CompletableFuture<?> fetchModeStartupData() {
         serializationTasks.put("capZones", CompletableFuture.completedFuture(null));

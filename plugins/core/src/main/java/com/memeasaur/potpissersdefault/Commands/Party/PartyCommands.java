@@ -1,5 +1,7 @@
 package com.memeasaur.potpissersdefault.Commands.Party;
 
+import com.memeasaur.database.postgres.Routines;
+import java.util.Map;
 import com.memeasaur.potpissersdefault.Commands.Support.PartyWho;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import net.kyori.adventure.text.Component;
@@ -15,7 +17,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.json.simple.JSONObject;
 import java.nio.charset.StandardCharsets;
-import java.sql.Types;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.DuelOptions.getNullableDuelOptionsOfArgs;
@@ -162,7 +163,7 @@ public class PartyCommands extends PartyWho implements CommandExecutor {
                                                                                         if (!isOfficer)
                                                                                             executeNetworkPartyMessage(party.uuid, futurePartyName, getNormalComponent(p.getName() + " has tried to invite " + oPArg.getName()));
                                                                                         else {
-                                                                                            CompletableFuture<Void> futureInviteVoid = fetchQueryVoid(POSTGRES_POOL, "call upsert_party_invite(?, ?, ?, ?)", new Object[]{oPArg.getUniqueId(), party.uuid, data.uuid, PARTY_RANK_MEMBER});
+                                                                                            CompletableFuture<Void> futureInviteVoid = fetchPgVoid(c -> Routines.upsertPartyInvite(c, oPArg.getUniqueId(), party.uuid, data.uuid, PARTY_RANK_MEMBER));
                                                                                             fetchNonnullPartyName(party.uuid)
                                                                                                     .thenAccept(partyName -> futureInviteVoid
                                                                                                             .thenRun(() -> {
@@ -195,7 +196,7 @@ public class PartyCommands extends PartyWho implements CommandExecutor {
                                                                             executeNetworkPartyMessage(abstractPartyData.uuid, futurePartyName, getNormalComponent(p.getName() + " has tried to un-invite " + offlinePlayerArg.getName()));
                                                                         else {
                                                                             UUID oPArgUUID = offlinePlayerArg.getUniqueId();
-                                                                            fetchQueryVoid(POSTGRES_POOL, "call delete_party_invite(?, ?)", new Object[]{oPArgUUID, abstractPartyData.uuid})
+                                                                            fetchPgVoid(c -> Routines.deletePartyInvite(c, oPArgUUID, abstractPartyData.uuid))
                                                                                     .thenRun(() -> {
                                                                                         executeNetworkPartyMessage(abstractPartyData.uuid, futurePartyName, getFocusComponent(p.getName() + " has un-invited " + offlinePlayerArg.getName()));
                                                                                         futurePartyName
@@ -394,10 +395,10 @@ public class PartyCommands extends PartyWho implements CommandExecutor {
                                                                                             futurePartyName
                                                                                                     .thenAccept(partyName ->
                                                                                                             futurePartyArgName.thenAccept(partyArgName ->
-                                                                                                                    fetchPgCallNonnullT("{? = call get_is_ally_invited(?, ?)}", Types.BOOLEAN, new Object[]{partyArgUUID, party.uuid}, Boolean.class)
+                                                                                                                    fetchPgNonnull(c -> Routines.getIsAllyInvited(c, partyArgUUID, party.uuid))
                                                                                                                             .thenAccept(isRequested -> {
                                                                                                                                 if (!isRequested) {
-                                                                                                                                    fetchPgCallNonnullT("{? = call upsert_ally_invite_return_existed(?, ?, ?)}", Types.BOOLEAN, new Object[]{party.uuid, partyArgUUID, data.uuid}, Boolean.class)
+                                                                                                                                    fetchPgNonnull(c -> Routines.upsertAllyInviteReturnExisted(c, party.uuid, partyArgUUID, data.uuid))
                                                                                                                                             .thenAccept(exists -> {
                                                                                                                                                 if (exists)
                                                                                                                                                     p.sendMessage(getNormalComponent("invalid (request pending)"));
@@ -423,7 +424,7 @@ public class PartyCommands extends PartyWho implements CommandExecutor {
                                                                                                                                                                     ? fetchNetworkUnEnemyVoid(party.uuid, partyArgUUID, pName, pArgName)
                                                                                                                                                                     : CompletableFuture.completedFuture(null)),
                                                                                                                                                             futureIsPartyEnemied, // todo -> I have no clue why this piece of fucking shit language needs me to make this variable for this to work
-                                                                                                                                                            fetchQueryVoid(POSTGRES_POOL, "CALL delete_ally_invite(?, ?)", new Object[]{partyArgUUID, party.uuid})
+                                                                                                                                                            fetchPgVoid(c -> Routines.deleteAllyInvite(c, partyArgUUID, party.uuid))
                                                                                                                                                     })
                                                                                                                                             .thenRun(() -> {
                                                                                                                                                 UUID partyUUID = party.uuid;
@@ -621,8 +622,9 @@ public class PartyCommands extends PartyWho implements CommandExecutor {
                                         p.sendMessage("invalid (party)");
                                     else {
                                         UUID partyUUID = networkPartyData.uuid;
-                                        CompletableFuture<ArrayList<HashMap<String, Object>>> futureRelations = fetchDictList(POSTGRES_POOL, "SELECT * FROM get_party_relations(?)", new Object[]{partyUUID});
-                                        CompletableFuture<ArrayList<HashMap<String, Object>>> futureMembers = fetchDictList(POSTGRES_POOL, "SELECT * FROM get_party_members(?)", new Object[]{partyUUID});
+                                        var futureRelations = fetchPg(c -> Routines.getPartyRelations(c, partyUUID));
+                                        var futureMembers = fetchPg(c -> Routines.getPartyMembers(c, partyUUID))
+                                                .thenApply(members -> members.stream().map(member -> Map.entry(member.getUserUuid(), member.getName())).toList());
 
                                         fetchNonnullPartyName(partyUUID)
                                                 .thenAccept(name ->
@@ -758,7 +760,7 @@ public class PartyCommands extends PartyWho implements CommandExecutor {
                         p.sendMessage(getNormalComponent("?"));
             }
         if (!futureChatType.isDone())
-            fetchPgCallNonnullT("{? = call get_user_chat_type(?)}", Types.VARCHAR, new Object[]{data.uuid}, String.class)
+            fetchPgNonnull(c -> Routines.getUserChatType(c, data.uuid))
                     .thenAccept(chatTypeName -> {
                         switch (chatTypeName) {
                             case CHAT_SERVER -> {
@@ -775,7 +777,7 @@ public class PartyCommands extends PartyWho implements CommandExecutor {
                     });
         futureChatType
                 .thenAccept(chatType ->
-                        fetchQueryVoid(POSTGRES_POOL, "call update_user_chat_type(?, ?)", new Object[]{chatType, data.uuid})
+                        fetchPgVoid(c -> Routines.updateUserChatType(c, chatType, data.uuid))
                                 .thenRun(() ->
                                         p.sendMessage(getNormalComponent("chat type changed to: " + chatType))));
     }
@@ -788,7 +790,7 @@ public class PartyCommands extends PartyWho implements CommandExecutor {
         return futureBoolean;
     }
     CompletableFuture<Boolean> fetchIsUserInParty(UUID uuid, UUID partyUUID) {
-        return fetchPgCallNonnullT("{? = call get_user_is_in_party(?, ?)}", Types.BOOLEAN, new Object[]{uuid, partyUUID}, Boolean.class);
+        return fetchPgNonnull(c -> Routines.getUserIsInParty(c, uuid, partyUUID));
     }
     void executeForeignOfflinePlayerCommand(OfflinePlayer offlinePlayerArg, AbstractPartyData partyData, UUID partyUuid, Player p, Runnable runnable) {
         executeOfflinePlayerCommand(offlinePlayerArg, p, () ->

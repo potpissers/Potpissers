@@ -1,5 +1,11 @@
 package com.memeasaur.potpissersdefault.hooks;
 
+import com.memeasaur.database.postgres.Routines;
+import static com.memeasaur.database.sqlite.Tables.PLAYER_DATA;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchSqlite;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchSqliteVoid;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPg;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgVoid;
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.entity.Player;
 import java.util.UUID;
@@ -76,11 +82,9 @@ import static com.memeasaur.potpissersdefault.loot.LootTables.getLootTableLoot;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.scoreboard.Scoreboard;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataVoid;
 import org.bukkit.inventory.MainHand;
 import static com.memeasaur.potpissersdefault.player.LogoutMethods.getPlayerEntity;
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.KEY_PLAYER_ZOMBIE_DAMAGE;
-import static com.memeasaur.potpissersdefault.mode.ModeConstants.RETURN_PLAYER_IS_POTENTIAL_BANDIT;
 import java.time.OffsetDateTime;
 import org.bukkit.entity.EnderPearl;
 import org.bukkit.event.entity.ProjectileHitEvent;
@@ -506,7 +510,7 @@ public class ModeHooks extends ModeHookDefaults {
         CompletableFuture<Boolean> futureIsVictimPotentialBandit = fetchUserIsPotentialBandit(data.sqliteId);
         futureIsVictimPotentialBandit
                 .thenRun(() ->
-                        fetchUpdatePlayerDataVoid(new String[]{"is_potential_bandit"}, new Object[]{Boolean.FALSE, data.sqliteId}));
+                        fetchSqliteVoid(db -> db.update(PLAYER_DATA).set(PLAYER_DATA.IS_POTENTIAL_BANDIT, false).where(PLAYER_DATA.USER_ID.eq(data.sqliteId)).execute()));
 
         PlayerData data1 = playerDataCache.get(p1);
         UUID uuid1 = data1.uuid;
@@ -534,7 +538,7 @@ public class ModeHooks extends ModeHookDefaults {
                                                 futureIsKillerPotentialBandit
                                                         .thenAccept(isKillerPotentialBandit -> {
                                                             if (!isKillerPotentialBandit)
-                                                                fetchUpdatePlayerDataVoid(new String[]{"is_potential_bandit"}, new Object[]{Boolean.TRUE, data1.sqliteId});
+                                                                fetchSqliteVoid(db -> db.update(PLAYER_DATA).set(PLAYER_DATA.IS_POTENTIAL_BANDIT, true).where(PLAYER_DATA.USER_ID.eq(data1.sqliteId)).execute());
                                                             else {
                                                                 handleBanditKill(futureDeathId, uuid1, deathLocation, address1);
 
@@ -575,14 +579,20 @@ public class ModeHooks extends ModeHookDefaults {
         // Kollusion end
     }
     private static CompletableFuture<Boolean> fetchUserIsPotentialBandit(Integer sqliteId) {
-        return fetchSqliteNonnullT(RETURN_PLAYER_IS_POTENTIAL_BANDIT, new Object[]{sqliteId}, "is_potential_bandit", Integer.class)
-                .thenCompose(booleanInt ->
-                        CompletableFuture.completedFuture(!booleanInt.equals(0)));
+        return fetchSqlite(db -> db.select(PLAYER_DATA.IS_POTENTIAL_BANDIT)
+                .from(PLAYER_DATA)
+                .where(PLAYER_DATA.USER_ID.eq(sqliteId))
+                .fetchSingle()
+                .value1());
     }
     private static void handleBanditKill(CompletableFuture<Integer> futureDeathId, UUID uuid, Location location, String address) {
         String banditMessage = "x bandit(s?) spotted at " + location.getBlockX() + ", " + location.getBlockZ();
         futureDeathId
-                .thenAccept(deathId -> fetchQueryVoid(POSTGRES_POOL, "CALL handle_insert_bandit(?, ?, ?, ?, ?, ?)", new Object[]{uuid, POSTGRESQL_SERVER_ID, deathId, OffsetDateTime.now().plusHours(24), banditMessage, getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address)})); // TODO magic number!!!?!?!?!?
+                .thenAccept(deathId -> {
+                    OffsetDateTime expiration = OffsetDateTime.now().plusHours(24); // TODO magic number!!!?!?!?!?
+                    byte[] ipBytes = getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address);
+                    fetchPgVoid(c -> Routines.handleInsertBandit(c, uuid, POSTGRESQL_SERVER_ID, deathId, expiration, banditMessage, ipBytes));
+                });
 
         Bukkit.broadcast(getDangerComponent(banditMessage));
     }
@@ -949,7 +959,7 @@ public class ModeHooks extends ModeHookDefaults {
         return "kollusion".equals(tipModeName) ? "mz" : null;
     }
     public static CompletableFuture<?> fetchModeStartupData() {
-        return fetchDictList(POSTGRES_POOL, "SELECT * FROM get_server_loot_chests(?)", new Object[]{MINEZ_SERVER_ID})
+        return fetchPg(c -> Routines.getServerLootChests(c, MINEZ_SERVER_ID))
                 .thenAccept(Methods::handleLootChestsDictList);
     }
 }

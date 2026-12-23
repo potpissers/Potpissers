@@ -1,5 +1,8 @@
 package com.memeasaur.potpissersdefault.Commands.Kits;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgVoid;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgNonnull;
+import com.memeasaur.database.postgres.Routines;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
@@ -12,7 +15,6 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
-import java.sql.Types;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -20,8 +22,6 @@ import java.util.stream.Stream;
 import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.KEY_CUBECORE_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.serializeBukkitBinary;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgCallNonnullT;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
 import static com.memeasaur.potpissersdefault.world.WorldState.immutableDefaultKitNamesCache;
@@ -38,7 +38,7 @@ public class KitsOpCommands implements CommandExecutor {
                     ItemStack[] pi = pInv.getContents();
                     serializeBukkitBinary(pi.clone())
                             .thenAccept(bytes ->
-                                    fetchQueryVoid(POSTGRES_POOL, "call upsert_default_kit(?, ?)", new Object[]{strings[0], bytes})
+                                    fetchPgVoid(c -> Routines.upsertDefaultKit(c, strings[0], bytes))
                                             .thenRun(() -> {
                                                 immutableDefaultKitNamesCache = Stream.concat(immutableDefaultKitNamesCache.stream(), Stream.of(strings[0])).toList();
                                                 pInv.setContents(pi);
@@ -49,7 +49,7 @@ public class KitsOpCommands implements CommandExecutor {
                 case "removedefault" -> { // TODO -> do variable args meme
                     if (strings.length > 1)
                         p.sendMessage("?");
-                    fetchPgCallNonnullT("{? = CALL delete_default_kit_return_remaining_names(?)}", Types.ARRAY, new Object[]{strings[0]}, String[].class)
+                    fetchPgNonnull(c -> Routines.deleteDefaultKitReturnRemainingNames(c, strings[0]))
                             .thenAccept(array -> {
                                 immutableDefaultKitNamesCache = List.of(array);
                                 Bukkit.broadcast(getFocusComponent(p.getName() + " has removed " + strings[0] + " from /loaddefault"));
@@ -65,7 +65,7 @@ public class KitsOpCommands implements CommandExecutor {
                             .toArray(ItemStack[]::new);
                     serializeBukkitBinary(kitContents)
                             .thenAccept(bytes ->
-                                    fetchQueryVoid(POSTGRES_POOL, "call upsert_server_consumable_kit(?, ?, ?, ?)", new Object[]{POSTGRESQL_SERVER_ID, strings[0], bytes, strings.length > 1 ? Integer.parseInt(strings[1]) : Integer.MAX_VALUE})
+                                    fetchPgVoid(c -> Routines.upsertServerConsumableKit(c, POSTGRESQL_SERVER_ID, strings[0], bytes, strings.length > 1 ? Integer.parseInt(strings[1]) : Integer.MAX_VALUE))
                                             .thenAccept(v ->
                                                     Bukkit.broadcast(getFocusComponent(p.getName() + " has added " + strings[0] + " to /kit"))));
                     return true;

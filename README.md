@@ -8,6 +8,7 @@ A retired Minecraft PvP network: its game plugins, proxy, website, server config
 | `plugins/core`, `core-cubecore`, `core-kollusion` | Sources compiled into those modes |
 | `plugins/labymod` | A LabyMod server API plugin |
 | `proxy/` | Velocity proxy plugin |
+| `database/` | Java generated from the database schemas by jOOQ, compiled into the modes and the proxy |
 | `web/` | The website, in Go |
 | `servers/` | Server configs and start scripts, see [servers/README.md](servers/README.md) |
 | `supabase/` | The database, see [supabase/README.md](supabase/README.md) |
@@ -50,6 +51,17 @@ The website needs Go 1.24 or newer:
 
     cd web
     go build .
+
+## Database code
+
+The plugins and proxy call the database through [jOOQ](https://www.jooq.org). The Java in `database/src/main/java`
+is generated and committed, so building needs neither Docker nor a database. **After changing a migration or
+`servers/shared/semicolon-separated-sqlite.sql`, run this and commit the result** (Bash, Docker running, Java 21):
+
+    ./supabase/generate-code.sh
+
+It builds a temporary database from the migrations, generates the code and removes the database again. Never edit the
+generated files.
 
 ## Website demo
 

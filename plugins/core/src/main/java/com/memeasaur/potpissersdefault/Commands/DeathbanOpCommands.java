@@ -1,5 +1,7 @@
 package com.memeasaur.potpissersdefault.Commands;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgVoid;
+import com.memeasaur.database.postgres.Routines;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -9,7 +11,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.getPotpissersCommandReason;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchInsertReviveVoid;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
@@ -23,7 +24,7 @@ public class DeathbanOpCommands implements CommandExecutor {
                     commandSender.sendMessage("?");
                 else {
                     int value = Integer.parseInt(strings[0]);
-                    fetchQueryVoid(POSTGRES_POOL, "call update_server_death_ban_minutes(?, ?)", new Object[]{value, POSTGRESQL_SERVER_ID})
+                    fetchPgVoid(c -> Routines.updateServerDeathBanMinutes(c, value, POSTGRESQL_SERVER_ID))
                             .thenRun(() ->
                                     Bukkit.broadcast(getFocusComponent("the max deathban duration has been updated to " + value + " minutes")));
                 }

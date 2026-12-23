@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.player;
 
+import com.memeasaur.database.sqlite.tables.records.PlayerDataRecord;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -19,13 +20,13 @@ public class PlayerData extends BasePlayerData {
     public final ScoreboardTimer totemTimer;
     // Reverted opple end
 
-    PlayerData(UUID uuid, HashMap<String, Object> resultDict, Player p, String playerAddress) {
-        super(uuid, resultDict, p, playerAddress);
+    PlayerData(UUID uuid, PlayerDataRecord saved, Player p, String playerAddress) {
+        super(uuid, saved, p, playerAddress);
         sendDiscordLink(p);
         resumeCombatTag();
         // Reverted opple start
-        this.oppleTimer = new ScoreboardTimer(ScoreboardData.OPPLE, (int) resultDict.get("opple_cd"), 0, this, uuid, sqliteId);
-        this.totemTimer = new ScoreboardTimer(ScoreboardData.TOTEM, (int) resultDict.get("totem_cd"), 0, this, uuid, sqliteId);
+        this.oppleTimer = new ScoreboardTimer(ScoreboardData.OPPLE, saved.getOppleCd(), 0, this, uuid, sqliteId);
+        this.totemTimer = new ScoreboardTimer(ScoreboardData.TOTEM, saved.getTotemCd(), 0, this, uuid, sqliteId);
         // Reverted opple end
         // Nameplates start
         Scoreboard scoreboard = p.getScoreboard();

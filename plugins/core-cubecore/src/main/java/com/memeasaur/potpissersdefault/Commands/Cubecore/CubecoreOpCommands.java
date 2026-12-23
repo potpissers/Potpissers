@@ -1,5 +1,7 @@
 package com.memeasaur.potpissersdefault.Commands.Cubecore;
 
+import com.memeasaur.database.postgres.Routines;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.CurrentBalance.fetchSetCurrentBalance;
 import com.memeasaur.potpissersdefault.hooks.variant.VariantHooks;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
@@ -18,7 +20,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.jetbrains.annotations.NotNull;
-import java.sql.Types;
 import java.time.OffsetDateTime;
 import static com.memeasaur.potpissersdefault.player.FactionData.fetchExistingFactionUUID;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CUBECORE_VILLAGER;
@@ -27,7 +28,6 @@ import static com.memeasaur.potpissersdefault.player.ActiveKothData.handleKothCa
 import static com.memeasaur.potpissersdefault.Util.Item.ItemUtils.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
-import static com.memeasaur.potpissersdefault.mode.ModeConstants.UPDATE_SET_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_SELL_SIGN_STRING;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_SELL_SIGN_VALUE;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_BUY_SIGN_ITEM_BYTE_ARRAY;
@@ -74,7 +74,7 @@ public class CubecoreOpCommands implements CommandExecutor {
                     else if (!(offlinePlayer.getName() instanceof String playerName))
                         p.sendMessage("invalid (player)");
                     else
-                        fetchSqliteOptionalT(UPDATE_SET_CURRENT_BALANCE_RETURNING_NEW_BALANCE, new Object[]{Integer.parseInt(strings[1]), offlinePlayer.getUniqueId()}, "current_balance", Integer.class)
+                        fetchSetCurrentBalance(Integer.parseInt(strings[1]), offlinePlayer.getUniqueId())
                                 .thenAccept(optional -> {
                                     if (optional.isEmpty())
                                         p.sendMessage("invalid (player)");
@@ -155,7 +155,7 @@ public class CubecoreOpCommands implements CommandExecutor {
                                     if (optional.isEmpty())
                                         p.sendMessage("invalid (faction)");
                                     else
-                                        fetchPgCallNonnullT("{? = CALL update_add_faction_minimum_dtr_return_name(?, ?)}", Types.VARCHAR, new Object[]{optional.get(), strings[1]}, String.class)
+                                        fetchPgNonnull(c -> Routines.updateAddFactionMinimumDtrReturnName(c, optional.get(), Integer.parseInt(strings[1])))
                                                 .thenAccept(name -> Bukkit.broadcast(getFocusComponent(p.getName() + " has added " + strings[1] + " dtr to " + name + " (" + playerName + ")")));
                                 });
                     return true;
@@ -172,7 +172,7 @@ public class CubecoreOpCommands implements CommandExecutor {
                                     if (optional.isEmpty())
                                         p.sendMessage("invalid (faction)");
                                     else
-                                        fetchPgCallNonnullT("{? = CALL update_set_faction_frozen_until_return_name(?, ?)}", Types.VARCHAR, new Object[]{optional.get(), OffsetDateTime.now().plusSeconds(Integer.parseInt(strings[1]))}, String.class)
+                                        fetchPgNonnull(c -> Routines.updateSetFactionFrozenUntilReturnName(c, optional.get(), OffsetDateTime.now().plusSeconds(Integer.parseInt(strings[1]))))
                                                 .thenAccept(name -> Bukkit.broadcast(getFocusComponent(p.getName() + " has set " + name + "'s (" + playerName + ") freeze to " + Integer.parseInt(strings[1]) + "s")));
                                 });
                     return true;
@@ -259,7 +259,7 @@ public class CubecoreOpCommands implements CommandExecutor {
                 }
                 case "setbardregenlevel" -> {
                     int value = Integer.parseInt(strings[0]);
-                    fetchQueryVoid(POSTGRES_POOL, "CALL update_server_regen_limit(?, ?)", new Object[]{value, POSTGRESQL_SERVER_ID})
+                    fetchPgVoid(c -> Routines.updateServerRegenLimit(c, value, POSTGRESQL_SERVER_ID))
                             .thenRun(() -> {
                                 bardRegenLevel = value;
                                 Bukkit.broadcast(getFocusComponent(p.getName() + " has updated the regen limit to " + value));
@@ -268,7 +268,7 @@ public class CubecoreOpCommands implements CommandExecutor {
                 }
                 case "setbardstrengthlevel" -> {
                     int value = Integer.parseInt(strings[0]);
-                    fetchQueryVoid(POSTGRES_POOL, "CALL update_server_strength_limit(?, ?)", new Object[]{value, POSTGRESQL_SERVER_ID})
+                    fetchPgVoid(c -> Routines.updateServerStrengthLimit(c, value, POSTGRESQL_SERVER_ID))
                             .thenRun(() -> {
                                 bardStrengthLevel = value;
                                 Bukkit.broadcast(getFocusComponent(p.getName() + " has updated the strength limit to " + value));

@@ -1,5 +1,10 @@
 package com.memeasaur.potpissersdefault.Util.LootChest;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgVoid;
+import com.memeasaur.database.postgres.Routines;
+import com.memeasaur.database.postgres.tables.records.GetServerLootChestsRecord;
+import java.util.List;
+import java.util.UUID;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
@@ -12,7 +17,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.*;
 import static com.memeasaur.potpissersdefault.loot.LootTables.getLootTableLoot;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import com.memeasaur.potpissersdefault.loot.LootChestData;
 import com.memeasaur.potpissersdefault.player.AbstractPartyData;
@@ -58,7 +62,9 @@ public class Methods {
             handleLootChestTask(location, block, lootChestData);
         else if (nullableSupplyDropData != null) {
             PlayerData data = nullableSupplyDropData.getValue();
-            currentSupplyDropChestQueries.add(fetchQueryVoid(POSTGRES_POOL, "CALL upsert_supply_drop_round_data(?, ?, ?)", new Object[]{nullableSupplyDropData.getKey(), data.uuid, data.getActiveMutableParty()[0] instanceof AbstractPartyData abstractPartyData ? abstractPartyData.uuid : null}));
+            Integer supplyDropId = nullableSupplyDropData.getKey();
+            UUID partyUuid = data.getActiveMutableParty()[0] instanceof AbstractPartyData abstractPartyData ? abstractPartyData.uuid : null;
+            currentSupplyDropChestQueries.add(fetchPgVoid(c -> Routines.upsertSupplyDropRoundData(c, supplyDropId, data.uuid, partyUuid)));
         }
     }
     public static void handleLootChestTask(Location location, Block block, LootChestData lootChestData) {
@@ -85,11 +91,11 @@ public class Methods {
             }
         }.runTaskTimer(plugin, lootChestData.restockTime(), 20L);
     }
-    public static void handleLootChestsDictList(ArrayList<HashMap<String, Object>> dictList) {
+    public static void handleLootChestsDictList(List<GetServerLootChestsRecord> dictList) {
         try {
-            for (HashMap<String, Object> dict : dictList) {
-                LocationCoordinate locationCoordinate = new LocationCoordinate((String) dict.get("world_name"), (Integer) dict.get("x"), (Integer) dict.get("y"), (Integer) dict.get("z"));
-                LootChestData lootChestData = new LootChestData(LootTableType.valueOf((String) dict.get("loot_table_name")), (Integer) dict.get("min_amount"), (Integer) dict.get("loot_variance"), (Integer) dict.get("restock_time"), dict.get("direction") instanceof String string ? BlockFace.valueOf(string) : null, Material.valueOf((String) dict.get("block_type")));
+            for (GetServerLootChestsRecord dict : dictList) {
+                LocationCoordinate locationCoordinate = new LocationCoordinate(dict.getWorldName(), dict.getX(), dict.getY(), dict.getZ());
+                LootChestData lootChestData = new LootChestData(LootTableType.valueOf(dict.getLootTableName()), dict.getMinAmount(), dict.getLootVariance(), dict.getRestockTime(), dict.getDirection() instanceof String string ? BlockFace.valueOf(string) : null, Material.valueOf(dict.getBlockType()));
                 lootChestsCache.put(locationCoordinate, lootChestData);
 
                 Location location = locationCoordinate.toLocation();

@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.hooks;
 
+import com.memeasaur.database.postgres.tables.records.UpsertServerReturnDataRecord;
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import com.memeasaur.potpissersdefault.player.AbstractPartyData;
 import com.memeasaur.potpissersdefault.player.PlayerData;
@@ -55,8 +56,6 @@ import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.entity.*;
 import org.bukkit.event.entity.EntityDeathEvent;
 import java.util.*;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
 import org.bukkit.entity.EnderPearl;
@@ -378,7 +377,7 @@ public class ModeHookDefaults {
         return null;
     }
     // Runs while PotpissersDefault is still loading, with the server's row from upsert_server_return_data.
-    public static void handleModeServerData(ResultSet serverData) throws SQLException {
+    public static void handleModeServerData(UpsertServerReturnDataRecord serverData) {
     }
     public static CompletableFuture<?> fetchModeStartupData() {
         return CompletableFuture.completedFuture(null);

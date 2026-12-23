@@ -1,5 +1,7 @@
 package com.memeasaur.potpissersdefault.player;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.PlayerDataUpdates.fetchUpdatePlayerDataIntVoid;
+import static com.memeasaur.database.sqlite.Tables.PLAYER_DATA;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.LivingEntity;
@@ -13,14 +15,13 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_TAG;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
 
 public class Timer {
     public static void handleTimerCancel(PlayerData data, LivingEntity playerEntity) {
         data.logoutTeleportTimer = 0;
         if (data.logoutTeleportTask instanceof BukkitTask task && !task.isCancelled()) {
             task.cancel();
-            fetchUpdatePlayerDataIntVoid("logout_teleport_timer", data.logoutTeleportTimer, data.sqliteId);
+            fetchUpdatePlayerDataIntVoid(PLAYER_DATA.LOGOUT_TELEPORT_TIMER, data.logoutTeleportTimer, data.sqliteId);
             playerEntity.sendActionBar(Component.text(""));
         }
         // Claims start
@@ -54,7 +55,7 @@ public class Timer {
                 doScoreboardNumbers(scoreboard, scoreboardTimer.scoreboardData, scoreboardTimer.timer);
 
             new BukkitRunnable() {
-                CompletableFuture<Void> saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid(scoreboardData.sqliteColumnName, scoreboardTimer.timer, sqliteId);
+                CompletableFuture<Void> saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid(scoreboardData.sqliteColumn, scoreboardTimer.timer, sqliteId);
                 @Override
                 public void run() {
                     if (scoreboardTimer.timer > 0)
@@ -70,13 +71,13 @@ public class Timer {
                             scoreboard.getObjective(SCOREBOARD_STRING).getScore(scoreboardData.string).resetScore();
 
                         saveLogoutTimerQuery.thenRun(() ->
-                                fetchUpdatePlayerDataIntVoid(scoreboardData.sqliteColumnName, scoreboardTimer.timer, sqliteId));
+                                fetchUpdatePlayerDataIntVoid(scoreboardData.sqliteColumn, scoreboardTimer.timer, sqliteId));
 
                         cancel();
                     }
                     else
                         if (saveLogoutTimerQuery.isDone())
-                            saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid(scoreboardData.sqliteColumnName, scoreboardTimer.timer, sqliteId);
+                            saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid(scoreboardData.sqliteColumn, scoreboardTimer.timer, sqliteId);
                 }
             }.runTaskTimer(plugin, 20L, 20L);
         }

@@ -1,5 +1,10 @@
 package com.memeasaur.potpissersdefault.Util.Potpissers;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgOptionalRow;
+import com.memeasaur.database.postgres.Routines;
+import com.memeasaur.database.postgres.tables.records.GetFarthestUserDeathBanRecord;
+import com.memeasaur.database.postgres.tables.records.GetFarthestUserIpDeathbanRecord;
+import java.time.OffsetDateTime;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.json.JSONComponentSerializer;
 import org.bukkit.*;
@@ -8,7 +13,6 @@ import org.bukkit.plugin.messaging.PluginMessageRecipient;
 import org.bukkit.util.Vector;
 import org.json.simple.JSONObject;
 import java.nio.charset.StandardCharsets;
-import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -17,7 +21,6 @@ import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_DEATHBANS_IP_H
 import static com.memeasaur.potpissersdefault.Util.Crypto.getHmacBytes;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchOptionalDict;
 import static com.memeasaur.potpissersdefault.server.ServerState.SERVER;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
@@ -33,21 +36,22 @@ public class Methods1 {
         getPluginMessageRecipient().sendPluginMessage(plugin, s, bytes);
     }
 
-    public static CompletableFuture<Optional<HashMap<String, Object>>> fetchFarthestUserDeathBan(UUID uuid, int serverId) {
-        return fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM get_farthest_user_death_ban(?, ?)", new Object[]{uuid, serverId});
+    public static CompletableFuture<Optional<GetFarthestUserDeathBanRecord>> fetchFarthestUserDeathBan(UUID uuid, int serverId) {
+        return fetchPgOptionalRow(c -> Routines.getFarthestUserDeathBan(c, uuid, serverId));
     }
-    public static CompletableFuture<Optional<HashMap<String, Object>>> fetchFarthestUserIpDeathban(UUID uuid, String playerAddress, int serverId) {
-        return fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM get_farthest_user_ip_deathban(?, ?, ?)", new Object[]{uuid, getHmacBytes(CURRENT_DEATHBANS_IP_HMAC_KEY, playerAddress), serverId});
+    public static CompletableFuture<Optional<GetFarthestUserIpDeathbanRecord>> fetchFarthestUserIpDeathban(UUID uuid, String playerAddress, int serverId) {
+        byte[] ipBytes = getHmacBytes(CURRENT_DEATHBANS_IP_HMAC_KEY, playerAddress);
+        return fetchPgOptionalRow(c -> Routines.getFarthestUserIpDeathban(c, uuid, ipBytes, serverId));
     }
     public static void executeDeathbanCheck(UUID uuid, Player p, String playerAddress) {
         fetchFarthestUserDeathBan(uuid, POSTGRESQL_SERVER_ID)
                 .thenAccept(optionalDIct -> optionalDIct
                         .ifPresent(dict -> // TODO -> just do this entirely in postgres ?
-                                p.kick(getDangerComponent("death-banned " + Duration.between(LocalDateTime.now(), ((Timestamp) dict.get("expiration")).toLocalDateTime()).toSeconds() + "s: " + dict.get("death_message")))));
+                                p.kick(getDangerComponent("death-banned " + Duration.between(OffsetDateTime.now(), dict.getExpiration()).toSeconds() + "s: " + dict.getDeathMessage()))));
         fetchFarthestUserIpDeathban(uuid, playerAddress, POSTGRESQL_SERVER_ID)
                 .thenAccept(optionalResultDict -> optionalResultDict
                         .ifPresent(dict ->
-                                p.kick(getDangerComponent("ip-death-banned " + Duration.between(LocalDateTime.now(), ((Timestamp) dict.get("expiration")).toLocalDateTime()).toSeconds() + "s: " + dict.get("death_message")))));
+                                p.kick(getDangerComponent("ip-death-banned " + Duration.between(OffsetDateTime.now(), dict.getExpiration()).toSeconds() + "s: " + dict.getDeathMessage()))));
     }
     public static String getPotpissersCommandReason(String[] commandArgs) {
         return String.join(" ", Arrays.copyOfRange(commandArgs, 1, commandArgs.length));

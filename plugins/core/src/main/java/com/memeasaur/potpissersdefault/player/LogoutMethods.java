@@ -1,5 +1,7 @@
 package com.memeasaur.potpissersdefault.player;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchSqliteVoid;
+import static com.memeasaur.database.sqlite.Tables.PLAYER_DATA;
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -17,8 +19,7 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTe
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.player.Timer.handleTimerCancel;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.serializeBukkitBinary;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataVoid;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.PlayerDataUpdates.fetchUpdatePlayerDataIntVoid;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
@@ -52,12 +53,16 @@ public class LogoutMethods {
         data.logoutTeleportLocation = logoutTeleportLocation;
         (data.logoutTeleportLocation != null ? serializeBukkitBinary(data.logoutTeleportLocation.clone()) : CompletableFuture.completedFuture(null))
                 .thenAccept(locationBytes ->
-                        fetchUpdatePlayerDataVoid(new String[]{"logout_teleport_location", "logout_teleport_string"}, new Object[]{locationBytes, data.logoutTeleportString, data.sqliteId}));
+                        fetchSqliteVoid(db -> db.update(PLAYER_DATA)
+                                .set(PLAYER_DATA.LOGOUT_TELEPORT_LOCATION, (byte[]) locationBytes)
+                                .set(PLAYER_DATA.LOGOUT_TELEPORT_STRING, logoutTeleportString)
+                                .where(PLAYER_DATA.USER_ID.eq(data.sqliteId))
+                                .execute()));
 
         if (!flag) {
             p.sendActionBar(Component.text(data.logoutTeleportString + (getLogoutTeleportTimer(data) - data.logoutTeleportTimer)));
             data.logoutTeleportTask = new BukkitRunnable() {
-                CompletableFuture<Void> saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid("logout_teleport_timer", data.logoutTeleportTimer, data.sqliteId);
+                CompletableFuture<Void> saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid(PLAYER_DATA.LOGOUT_TELEPORT_TIMER, data.logoutTeleportTimer, data.sqliteId);
                 final UUID uuid = data.uuid;
                 @Override
                 public void run() {
@@ -89,12 +94,12 @@ public class LogoutMethods {
                         }
                         playerEntity.sendActionBar(Component.text(""));
                         saveLogoutTimerQuery
-                                .thenRun(() -> fetchUpdatePlayerDataIntVoid("logout_teleport_timer", data.logoutTeleportTimer, data.sqliteId));
+                                .thenRun(() -> fetchUpdatePlayerDataIntVoid(PLAYER_DATA.LOGOUT_TELEPORT_TIMER, data.logoutTeleportTimer, data.sqliteId));
                         cancel();
                     } else {
                         playerEntity.sendActionBar(Component.text(data.logoutTeleportString + (currentLogoutTeleportTimer - data.logoutTeleportTimer)));
                         if (saveLogoutTimerQuery.isDone())
-                            saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid("logout_teleport_timer", data.logoutTeleportTimer, data.sqliteId);
+                            saveLogoutTimerQuery = fetchUpdatePlayerDataIntVoid(PLAYER_DATA.LOGOUT_TELEPORT_TIMER, data.logoutTeleportTimer, data.sqliteId);
                     }
                 }
             }.runTaskTimer(plugin, 20L, 20L);

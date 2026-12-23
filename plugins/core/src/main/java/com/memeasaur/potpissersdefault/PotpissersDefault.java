@@ -1,5 +1,11 @@
 package com.memeasaur.potpissersdefault;
 
+import com.memeasaur.database.postgres.Routines;
+import com.memeasaur.database.postgres.tables.records.GetTipsRecord;
+import com.memeasaur.database.postgres.tables.records.UpsertServerReturnDataRecord;
+import org.jooq.exception.DataAccessException;
+import java.util.Objects;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.postgres;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import net.kyori.adventure.text.Component;
@@ -59,13 +65,15 @@ public final class PotpissersDefault extends JavaPlugin {
             handlePotpissersExceptions(null, e);
         }
     }
-    private static Component getJoinMessageComponent(ResultSet resultSet, String endpoint) throws SQLException {
-        Component bold = getFocusComponent(resultSet.getString("tip_title")).decorate(TextDecoration.BOLD).decorate(TextDecoration.UNDERLINED).clickEvent(ClickEvent.openUrl("potpissers.com/" + endpoint));
-        Component rest = getFocusComponent(":").decoration(TextDecoration.BOLD, false).appendNewline().append(Component.text(resultSet.getString("tip_message")));
+    private static Component getJoinMessageComponent(GetTipsRecord tip, String endpoint) {
+        Component bold = getFocusComponent(tip.getTipTitle()).decorate(TextDecoration.BOLD).decorate(TextDecoration.UNDERLINED).clickEvent(ClickEvent.openUrl("potpissers.com/" + endpoint));
+        Component rest = getFocusComponent(":").decoration(TextDecoration.BOLD, false).appendNewline().append(Component.text(tip.getTipMessage()));
         return bold.append(rest);
     }
     static {
         try {
+            System.setProperty("org.jooq.no-logo", "true");
+            System.setProperty("org.jooq.no-tips", "true");
             Class.forName("org.postgresql.Driver"); // I'm not supposed to need this, but I do. probably because paper includes sqlite etc
 
             HikariConfig postgresConfig = new HikariConfig();
@@ -73,42 +81,27 @@ public final class PotpissersDefault extends JavaPlugin {
             postgresConfig.setJdbcUrl(System.getenv("JAVA_POSTGRES_CONNECTION_STRING"));
             POSTGRES_POOL = new HikariDataSource(postgresConfig);
 
-            try (Connection connection = POSTGRES_POOL.getConnection(); Statement statement = connection.createStatement()) {
-                try (ResultSet resultSet = statement.executeQuery("SELECT * FROM get_tips()")) {
-                    HashMap<String, List<Component>> joinMessages = new HashMap<>();
-                    System.out.println(resultSet.getMetaData());
-                    while (resultSet.next()) {
-                        String tipModeName = resultSet.getString("game_mode_name");
-                        String endpoint = "potpissers".equals(tipModeName) ? "" : ModeHooks.getModeTipEndpoint(tipModeName);
-                        if (endpoint != null)
-                            joinMessages.computeIfAbsent(tipModeName, k -> new ArrayList<>()).add(getJoinMessageComponent(resultSet, endpoint));
-                    }
-                    joinMessages.replaceAll((tipModeName, messages) -> List.copyOf(messages));
-                    MODE_JOIN_MESSAGES = Map.copyOf(joinMessages);
-                    POTPISSERS_JOIN_MESSAGES = MODE_JOIN_MESSAGES.getOrDefault("potpissers", List.of());
-                }
-
-                try (PreparedStatement preparedStatement = connection.prepareStatement("SELECT * FROM upsert_server_return_data(?, ?)")) {
-                    preparedStatement.setString(1, GAMEMODE_NAME);
-                    preparedStatement.setString(2, GAMEMODE_NAME_SUFFIX);
-                    try (ResultSet resultSet = preparedStatement.executeQuery()) {
-                        resultSet.next();
-                        POSTGRESQL_SERVER_ID = resultSet.getInt("server_id");
-                        worldBorderRadius = resultSet.getInt("world_border_radius");
-                        defaultKitName = resultSet.getString("default_kit_name");
-                        defaultAttackSpeedName = resultSet.getString("attack_speed_name");
-                        sharpnessLimit = resultSet.getInt("sharpness_limit");
-                        powerLimit = resultSet.getInt("power_limit");
-                        protectionLimit = resultSet.getInt("protection_limit");
-                        ModeHooks.handleModeServerData(resultSet);
-                    }
-                }
-
-                catch (SQLException e) {
-                    throw new RuntimeException(e);
-                }
+            HashMap<String, List<Component>> joinMessages = new HashMap<>();
+            for (GetTipsRecord tip : Routines.getTips(postgres())) {
+                String tipModeName = tip.getGameModeName();
+                String endpoint = "potpissers".equals(tipModeName) ? "" : ModeHooks.getModeTipEndpoint(tipModeName);
+                if (endpoint != null)
+                    joinMessages.computeIfAbsent(tipModeName, k -> new ArrayList<>()).add(getJoinMessageComponent(tip, endpoint));
             }
-        } catch (ClassNotFoundException | SQLException e) {
+            joinMessages.replaceAll((tipModeName, messages) -> List.copyOf(messages));
+            MODE_JOIN_MESSAGES = Map.copyOf(joinMessages);
+            POTPISSERS_JOIN_MESSAGES = MODE_JOIN_MESSAGES.getOrDefault("potpissers", List.of());
+
+            UpsertServerReturnDataRecord serverData = Routines.upsertServerReturnData(postgres(), GAMEMODE_NAME, GAMEMODE_NAME_SUFFIX).get(0);
+            POSTGRESQL_SERVER_ID = serverData.getServerId();
+            worldBorderRadius = Objects.requireNonNullElse(serverData.getWorldBorderRadius(), 0);
+            defaultKitName = serverData.getDefaultKitName();
+            defaultAttackSpeedName = serverData.getAttackSpeedName();
+            sharpnessLimit = Objects.requireNonNullElse(serverData.getSharpnessLimit(), 0);
+            powerLimit = Objects.requireNonNullElse(serverData.getPowerLimit(), 0);
+            protectionLimit = Objects.requireNonNullElse(serverData.getProtectionLimit(), 0);
+            ModeHooks.handleModeServerData(serverData);
+        } catch (ClassNotFoundException | DataAccessException e) {
             handlePotpissersExceptions(null, e);
             throw new RuntimeException(e); // static initializer needs this even though above method does it (?)
         }
@@ -151,7 +144,7 @@ public final class PotpissersDefault extends JavaPlugin {
                                 .thenAccept(optionalArenas -> optionalArenas.ifPresent(locationWarps::putAll)),
                         // LocationWarping end
                         // LootChests start
-                        fetchDictList(POSTGRES_POOL, "SELECT * FROM get_server_loot_chests(?)", new Object[]{POSTGRESQL_SERVER_ID})
+                        fetchPg(c -> Routines.getServerLootChests(c, POSTGRESQL_SERVER_ID))
                                 .thenAccept(Methods::handleLootChestsDictList),
                         // LootChests end
                         // Spawn kit start
@@ -161,7 +154,7 @@ public final class PotpissersDefault extends JavaPlugin {
                         // Spawn kit end
                 })
                 .thenRun(() ->
-                        fetchPgCallNonnullT("{? = call get_server_is_initially_whitelisted(?)}", Types.BOOLEAN, new Object[]{POSTGRESQL_SERVER_ID}, Boolean.class)
+                        fetchPgNonnull(c -> Routines.getServerIsInitiallyWhitelisted(c, POSTGRESQL_SERVER_ID))
                                 .thenAccept(isInitiallyWhitelisted -> {
                                     if (!isInitiallyWhitelisted)
                                         Bukkit.setWhitelist(false);

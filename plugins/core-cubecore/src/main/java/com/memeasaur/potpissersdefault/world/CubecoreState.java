@@ -1,13 +1,13 @@
 package com.memeasaur.potpissersdefault.world;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgNonnull;
+import com.memeasaur.database.postgres.Routines;
 import net.kyori.adventure.text.Component;
 import org.bukkit.block.Block;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.entity.ThrownPotion;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
-import java.sql.Types;
 import java.util.*;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgCallNonnullT;
 import static com.memeasaur.potpissersdefault.server.ServerState.MODE_JOIN_MESSAGES;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
 
@@ -29,7 +29,7 @@ public class CubecoreState {
     public static final Set<Integer> movementRestrictedKothsCache = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<UUID> raidableFactionsCache = Collections.newSetFromMap(new WeakHashMap<>());
     public static boolean raidableFactionsCacheContains(UUID uuid) {
-        fetchPgCallNonnullT("{? = call get_dtr(?, ?)}", Types.REAL, new Object[]{POSTGRESQL_SERVER_ID, uuid}, Float.class)
+        fetchPgNonnull(c -> Routines.getDtr(c, POSTGRESQL_SERVER_ID, uuid))
                 .thenAccept(dtr -> {
                     if (dtr < 0) // TODO -> 0 == raidable?
                         raidableFactionsCache.add(uuid);

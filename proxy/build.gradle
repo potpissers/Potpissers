@@ -6,6 +6,9 @@ base.archivesName = 'potpissers-velocity'
 java.sourceCompatibility = JavaVersion.VERSION_17
 java.targetCompatibility = JavaVersion.VERSION_17
 
+// The generated SQL code, see supabase/generate-code.sh.
+sourceSets.main.java.srcDir rootProject.file('database/src/main/java')
+
 dependencies {
     compileOnly 'com.velocitypowered:velocity-api:3.4.0-SNAPSHOT'
     // Generates velocity-plugin.json from @Plugin; Maven ran this from the classpath automatically.
@@ -13,4 +16,5 @@ dependencies {
     implementation 'org.postgresql:postgresql:42.7.5'
     implementation 'com.zaxxer:HikariCP:6.2.1'
     implementation 'com.kohlschutter.junixsocket:junixsocket-core:2.10.1'
+    implementation 'org.jooq:jooq:3.19.40'
 }

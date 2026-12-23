@@ -1,5 +1,9 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
+import com.memeasaur.database.postgres.Routines;
+import com.memeasaur.database.postgres.tables.records.GetFarthestUserPunishmentRecord;
+import com.memeasaur.database.postgres.tables.records.GetFarthestUserIpPunishmentRecord;
+import java.time.OffsetDateTime;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -8,8 +12,6 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import java.sql.Timestamp;
-import java.sql.Types;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -45,8 +47,9 @@ public class AsyncChatListener implements Listener {
         PlayerData data = playerDataCache.get(p);
         UUID uuid = data.uuid;
 
-        CompletableFuture<Optional<HashMap<String, Object>>> futureFarthestUUIDMuteDict = fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM get_farthest_user_punishment(?, ?, ?)", new Object[]{"mute", uuid, POSTGRESQL_SERVER_ID});
-        CompletableFuture<Optional<HashMap<String, Object>>> futureFarthestIpMuteDict = fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM get_farthest_user_ip_punishment(?, ?, ?, ?)", new Object[]{uuid, getHmacBytes(CURRENT_PUNISHMENTS_IP_HMAC_KEY, data.hostAddress), POSTGRESQL_SERVER_ID, "mute"});
+        CompletableFuture<Optional<GetFarthestUserPunishmentRecord>> futureFarthestUUIDMuteDict = fetchPgOptionalRow(c -> Routines.getFarthestUserPunishment(c, "mute", uuid, POSTGRESQL_SERVER_ID));
+        byte[] ipBytes = getHmacBytes(CURRENT_PUNISHMENTS_IP_HMAC_KEY, data.hostAddress);
+        CompletableFuture<Optional<GetFarthestUserIpPunishmentRecord>> futureFarthestIpMuteDict = fetchPgOptionalRow(c -> Routines.getFarthestUserIpPunishment(c, uuid, ipBytes, POSTGRESQL_SERVER_ID, "mute"));
         CompletableFuture<ChatPrefix> futureNullableChatPrefix = fetchNullableChatPrefix(uuid);
 
 //        Component originalComponentMessage = ;
@@ -72,10 +75,10 @@ public class AsyncChatListener implements Listener {
                     tempMessageString = tempMessageString.substring(1);
                 }
                 default ->
-                        futureChatType = fetchPgCallNonnullT("{? = call get_user_chat_type(?)}", Types.VARCHAR, new Object[]{uuid}, String.class);
+                        futureChatType = fetchPgNonnull(c -> Routines.getUserChatType(c, uuid));
             }
         else
-            futureChatType = fetchPgCallNonnullT("{? = call get_user_chat_type(?)}", Types.VARCHAR, new Object[]{uuid}, String.class);
+            futureChatType = fetchPgNonnull(c -> Routines.getUserChatType(c, uuid));
 
         String messageString = tempMessageString;
 
@@ -130,13 +133,13 @@ public class AsyncChatListener implements Listener {
                                                     .thenAccept(optionalFarthestIpMute ->
                                                             futureNullableChatPrefix.thenAccept(nullableChatPrefix -> {
                                                                 try {
-                                                                    if ((optionalFarthestUUIDMute.orElse(null) instanceof HashMap<String, Object> dict && ((Timestamp)dict.get("expiration")).toLocalDateTime().isAfter(LocalDateTime.now()))) {
+                                                                    if ((optionalFarthestUUIDMute.orElse(null) instanceof GetFarthestUserPunishmentRecord dict && dict.getExpiration().isAfter(OffsetDateTime.now()))) {
                                                                         e.setCancelled(true);
-                                                                        p.sendMessage(getDangerComponent("muted " + Duration.between(LocalDateTime.now(), ((Timestamp) dict.get("expiration")).toLocalDateTime()).toSeconds() + "s: " + dict.get("reason")));
+                                                                        p.sendMessage(getDangerComponent("muted " + Duration.between(OffsetDateTime.now(), dict.getExpiration()).toSeconds() + "s: " + dict.getReason()));
                                                                         return;
-                                                                    } else if (optionalFarthestIpMute.orElse(null) instanceof HashMap<String, Object> dict && ((Timestamp) dict.get("expiration")).toLocalDateTime().isAfter(LocalDateTime.now())) {
+                                                                    } else if (optionalFarthestIpMute.orElse(null) instanceof GetFarthestUserIpPunishmentRecord dict && dict.getExpiration().isAfter(OffsetDateTime.now())) {
                                                                         e.setCancelled(true);
-                                                                        p.sendMessage(getDangerComponent("ip-muted " + Duration.between(LocalDateTime.now(), ((Timestamp) dict.get("expiration")).toLocalDateTime()).toSeconds() + "s: " + dict.get("reason")));
+                                                                        p.sendMessage(getDangerComponent("ip-muted " + Duration.between(OffsetDateTime.now(), dict.getExpiration()).toSeconds() + "s: " + dict.getReason()));
                                                                         return;
                                                                     } else {
                                                                         Component publicMessageBody = finalOriginalMessageComponent.color(NamedTextColor.WHITE);
@@ -145,7 +148,7 @@ public class AsyncChatListener implements Listener {
                                                                                 : nullableChatPrefix.component.appendSpace().append(coloredName);
                                                                         ModeHooks.sendModeServerChat(data, prefixedColoredName, publicMessageBody);
 
-                                                                        fetchQueryVoid(POSTGRES_POOL, "CALL handle_insert_web_chat_history(?, ?, ?, ?)", new Object[]{uuid, finalFullMessageString, GAMEMODE_NAME, GAMEMODE_NAME_SUFFIX});
+                                                                        fetchPgVoid(c -> Routines.handleInsertWebChatHistory(c, uuid, finalFullMessageString, GAMEMODE_NAME, GAMEMODE_NAME_SUFFIX));
                                                                     }
                                                                 } catch (Exception ex) {
                                                                     handlePotpissersExceptions(null, ex);

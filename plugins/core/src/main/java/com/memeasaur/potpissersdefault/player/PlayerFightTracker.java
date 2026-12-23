@@ -1,15 +1,15 @@
 package com.memeasaur.potpissersdefault.player;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgNonnull;
+import com.memeasaur.database.postgres.Routines;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import javax.annotation.Nullable;
-import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.TAG_LOGOUT_TIMER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgCallNonnullT;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
 
@@ -68,7 +68,7 @@ public class PlayerFightTracker {
             fightTracker.party1Allies.remove(this);
             fightTracker.party2Allies.remove(this);
 
-            return fetchPgCallNonnullT("{? = call insert_user_fight_return_id(?, ?)}", Types.INTEGER, new Object[]{fightTracker.uuid, POSTGRESQL_SERVER_ID}, Integer.class);
+            return fetchPgNonnull(c -> Routines.insertUserFightReturnId(c, fightTracker.uuid, POSTGRESQL_SERVER_ID));
         }
         else
             return CompletableFuture.completedFuture(null);

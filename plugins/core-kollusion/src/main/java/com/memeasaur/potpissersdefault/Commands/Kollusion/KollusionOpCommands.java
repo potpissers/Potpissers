@@ -1,5 +1,7 @@
 package com.memeasaur.potpissersdefault.Commands.Kollusion;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgVoid;
+import com.memeasaur.database.postgres.Routines;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -18,7 +20,6 @@ import org.jetbrains.annotations.NotNull;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.*;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.getKollusionGlassBottle;
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.getKollusionSmallBag;
 
@@ -43,7 +44,8 @@ public class KollusionOpCommands implements CommandExecutor {
                 }
                 case "setmzrandomspawn" -> {
                     Location location = p.getLocation();
-                    fetchQueryVoid(POSTGRES_POOL, "CALL upsert_kollusion_spawn(?, ?, ?, ?, ?)", new Object[]{strings[0], location.getWorld().getName(), location.getBlockX(), location.getBlockY(), location.getBlockZ()})
+                String worldName = location.getWorld().getName();
+                    fetchPgVoid(c -> Routines.upsertKollusionSpawn(c, strings[0], worldName, location.getBlockX(), location.getBlockY(), location.getBlockZ()))
                             .thenRun(() ->
                                     p.sendMessage("done"));
                     return true;
