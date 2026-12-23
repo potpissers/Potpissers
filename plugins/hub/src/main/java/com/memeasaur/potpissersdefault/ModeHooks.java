@@ -1,0 +1,57 @@
+package com.memeasaur.potpissersdefault;
+
+import com.memeasaur.potpissersdefault.Commands.Party.PartyCommands;
+import com.memeasaur.potpissersdefault.Classes.AbstractPartyData;
+import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.command.Command;
+import org.bukkit.entity.Player;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.*;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
+import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.material.Directional;
+
+public class ModeHooks {
+    public static void handleModeCommand(String commandName, Player p, PlayerData data) {
+    }
+    public static AbstractPartyData[] getModePartyData(String commandName, PlayerData data) {
+        return null;
+    }
+    public static boolean handleModeCreateCommand(Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
+        return false;
+    }
+    public static CompletableFuture<? extends Optional<? extends AbstractPartyData>> fetchModeExistingParty(AbstractPartyData[] mutableAbstractPartyData, OfflinePlayer offlinePlayerArg) {
+        return null;
+    }
+    public static boolean handleModeJoinedParty(AbstractPartyData abstractPartyData, PlayerData data, Player p) {
+        return false;
+    }
+    public static void handleModeWhoCommand(PartyCommands commands, String[] args, PlayerData data, Player p) {
+    }
+    public static boolean handleModeSubcommand(PartyCommands commands, Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
+        return false;
+    }
+    public static void handleSoloFocus(OfflinePlayer offlinePlayerArg, Player p, String commandName) {
+        p.sendMessage(getFocusComponent(p.getName() + " has /" + commandName + "'d " + offlinePlayerArg.getName()));
+    }
+    public static void handlePartyFocus(AbstractPartyData abstractPartyData, OfflinePlayer offlinePlayerArg, Player p, String commandName) {
+        executeNetworkPartyMessage(abstractPartyData.uuid, fetchNonnullPartyName(abstractPartyData.uuid), getFocusComponent(p.getName() + " has /" + commandName + "'d " + offlinePlayerArg.getName()));
+    }
+    public static CompletableFuture<Boolean> fetchIsUserOnModeRoster(AbstractPartyData partyData, OfflinePlayer offlinePlayerArg, UUID partyUuid) {
+        return null;
+    }
+    public static boolean createModePartyForInvite(AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p, CompletableFuture<AbstractPartyData> futureParty) {
+        return false;
+    }
+    public static boolean handleModePlayerCommand(PotpissersOpCommands commands, String commandName, Player p, String[] args) {
+        return false;
+    }
+    public static BlockFace getLootChestDirection(Block block) {
+        return block.getBlockData() instanceof Directional directional ? directional.getFacing() : null;
+    }
+}
