@@ -14,6 +14,10 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.WILDERNESS_CLAIM;
 
 public class ModeConstants {
+    public static final boolean IS_EXCEPTION_SHUTDOWNABLE = false;
+    public static final boolean IS_REVERTED_STRENGTH = true;
+    public static final boolean IS_NETHERITE_SWORD_NERFED = true;
+    public static final boolean IS_JOIN_SPAWN_TELEPORT = false;
     public static final int GRAPPLE_CD = 12;
     public static final int KNOCKBACK_CD = 4;
     public static final int OPPLE_CD = 1800; public static final int TICK_OPPLE_CD = OPPLE_CD * 20; // Cubecore

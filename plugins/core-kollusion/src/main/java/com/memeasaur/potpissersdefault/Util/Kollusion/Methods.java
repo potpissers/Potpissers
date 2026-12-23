@@ -33,6 +33,7 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
 import static org.bukkit.potion.PotionEffectType.*;
+import static com.memeasaur.potpissersdefault.KollusionState.*;
 
 public class Methods {
     public static boolean isKollusionShulkerLocked(PlayerData data, boolean isSmallBag) {

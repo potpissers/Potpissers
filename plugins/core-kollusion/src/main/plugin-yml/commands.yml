@@ -1,0 +1,28 @@
+# Added to the end of core's base.yml when the plugin is built.
+  getminezitems:
+    description: gets minez's custom items
+    permission: op
+  getminezgiant:
+    description: creates minez giant boss
+    permission: op
+  setmzrandomspawn:
+    description: sets arg random spawn location
+    permission: op
+  setmzgiantspawner:
+    description: sets target spawner to instead spawn minez giants
+    permission: op
+
+  mz:
+    description: minez-related commands
+  mzspawn:
+    description: spawns commandSender into the minez world
+  mzkill:
+    description: self-kills commandSender
+  mzstuck:
+    description: un-stucks commandSender
+  setmzchest:
+    description: sets chests for minez servers
+    permission: op
+  unsetmzchest:
+    description: unsets chests for minez servers
+    permission: op

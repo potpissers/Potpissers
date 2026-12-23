@@ -23,6 +23,7 @@ import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgCallOptionalT;
+import static com.memeasaur.potpissersdefault.CubecoreState.*;
 
 public class ClassUtils {
     public static void handleBardEffectHold(Player p, PlayerData data, Material isType) {

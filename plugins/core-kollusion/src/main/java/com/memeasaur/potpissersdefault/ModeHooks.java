@@ -1,22 +1,15 @@
 package com.memeasaur.potpissersdefault;
 
-import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import com.memeasaur.potpissersdefault.Commands.Party.PartyCommands;
-import com.memeasaur.potpissersdefault.Classes.AbstractPartyData;
 import com.memeasaur.potpissersdefault.Classes.PlayerData;
-import org.bukkit.OfflinePlayer;
-import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
-import org.bukkit.block.data.Directional;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.MINEZ_SERVER_ID;
+import static com.memeasaur.potpissersdefault.KollusionState.MINEZ_SERVER_ID;
 import java.sql.*;
 import java.util.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
@@ -26,28 +19,24 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Me
 import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
-import java.util.function.Supplier;
 import java.util.List;
 import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionHydrationLevelTask;
-import org.bukkit.entity.FishHook;
-import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.entity.Entity;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_ANIMAL;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KOLLUSION_PASSIVE_MOBS;
-import org.bukkit.event.player.PlayerQuitEvent;
 import com.memeasaur.potpissersdefault.Classes.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.inventory.ItemStack;
 import static com.memeasaur.potpissersdefault.Listeners.KollusionListeners.KOLLUSION_ARMOR_HELMETS;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
-import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.CraftingInventory;
 import java.util.HashMap;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.FireworkEffect;
 import org.bukkit.entity.Firework;
@@ -61,7 +50,6 @@ import org.bukkit.potion.PotionEffectType;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KOLLUSION_EXHAUSTION_NOISE_EXEMPT_REASONS;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
-import org.bukkit.event.entity.EntityPotionEffectEvent;
 import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
 import org.bukkit.block.BrewingStand;
 import org.bukkit.event.inventory.InventoryAction;
@@ -73,14 +61,11 @@ import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLU
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.isKollusionShulkerLocked;
 import org.bukkit.entity.HumanEntity;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionItemStack;
-import io.papermc.paper.event.player.PlayerOpenSignEvent;
-import org.bukkit.block.Sign;
 import org.bukkit.entity.Item;
 import org.bukkit.event.entity.*;
 import org.bukkit.Material;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionShulkers;
-import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.persistence.PersistentDataType;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.getSmallBagGlass;
@@ -88,15 +73,10 @@ import org.bukkit.event.block.BlockBreakEvent;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.*;
 import org.bukkit.event.entity.EntityDamageEvent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
-import com.memeasaur.potpissersdefault.Classes.LoggerData;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_GIANT;
 import org.bukkit.Bukkit;
-import io.papermc.paper.event.player.AsyncChatEvent;
-import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
-import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.potion.PotionType;
 import org.bukkit.*;
-import org.bukkit.event.player.PlayerItemConsumeEvent;
 import static org.bukkit.potion.PotionEffectType.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -135,7 +115,6 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTe
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
 import static com.memeasaur.potpissersdefault.ModeConstants.KNOCKBACK_CD;
 import org.bukkit.event.Cancellable;
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
 import org.bukkit.util.BoundingBox;
 import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
 import com.memeasaur.potpissersdefault.Commands.*;
@@ -147,39 +126,10 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.*;
+import static com.memeasaur.potpissersdefault.KollusionState.*;
+import java.util.stream.Stream;
 
-public class ModeHooks {
-    public static void handleModeCommand(String commandName, Player p, PlayerData data) {
-    }
-    public static AbstractPartyData[] getModePartyData(String commandName, PlayerData data) {
-        return null;
-    }
-    public static boolean handleModeCreateCommand(Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
-        return false;
-    }
-    public static CompletableFuture<? extends Optional<? extends AbstractPartyData>> fetchModeExistingParty(AbstractPartyData[] mutableAbstractPartyData, OfflinePlayer offlinePlayerArg) {
-        return null;
-    }
-    public static boolean handleModeJoinedParty(AbstractPartyData abstractPartyData, PlayerData data, Player p) {
-        return false;
-    }
-    public static void handleModeWhoCommand(PartyCommands commands, String[] args, PlayerData data, Player p) {
-    }
-    public static boolean handleModeSubcommand(PartyCommands commands, Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
-        return false;
-    }
-    public static void handleSoloFocus(OfflinePlayer offlinePlayerArg, Player p, String commandName) {
-        p.sendMessage(getFocusComponent(p.getName() + " has /" + commandName + "'d " + offlinePlayerArg.getName()));
-    }
-    public static void handlePartyFocus(AbstractPartyData abstractPartyData, OfflinePlayer offlinePlayerArg, Player p, String commandName) {
-        executeNetworkPartyMessage(abstractPartyData.uuid, fetchNonnullPartyName(abstractPartyData.uuid), getFocusComponent(p.getName() + " has /" + commandName + "'d " + offlinePlayerArg.getName()));
-    }
-    public static CompletableFuture<Boolean> fetchIsUserOnModeRoster(AbstractPartyData partyData, OfflinePlayer offlinePlayerArg, UUID partyUuid) {
-        return null;
-    }
-    public static boolean createModePartyForInvite(AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p, CompletableFuture<AbstractPartyData> futureParty) {
-        return false;
-    }
+public class ModeHooks extends ModeHookDefaults {
     public static boolean handleModePlayerCommand(PotpissersOpCommands commands, String commandName, Player p, String[] args) {
         switch (commandName) {
             case "setmzchest" -> {
@@ -193,22 +143,11 @@ public class ModeHooks {
         }
         return false;
     }
-    public static BlockFace getLootChestDirection(Block block) {
-        return block.getBlockData() instanceof Directional directional ? directional.getFacing() : null;
-    }
     public static CompletableFuture<Boolean> fetchUserIsBandit(UUID uuid, String address) {
         return fetchPgCallNonnullT("{? = CALL get_user_is_bandit(?, ?, ?)}", Types.BOOLEAN, new Object[]{uuid, POSTGRESQL_SERVER_ID, getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address)}, Boolean.class);
     }
-    public static void handleModeScoreboardTimerTick(ScoreboardTimer scoreboardTimer) {
-    }
     public static boolean isUnbreakableClaim(Object blockClaim) {
         return true;// Kollusion !blockClaim.equals(WILDERNESS_CLAIM);
-    }
-    public static CompletableFuture<Optional<UUID>> handleModeMainPartyUUID(UUID playerUUID, CompletableFuture<Optional<UUID>> futureOptionalNetworkPartyUUID) {
-        return futureOptionalNetworkPartyUUID;
-    }
-    public static CompletableFuture<String> handleModePartyName(UUID partyUuid, Supplier<CompletableFuture<String>> futureName) {
-        return futureName.get();
     }
     public static String getModeKitName(Player p, String[] strings, String defaultKitName) {
         // Kollusion start
@@ -218,41 +157,16 @@ public class ModeHooks {
         String kitName = defaultKitName; // Kollusion strings.length > 0 ? strings[0] : defaultKitName;
         return kitName;
     }
-    public static boolean handleModeClaimCommand(String commandName, Player p) {
-        return false;
-    }
-    public static List<String> handleModeTabComplete(PartyTabCompleter commands, String commandName, String[] strings) {
-        return null;
-    }
-    public static void handleModeUnallied(AbstractPartyData party, UUID uuid) {
-    }
-    public static void handleModeUnenemied(AbstractPartyData party, UUID uuid) {
-    }
-    public static void handleModeAllied(AbstractPartyData party, UUID uuid) {
-    }
-    public static void handleModeEnemied(AbstractPartyData party, UUID uuid) {
-    }
     public static void handleModeRespawn(PlayerRespawnEvent e) {
         // Kollusion start
         handleKollusionHydrationLevelTask(e.getPlayer());
         // Kollusion end
-    }
-    public static boolean handleModeReelIn(FishHook hook, PlayerFishEvent e, Player p) {
-        return false;
     }
     public static void handleModeEntityLoad(Entity entity) {
         // Kollusion start
         if (KOLLUSION_PASSIVE_MOBS.contains(entity.getType()) && !entity.getPersistentDataContainer().has(KEY_KOLLUSION_ANIMAL))
             entity.remove();
         // Kollusion end
-    }
-    public static void handleModeQuit(PlayerData data) {
-    }
-    public static void handleModeLoggerRejoin(PlayerData data) {
-    }
-    public static void handleModeDisable() {
-    }
-    public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
     }
     public static void handleModeJoinArmor(Player p) {
         // Kollusion start
@@ -267,8 +181,6 @@ public class ModeHooks {
         if (!p.hasPlayedBefore())
             handleKollusionHydrationLevelTask(p);
         // Kollusion end
-    }
-    public static void handleModeBlockDamage(BlockDamageEvent e, Block block) {
     }
     public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
         // Kollusion start
@@ -298,13 +210,6 @@ public class ModeHooks {
             result.addEnchantments(kollusionRepairEnchants);
         // Kollusion end
     }
-    public static CompletableFuture<Component> fetchModeClaimComponent(Object claim) {
-        return null;
-    }
-    public static void handleModeClaimMove(Player p, PlayerData data, Location location) {
-    }
-    public static void handleModeMoveEnd(Player p, PlayerData data) {
-    }
     public static void handleModeProjectile(EntityShootBowEvent e) {
         switch (e.getProjectile().getType()) {
             // Kollusion start
@@ -324,8 +229,6 @@ public class ModeHooks {
             }
             // Kollusion end
         }
-    }
-    public static void handleModeShootBow(EntityShootBowEvent e, Player p) {
     }
     public static void handleModeExhaustion(EntityExhaustionEvent e, Player p, PlayerData data) {
         // Kollusion start
@@ -358,9 +261,6 @@ public class ModeHooks {
             }
         }
         // Kollusion end
-    }
-    public static boolean handleModePotionEffect(EntityPotionEffectEvent e, Player p, PotionEffect potionEffect, PotionEffectType potionEffectType, EntityPotionEffectEvent.Cause cause) {
-        return false;
     }
     public static boolean isUnbreakableClaim(Object blockClaim, PlayerData optionalData) {
         return isUnbreakableClaim(blockClaim);
@@ -406,12 +306,6 @@ public class ModeHooks {
         handleKollusionItemStack(cursorItem, (Player) p);
         // Kollusion end
     }
-    public static boolean handleModeSignInteract(PlayerOpenSignEvent e, Player p, Sign sign) {
-        return false;
-    }
-    public static boolean isModeEntityChangeAllowed(Entity entity, Object blockClaim) {
-        return false;
-    }
     public static void handleModeEntityUnload(Entity entity) {
         // Kollusion start
         if (entity instanceof Item && entity.getTicksLived() > 0) {
@@ -427,21 +321,8 @@ public class ModeHooks {
         }
         // Kollusion end
     }
-    public static void handleModeLingering(AreaEffectCloudApplyEvent e, Player p) {
-    }
-    public static boolean handleModeBlockPlaceDenied(BlockPlaceEvent e, Block block, Object blockClaim) {
-        return false;
-    }
     public static int getModeClaimTimer(Material blockType) {
         return blockType.equals(Material.OAK_BUTTON) ? 30 : CLAIM_BLOCK_TIMER; // Kollusion
-    }
-    public static boolean isModePlacelessClaim(Object blockClaim) {
-        return blockClaim.equals(SPAWN_CLAIM);
-    }
-    public static boolean handleModeForeignClaimPlace(BlockPlaceEvent e, Player p, Object blockClaim) {
-        return false;
-    }
-    public static void handleModeSurvivalPlaced(Block block) {
     }
     public static void handleModeBlockPlaced(BlockPlaceEvent e) {
         // Kollusion start
@@ -458,8 +339,6 @@ public class ModeHooks {
                 inventory.setItem(i, getSmallBagGlass());
         }
         // Kollusion end
-    }
-    public static void handleModeRoadDrops(BlockBreakEvent e, Object blockClaim) {
     }
     public static boolean handleModeClaimBreakDenied(BlockBreakEvent e, Player p, Block block, Material blockType) {
         // Kollusion start
@@ -515,16 +394,6 @@ public class ModeHooks {
         }
         // Kollusion end
     }
-    public static boolean isModeLoggerGappleReady(LoggerData piglinData) {
-        return true;
-    }
-    public static void handleModeLoggerGapple(LoggerData piglinData) {
-    }
-    public static boolean isModeLoggerOppleReady(LoggerData piglinData) {
-        return true;
-    }
-    public static void handleModeLoggerOpple(LoggerData piglinData) {
-    }
     public static void handleModeEntityDamage(EntityDamageEvent e) {
         switch (e.getEntity().getType()) {
             // Kollusion start
@@ -538,46 +407,8 @@ public class ModeHooks {
             // Kollusion end
         }
     }
-    public static void sendModeServerChat(PlayerData data, Component prefixedColoredName, Component publicMessageBody) {
-        Component message = prefixedColoredName.append(publicMessageBody);
-        for (Player player : Bukkit.getOnlinePlayers())
-            player.sendMessage(message);
-    }
-    public static void handleModeChatType(AsyncChatEvent e, Player p, PlayerData data, Component coloredName, String chatType) {
-    }
-    public static void handleModeLaunch(PlayerLaunchProjectileEvent e) {
-        // Kollusion start
-//            case ENDER_PEARL -> {
-////                Player p = e.getPlayer();
-////                PlayerData data = playerDataCache.get(p);
-////                if (data[0] == 0) {
-////                    p.setCooldown(Material.ENDER_PEARL, GRENADE_CD_TICKS);
-////                    handleScoreboardTimer(data.grenadeCd, GRENADE_CD, data, SCOREBOARD_GRENADE, SCORE_GRENADE, "grenade_cd", null);
-////                }
-////                else {
-////                    e.setCancelled(true);
-////                    p.sendMessage("cancelled (cooldown)");
-////                }
-//            }
-        // Kollusion end
-    }
-    public static void handleModeSplash(PotionSplashEvent e, Player p, PotionType potionType) {
-    }
-    public static void handleModeConsume(PlayerItemConsumeEvent e, Player p) {
-    }
-    public static boolean handleModeEntityDeathStart(EntityDeathEvent e) {
-        return false;
-    }
-    public static boolean handleModeAttackProtected(EntityDamageByEntityEvent e, Player p, PlayerData data, PlayerData data1) {
-        return false;
-    }
-    public static void handleModePickup(PlayerAttemptPickupItemEvent e) {
-    }
     public static boolean isModeWarpsDisabled() {
         return VariantHooks.isVariantWarpsDisabled();
-    }
-    public static boolean isModeLoggerTotemReady(LoggerData loggerData) {
-        return true;
     }
     public static void handleModeEntityDeath(EntityDeathEvent e) {
         // Kollusion start
@@ -685,8 +516,6 @@ public class ModeHooks {
         }
         // Kollusion end
     }
-    public static void handleModeDeathStart(PlayerData data, LivingEntity playerEntity) {
-    }
     public static void handleModeKillStreak(PlayerData data, LivingEntity playerEntity, Player p1, Integer killStreak, CompletableFuture<Integer> futureDeathId, Location deathLocation) {
         // Kollusion start
         CompletableFuture<Boolean> futureIsVictimPotentialBandit = fetchUserIsPotentialBandit(data.sqliteId);
@@ -731,8 +560,6 @@ public class ModeHooks {
                                         }));
                 });
         // Kollusion end
-    }
-    public static void handleModeDtrDeath(PlayerData data, Player killer) {
     }
     public static void handleModeDeathEnd(EntityDeathEvent e, PlayerData data, LivingEntity playerEntity, ItemStack[] playerInventory) {
         // Kollusion start
@@ -795,11 +622,6 @@ public class ModeHooks {
         location.getWorld().createExplosion(location, 2, true, true);
         grenadeExplosion = null;
         // Kollusion end
-    }
-    public static void handleModeProjectileHit(ProjectileHitEvent e, Player p) {
-    }
-    public static boolean handleModeClaimClick(PlayerInteractEvent e, Player p, Block block, Material blockType, Object blockClaim) {
-        return false;
     }
     public static boolean isModeSmallBag(Block block) {
         return block.getState() instanceof ShulkerBox shulkerBox && shulkerBox.getPersistentDataContainer().has(KEY_KOLLUSION_SMALL_BAG);
@@ -892,8 +714,6 @@ public class ModeHooks {
         }.runTaskLater(plugin, 900);
         return timer;
     }
-    public static void handleModeClassItem(Player p, ItemStack is) {
-    }
     public static void handleModeLootChestOpened(Block block) {
         // Kollusion start
         if (Math.random() > .975) {
@@ -907,11 +727,6 @@ public class ModeHooks {
             }
         }
         // Kollusion end
-    }
-    public static void handleModePhysicalInteract(PlayerInteractEvent e, Block block) {
-    }
-    public static boolean handleModeFriendlyFire(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean isSelfInflicted) {
-        return false;
     }
     public static void handleModeAttackStart(EntityDamageByEntityEvent e) {
         e.setDamage(Math.max(e.getDamage() - 1, 1));
@@ -971,14 +786,6 @@ public class ModeHooks {
         // Kollusion end
         return false;
     }
-    public static int getModeImpaling(ItemStack weapon) {
-        return weapon.getEnchantmentLevel(Enchantment.IMPALING);
-    }
-    public static float getModeBreach(ItemStack weapon) {
-        return (float) weapon.getEnchantmentLevel(Enchantment.BREACH);
-    }
-    public static void handleModeClassAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean shouldTotemDisable) {
-    }
     private static void handleKnockbackArrow(AbstractArrow aa, PlayerData data, Cancellable e, Player p) {
         ItemStack weapon = aa.getWeapon();
         if (weapon != null && weapon.getEnchantmentLevel(Enchantment.PUNCH) > 0) {
@@ -1001,20 +808,6 @@ public class ModeHooks {
     }
     public static void handleModeArrowHit(AbstractArrow aa, PlayerData data, EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data1, boolean isSelfInflicted) {
         handleKnockbackArrow(aa, data, e, p);
-    }
-    public static void handleModeProjectileAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean isSelfInflicted) {
-    }
-    public static boolean handleModeDamageCause(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, boolean isSelfInflicted) {
-        return false;
-    }
-    public static void handleModeBardHit(Player p, PlayerData data, boolean isSelfInflicted) {
-    }
-    public static void handleModeCombatTag(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1) {
-        if (p1.isBlocking()) {
-            handleCombatTag(data1, COMBAT_TAG);
-        }
-        if (!e.isCancelled())
-            handleCombatTag(data, COMBAT_TAG);
     }
     public static void handleModePlayerHitEffects(Player p1) {
         // Kollusion start
@@ -1077,9 +870,6 @@ public class ModeHooks {
         BoundingBox boundingBox = hitEntity.getBoundingBox();
         hitEntity.getWorld().spawnParticle(Particle.BLOCK, boundingBox.getCenterX(), boundingBox.getCenterY(), boundingBox.getCenterZ(), 3, END_STONE_BLOCK_DATA);
         // Kollusion end
-    }
-    public static boolean handleModePiglinHit(EntityDamageByEntityEvent e, Piglin piglin) {
-        return false;
     }
     public static void handleModePlayerVictim(EntityDamageByEntityEvent e) {
         // Kollusion start
@@ -1169,5 +959,22 @@ public class ModeHooks {
         for (String commandName : List.of("setmzchest", "unsetmzchest"))
             plugin.getCommand(commandName).setExecutor(potpissersOpCommands);
         // Kollusion end
+    }
+    public static String getModeTipEndpoint(String tipModeName) {
+        return "kollusion".equals(tipModeName) ? "mz" : null;
+    }
+    public static CompletableFuture<?> fetchModeStartupData() {
+        return fetchDictList(POSTGRES_POOL, "SELECT * FROM get_server_loot_chests(?)", new Object[]{MINEZ_SERVER_ID})
+                .thenAccept(PotpissersStartup::handleLootChestsDictList);
+    }
+    public static List<Component> getModeJoinMessages() {
+        return Stream.concat(POTPISSERS_JOIN_MESSAGES.stream(), KOLLUSION_JOIN_MESSAGES.stream()).toList();
+    }
+    public static void handleModeLoggedInAlive(Player p) {
+        Component loginMessage = getDangerComponent("a player has appeared nearby");
+        for (Player playerIteration : p.getLocation().getNearbyPlayers(72)) {
+            Component localDistance = Component.text(" [" + Math.round(p.getLocation().distance(playerIteration.getLocation())) + "]").color(NamedTextColor.WHITE);
+            playerIteration.sendMessage(loginMessage.append(localDistance));
+        }
     }
 }

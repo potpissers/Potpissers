@@ -1,0 +1,7 @@
+# Added to the end of core's base.yml when the plugin is built.
+  pvpenable:
+    description: disables pvp protection
+    aliases: [enablepvp, disablepvpprotection]
+  enablepvpprotection:
+    description: enables pvp protection on player arg
+    permission: op

@@ -11,6 +11,7 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffects.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
+import static com.memeasaur.potpissersdefault.CubecoreState.*;
 
 public enum BardEffect {
     ACTIVE_FEATHER(bardActiveJump, Material.FEATHER, ScoreboardData.BARD_FEATHER),

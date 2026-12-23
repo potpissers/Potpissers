@@ -11,6 +11,10 @@ import static org.bukkit.Material.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 
 public class ModeConstants {
+    public static final boolean IS_EXCEPTION_SHUTDOWNABLE = true;
+    public static final boolean IS_REVERTED_STRENGTH = false;
+    public static final boolean IS_NETHERITE_SWORD_NERFED = false;
+    public static final boolean IS_JOIN_SPAWN_TELEPORT = true;
     public static final int GRAPPLE_CD = 12;
     public static final int KNOCKBACK_CD = 4;
     public static final int OPPLE_CD = 0; public static final int TICK_OPPLE_CD = OPPLE_CD * 20;

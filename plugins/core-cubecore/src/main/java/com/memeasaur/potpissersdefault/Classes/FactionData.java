@@ -23,6 +23,7 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.ModeConstants.FREE_CLAIM_ITERATIONS;
 import static com.memeasaur.potpissersdefault.ModeConstants.SPAWNER_BLOCK_DATA;
+import static com.memeasaur.potpissersdefault.CubecoreState.*;
 
 public class FactionData extends AbstractPartyData {
     public static Stream<FactionData> getOnlineFactions() {
