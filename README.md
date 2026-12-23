@@ -53,7 +53,7 @@ It reads `.env.local`, or `.env.local.example` if there is none, but always conn
 The database starts empty: no servers and no players. To show the data of a backup, give its path (or drop the file
 on `demo.exe`). This needs Python 3:
 
-    go run -C web/demo . path\to\backup.sql
+    go run -C web/demo . C:\full\path\to\backup.sql
 
 `-no-browser` before the path leaves the browser closed.
 
