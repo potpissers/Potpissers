@@ -21,6 +21,14 @@ Recorded 2026-12-23 from the handoff and test notes for `main` at `26dbaa3`. Non
 - **Shears:** they use the wrong cooldown timer (`LONG_LOGOUT_TIMER`).
 - **Logger death message:** it leaves out the weapon.
 
+## Website live updates
+
+Found while running the website locally.
+
+- **A server added after the website started** (first run of a new mode or name): a chat, death or KOTH notification from it stops the website. Restart the website after adding a server.
+- **Offline players in a faction:** they stay on the player list, because the two records are compared by pointer.
+- **Live chat messages** have no timestamp, and live deaths have none either.
+
 ## Database and website
 
 Found while moving the database to migrations. The first four were confirmed on a test database, the rest by reading the code.

@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"html/template"
 	"math/rand"
-	"time"
 )
 
 type serverTemplateData struct {
@@ -43,6 +42,11 @@ func getMainTemplateBytes(gameModeName string) []byte {
 		serverTemplateDatas[gameModeName] = serverTemplateData
 	}
 
+	var backgroundImage redditImagePost
+	if len(redditImagePosts) > 0 {
+		backgroundImage = redditImagePosts[rand.Intn(len(redditImagePosts))]
+	}
+
 	var buffer bytes.Buffer
 	donationsMu.RLock()
 	handleFatalErr(mainTemplate.Execute(&buffer, struct {
@@ -70,7 +74,7 @@ func getMainTemplateBytes(gameModeName string) []byte {
 		ServerTemplateDatas map[string]serverTemplateData
 	}{
 		GameModeName:       gameModeName,
-		BackgroundImageUrl: redditImagePosts[rand.New(rand.NewSource(time.Now().UnixNano())).Intn(len(redditImagePosts))],
+		BackgroundImageUrl: backgroundImage,
 		NetworkPlayers:     networkPlayers,
 		ServerDatas:        serverDatas,
 		NewPlayers:         newPlayers,

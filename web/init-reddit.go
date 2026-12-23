@@ -36,7 +36,13 @@ var lastCheckedRedditPostId string
 var lastCheckedRedditPostCreatedUtc float64
 var redditPostsChannel = make(chan struct{}, 1)
 
+var isRedditEnabled = os.Getenv("REDDIT_CLIENT_ID") != ""
+
 func init() {
+	if !isRedditEnabled {
+		println("no reddit credentials, reddit posts are off")
+		return
+	}
 	println("reddit started")
 	redditVideoPosts, redditImagePosts = getRedditPostData(potpissersRedditApiUrl)
 	http.HandleFunc("/api/reddit", func(w http.ResponseWriter, r *http.Request) {
@@ -63,6 +69,9 @@ var redditAccessTokenExpiration = func() time.Time {
 }()
 
 func handleRedditPostDataUpdate() {
+	if !isRedditEnabled {
+		return
+	}
 	select {
 	case redditPostsChannel <- struct{}{}:
 		{

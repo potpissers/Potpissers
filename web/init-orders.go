@@ -79,6 +79,10 @@ type payment struct {
 
 var donationsMu sync.RWMutex
 var donations = func() []order {
+	if os.Getenv("SQUARE_ACCESS_TOKEN") == "" {
+		println("no square credentials, donations are off")
+		return []order{}
+	}
 	addSquareHeaders := func(request *http.Request) {
 		request.Header.Add("Authorization", "Bearer "+os.Getenv("SQUARE_ACCESS_TOKEN"))
 		request.Header.Add("Content-Type", "application/json")
@@ -125,6 +129,9 @@ var donations = func() []order {
 }()
 
 func init() {
+	if os.Getenv("SQUARE_ACCESS_TOKEN") == "" {
+		return // without a token the webhook would accept any request
+	}
 	http.HandleFunc("/api/donations/webhook", func(w http.ResponseWriter, r *http.Request) { // square's payment.create webhook
 		if !strings.Contains(r.Header.Get("Authorization"), os.Getenv("SQUARE_ACCESS_TOKEN")) {
 			log.Println("err: square webhook auth")

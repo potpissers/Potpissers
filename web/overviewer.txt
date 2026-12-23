@@ -1,10 +1,12 @@
-worlds["World"] = "/home/fedora/Potpissers-web/world"
+# Overviewer config for the server map. Run it from web/, with the server's world folder copied or linked to ./world
+# and a 1.21.4 client jar at ./1.21.4.jar.
+worlds["World"] = "./world"
 
-outputdir = "/home/fedora/Potpissers-web/go-frontend/overviewer-maps"
+outputdir = "./frontend/mz-map"
 
 rendermode: "smooth_lighting"
 dimension="overworld"
-texturepath="/home/fedora/Potpissers-web/1.21.4.jar"
+texturepath="./1.21.4.jar"
 
 def playerIcons(poi):
     if poi['id'] == 'Player':

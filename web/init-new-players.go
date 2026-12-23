@@ -33,12 +33,15 @@ var newPlayers = func() []newPlayer {
 		if err != nil {
 			log.Fatal(err)
 		}
-		var result map[string]any
-		err = json.NewDecoder(resp.Body).Decode(&result)
-		if err != nil {
-			log.Fatal(err)
+		var result struct {
+			Name string `json:"name"`
 		}
-		newPlayers[i].PlayerName = result["name"].(string)
+		// An unknown UUID (such as a sample player) has no name, so the UUID is shown.
+		if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&result) != nil || result.Name == "" {
+			result.Name = newPlayers[i].PlayerUuid
+		}
+		resp.Body.Close()
+		newPlayers[i].PlayerName = result.Name
 	}
 
 	println("new players done")
