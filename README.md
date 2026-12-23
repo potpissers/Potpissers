@@ -28,20 +28,34 @@ The website needs Go 1.24 or newer:
     cd web
     go build .
 
-## Run the website
+## Website demo
 
-Needs Docker (running), the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
-and Go 1.24 or newer. On Windows, from the repository root:
+The website on a fresh local database, for looking at it. **The local Supabase database is deleted every time the demo
+starts and every time it closes**, including data you added yourself or loaded before.
 
-    .\start.cmd
+Needs Windows, Docker (running), the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
+and Go 1.24 or newer. Build it once, from the repository root:
 
-It starts the database if needed, builds and runs the website, and prints its address
-(<http://127.0.0.1:8080> by default). It reads `.env.local`, or `.env.local.example` if there is none.
-A new database is empty: no servers and no players. It never wipes or resets the database.
+    go build -C web/demo -o demo.exe .
 
-To show the data of a backup, give its path. This needs Python 3, asks first, and **wipes the local database**:
+Then double-click `web/demo/demo.exe`, or run it without building:
 
-    .\start.cmd path\to\backup.sql
+    go run -C web/demo .
+
+It starts Supabase, builds and runs the website, prints its address (<http://127.0.0.1:8080> by default) and opens the
+browser. Ctrl+C or closing the window stops the website and deletes the Supabase containers and data. After a close,
+the deletion carries on in the background.
+
+If the launcher is force-killed, or the computer shuts down, containers may keep running. The next start, or
+`supabase stop --no-backup` from the repository root, cleans them up.
+
+It reads `.env.local`, or `.env.local.example` if there is none, but always connects to the local database.
+The database starts empty: no servers and no players. To show the data of a backup, give its path (or drop the file
+on `demo.exe`). This needs Python 3:
+
+    go run -C web/demo . path\to\backup.sql
+
+`-no-browser` before the path leaves the browser closed.
 
 Elsewhere, run `supabase start`, load the variables, then `cd web && go build . && ./Potpissers-web`.
 
