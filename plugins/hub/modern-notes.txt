@@ -1,3 +1,0 @@
->instead of fucking with crit damage, just make the kb not retarded while jumping
->attack indicator sounds etc. like in camwenmod
->gut the bias towards high damage/toughness etc
