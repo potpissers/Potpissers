@@ -680,10 +680,23 @@ public class ModeHooks {
         }
         // Cubecore end
     }
+    // true when this actor may not change the claim. A null actor (not a player, or not loaded yet) is an outsider
     public static boolean isUnbreakableClaim(Object blockClaim, @Nullable PlayerData optionalData) { // Cubecore
         return (blockClaim instanceof String && !PLACEABLE_CLAIMS.contains(blockClaim))
-                || (blockClaim instanceof UUID factionUUID && (raidableFactionsCacheContains(factionUUID) || optionalData != null && optionalData.uuid.equals(factionUUID)))
+                || (blockClaim instanceof UUID factionUUID
+                && !(optionalData != null && optionalData.getNullableFaction() instanceof FactionData factionData && factionData.uuid.equals(factionUUID))
+                && !isRaidableThisTick(factionUUID))
                 || blockClaim instanceof Integer; // Cubecore
+    }
+    // each lookup queries the database, so an explosion asks once per faction rather than once per block
+    private static final Map<UUID, Boolean> raidableThisTick = new HashMap<>();
+    private static int raidableTick;
+    private static boolean isRaidableThisTick(UUID factionUUID) {
+        if (raidableTick != Bukkit.getCurrentTick()) {
+            raidableTick = Bukkit.getCurrentTick();
+            raidableThisTick.clear();
+        }
+        return raidableThisTick.computeIfAbsent(factionUUID, uuid -> raidableFactionsCacheContains(uuid));
     }
     public static void handleGivePiglinLoggerItem(LoggerData loggerData, ItemStack itemStack, Piglin piglin) {
         ItemStack[] playerInventory = loggerData.playerInventory;
@@ -1057,7 +1070,7 @@ public class ModeHooks {
     public static boolean handleModeForeignClaimPlace(BlockPlaceEvent e, Player p, Object blockClaim) {
         PlayerData data = playerDataCache.get(p);
         if (blockClaim instanceof UUID factionUUID &&
-                (!(data.playerFightTracker instanceof PlayerFightTracker playerFightTracker) || !(playerFightTracker.statTracker instanceof FightTracker fightTracker) || !ModeHooks.fightPartiesContains(fightTracker, factionUUID))) {
+                (data == null || !(data.playerFightTracker instanceof PlayerFightTracker playerFightTracker) || !(playerFightTracker.statTracker instanceof FightTracker fightTracker) || !ModeHooks.fightPartiesContains(fightTracker, factionUUID))) {
             e.setCancelled(true);
             return true;
         }
@@ -1721,7 +1734,7 @@ public class ModeHooks {
         // Cubecore start
         if (CLAIM_UN_CLICKABLE_BLOCKS.contains(blockType) && blockClaim instanceof UUID factionUUID) {
             if (!raidableFactionsCacheContains(factionUUID)) {
-                if (!(playerDataCache.get(p).getNullableFaction() instanceof FactionData factionData) || !factionData.uuid.equals(factionUUID)) { // TODO blockMaturation meme. ie newly placed doors etc can be opened
+                if (!(playerDataCache.get(p) instanceof PlayerData data && data.getNullableFaction() instanceof FactionData factionData && factionData.uuid.equals(factionUUID))) { // TODO blockMaturation meme. ie newly placed doors etc can be opened
                     e.setCancelled(true);
                     return true;
                 }
