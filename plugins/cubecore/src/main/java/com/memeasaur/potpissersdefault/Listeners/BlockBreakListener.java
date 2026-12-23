@@ -37,6 +37,8 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;
 import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.ModeConstants.WARZONE_CLAIM;
+import static com.memeasaur.potpissersdefault.ModeConstants.ROAD_CLAIMS;
 
 public class BlockBreakListener implements Listener {
     @EventHandler

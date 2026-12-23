@@ -15,6 +15,9 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 import com.memeasaur.potpissersdefault.ModeHooks;
+import static com.memeasaur.potpissersdefault.ModeConstants.OVERWORLD_ROAD_CLAIM;
+import static com.memeasaur.potpissersdefault.ModeConstants.PLACELESS_CLAIMS;
+import static com.memeasaur.potpissersdefault.ModeConstants.EVENT_PLACEABLE_BLOCKS;
 
 public class BlockPlaceListener implements Listener {
     @EventHandler

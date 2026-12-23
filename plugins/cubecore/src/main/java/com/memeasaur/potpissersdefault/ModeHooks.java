@@ -75,6 +75,11 @@ import org.bukkit.event.block.BlockDamageEvent;
 import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CROWBAR_ITEM;
 import org.bukkit.inventory.CraftingInventory;
+import static com.memeasaur.potpissersdefault.ModeConstants.WARZONE_CLAIM;
+import static com.memeasaur.potpissersdefault.ModeConstants.PROTECTED_WARZONE_CLAIM;
+import static com.memeasaur.potpissersdefault.ModeConstants.PROTECTED_ROAD_CLAIM;
+import static com.memeasaur.potpissersdefault.ModeConstants.OVERWORLD_ROAD_CLAIM;
+import static com.memeasaur.potpissersdefault.ModeConstants.PLACEABLE_CLAIMS;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {

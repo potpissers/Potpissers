@@ -10,7 +10,7 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.MOBLESS_CLAIMS;
+import static com.memeasaur.potpissersdefault.ModeConstants.MOBLESS_CLAIMS;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.*;
 import static org.bukkit.potion.PotionEffectType.*;

@@ -68,6 +68,7 @@ import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffects.*;
+import static com.memeasaur.potpissersdefault.ModeConstants.CLAIM_UN_CLICKABLE_BLOCKS;
 
 public class PlayerInteractListener implements Listener {
     @EventHandler

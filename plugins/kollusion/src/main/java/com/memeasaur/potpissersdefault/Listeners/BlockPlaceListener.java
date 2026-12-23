@@ -18,6 +18,7 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_SMALL_BAG;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.getSmallBagGlass;
 import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.ModeConstants.EVENT_PLACEABLE_BLOCKS;
 
 public class BlockPlaceListener implements Listener {
     @EventHandler
