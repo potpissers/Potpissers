@@ -46,6 +46,14 @@ Found while moving the database to migrations. The first four were confirmed on 
 - **Bandit notifications:** `handle_insert_bandit` never sends its notification.
 - **Payment webhook (`web/init-orders.go`):** it reads the item and player from `ItemType` instead of `Name`, reads the order from the wrong request, and accepts any request if `SQUARE_ACCESS_TOKEN` is empty. Do not take real payments until it is fixed and tested.
 
+## Seen while smoke testing the package reorganization
+
+All three also happen with the jars built from `main` before the reorganization.
+
+- **Deathbans:** `PlayerDeathListener` calls `handle_insert_deathban_return_duration_data_if_inserted` without the player's id (four arguments, the function takes five). On a test server, killing a player raised the SQL error and shut the server down.
+- **Mobs targeting players:** on a second start of MineZ, `ClaimListeners.onMobSelect` threw a `NullPointerException` reading `currentClaim` when a mob targeted a player with no cached data.
+- **`/mzspawn`:** on a second start of MineZ and Kollusion it threw "THE METHOD CLEARLY SAYS NON NULL!", because `get_random_kollusion_spawn` returned no row.
+
 ## Suspected, not confirmed
 
 - Warped arrow/trident crossbow setting.
