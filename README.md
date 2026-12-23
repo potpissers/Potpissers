@@ -48,7 +48,9 @@ Go and Bash. Run these from the repository root.
        set -a; . ../.env.local; set +a
        go build . && ./Potpissers-web
 
-4. Minecraft servers. First put the server jars in place as [servers/README.md](servers/README.md) describes:
+4. Minecraft servers. First put the three server jars in place as [servers/README.md](servers/README.md) describes.
+   The scripts download the other jars, and `start.sh` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA)
+   for you.
 
        ./servers/velocity/startup.sh     # the proxy
        ./servers/start.sh hub            # and each mode you want, each in its own terminal

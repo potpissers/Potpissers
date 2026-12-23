@@ -1,0 +1,8 @@
+# Official downloads at fixed versions: file under jars/, SHA-256, URL.
+velocity.jar c90be2f6fb3feefc0fb6bce58258ea7b227fd99cd61d701606d7d884ec9e9389 https://fill-data.papermc.io/v1/objects/c90be2f6fb3feefc0fb6bce58258ea7b227fd99cd61d701606d7d884ec9e9389/velocity-3.4.0-SNAPSHOT-463.jar
+plugins/ViaVersion-5.2.1.jar c9a5aab6ac629296a2c1d7b27c0373bba7e9decb9217c78f9895ecf5d3781fc8 https://hangarcdn.papermc.io/plugins/ViaVersion/ViaVersion/versions/5.2.1/PAPER/ViaVersion-5.2.1.jar
+plugins/ViaBackwards-5.2.1.jar a7bc667462d78f375391d4206ce8c1b9ffd5fe34846cfe53cc4d1b05203d2173 https://hangarcdn.papermc.io/plugins/ViaVersion/ViaBackwards/versions/5.2.1/PAPER/ViaBackwards-5.2.1.jar
+plugins/ViaRewind-4.0.4.jar c09946d03f9ebf6db152f3ae7299dc712a63099b438bd6b639eb0853f4c991bf https://github.com/ViaVersion/ViaRewind/releases/download/4.0.4/ViaRewind-4.0.4.jar
+plugins/grimac-2.3.69.jar fdb3cffdff0dd372fc75a6cf729956ca4bc4d474e87ec5515b29ff53d7735670 https://cdn.modrinth.com/data/LJNGWSvH/versions/SpCDciYn/grimac-2.3.69.jar
+plugins/LightAntiCheat-1.2.6.jar 101a366ec410170e7853c806124d6c70919e1aca147bc05341c1fbf339e82cc3 https://cdn.modrinth.com/data/9cgarzL8/versions/3P6al9ug/LightAntiCheat-1.2.6.jar
+plugins/FastAsyncWorldEdit-Paper-2.12.4-SNAPSHOT-1050.jar bd95e05d23caa69fb639ff5c9f62faa1e31ee7b8c2ea4009a6c5a986ac104ba1 https://ci.athion.net/job/FastAsyncWorldEdit/1050/artifact/artifacts/FastAsyncWorldEdit-Paper-2.12.4-SNAPSHOT-1050.jar

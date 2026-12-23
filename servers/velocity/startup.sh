@@ -11,7 +11,7 @@ PLUGIN="$ROOT/proxy/build/libs/potpissers-velocity-1.0-SNAPSHOT.jar"
 
 load_environment
 [ -f "$PLUGIN" ] || fail "$PLUGIN is missing. Run ./gradlew assemble."
-[ -f "$VELOCITY_JAR" ] || fail "$VELOCITY_JAR is missing. See servers/README.md."
+download velocity.jar
 require_variables POSTGRES_JDBC_URL JAVA_AES_IP_REFERRAL_IP_KEY
 forwarding_secret > /dev/null
 

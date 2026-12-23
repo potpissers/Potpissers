@@ -16,25 +16,14 @@ RUN="$SERVERS/run/$MODE"
 JARS="$SERVERS/jars"
 PLUGIN="$ROOT/plugins/$MODE/build/libs/Potpissers-default-1.0-SNAPSHOT.jar"
 
-# Whether jars/plugins holds a jar whose name starts with $1, in any letter case.
-has_jar() (
-    shopt -s nocaseglob nullglob
-    found=("$JARS/plugins/$1"*.jar)
-    [ ${#found[@]} -gt 0 ]
-)
-
 check_jars() {
     [ -f "$PLUGIN" ] || fail "$PLUGIN is missing. Run ./gradlew assemble."
-    [ -f "$JARS/$SERVER_JAR" ] || fail "$JARS/$SERVER_JAR is missing. See servers/README.md."
-    if [ "$VIAVERSION" = true ]; then
-        has_jar ViaVersion || fail "ViaVersion's jar is missing from $JARS/plugins. See servers/README.md."
-    fi
-    [ "${ALLOW_MISSING_PLUGINS:-}" != true ] || return 0
+    [ -f "$JARS/$SERVER_JAR" ] || fail "$JARS/$SERVER_JAR is missing. It has no download: see servers/README.md."
     local name
-    for name in GrimAC LightAntiCheat FastAsyncWorldEdit; do
-        has_jar "$name" ||
-            fail "$name's jar is missing from $JARS/plugins. See servers/README.md, or set ALLOW_MISSING_PLUGINS=true."
-    done
+    if [ "$VIAVERSION" = true ]; then
+        for name in ViaVersion ViaBackwards ViaRewind; do download "$name"; done
+    fi
+    for name in grimac LightAntiCheat FastAsyncWorldEdit; do download "$name"; done
 }
 
 prepare() {
@@ -78,8 +67,8 @@ if [ "${PREPARE_ONLY:-}" = true ]; then
 fi
 require_variables JAVA_POSTGRES_CONNECTION_STRING JAVA_AES_IP_REFERRAL_REFERRER_KEY JAVA_AES_IP_REFERRAL_IP_KEY \
     JAVA_AES_CURRENT_PUNISHMENTS_IP_KEY JAVA_AES_CURRENT_DEATHBANS_IP_KEY JAVA_AES_CURRENT_BANDITS_IP_KEY
-grep -qs '^eula=true' "$RUN/eula.txt" ||
-    fail "Read https://aka.ms/MinecraftEULA and, if you accept it, put eula=true in $RUN/eula.txt"
+echo "eula=true" > "$RUN/eula.txt"
+echo "Accepting the Minecraft EULA for this server: https://aka.ms/MinecraftEULA"
 
 cd "$RUN"
 while true; do

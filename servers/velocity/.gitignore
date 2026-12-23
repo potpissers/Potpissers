@@ -2,3 +2,5 @@
 forwarding.secret
 logs/
 plugins/*.jar
+# Unpacked by Velocity on first start
+lang/
