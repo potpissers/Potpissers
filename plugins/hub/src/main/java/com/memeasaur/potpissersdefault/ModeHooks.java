@@ -39,6 +39,15 @@ import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
+import org.bukkit.entity.HumanEntity;
+import io.papermc.paper.event.player.PlayerOpenSignEvent;
+import org.bukkit.block.Sign;
+import org.bukkit.event.entity.*;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -138,5 +147,28 @@ public class ModeHooks {
     }
     public static boolean handleModePotionEffect(EntityPotionEffectEvent e, Player p, PotionEffect potionEffect, PotionEffectType potionEffectType, EntityPotionEffectEvent.Cause cause) {
         return false;
+    }
+    public static boolean isUnbreakableClaim(Object blockClaim, PlayerData optionalData) {
+        return isUnbreakableClaim(blockClaim);
+    }
+    public static void handleModePlayerInventoryClick(InventoryClickEvent e, ItemStack is) {
+    }
+    public static boolean isModeShulkerLocked(PlayerData data, Inventory clickInv) {
+        return data.shulkerCd < getShulkerTimer(data);
+    }
+    public static void handleModeInventoryType(InventoryClickEvent e, Inventory clickInv, ItemStack is) {
+    }
+    public static void handleModeClickedItem(InventoryClickEvent e, HumanEntity p) {
+    }
+    public static void handleModeCursorItem(InventoryClickEvent e, Inventory clickInv, HumanEntity p) {
+    }
+    public static boolean handleModeSignInteract(PlayerOpenSignEvent e, Player p, Sign sign) {
+        return false;
+    }
+    public static void handleModeEntityUnload(Entity entity) {
+    }
+    public static void handleModeDropItem(PlayerDropItemEvent e) {
+    }
+    public static void handleModeLingering(AreaEffectCloudApplyEvent e, Player p) {
     }
 }

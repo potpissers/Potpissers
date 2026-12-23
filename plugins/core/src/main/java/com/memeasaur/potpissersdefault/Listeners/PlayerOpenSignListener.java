@@ -11,6 +11,8 @@ import org.bukkit.persistence.PersistentDataType;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_CUBECORE_SIGN;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class PlayerOpenSignListener implements Listener {
     @EventHandler
@@ -24,8 +26,10 @@ public class PlayerOpenSignListener implements Listener {
             return;
         }
         // Cubecore sign end
+        if (ModeHooks.handleModeSignInteract(e, p, sign))
+            return;
         if (!p.getGameMode().isInvulnerable()) {
-            if (isUnbreakableClaim(getClaim(new ClaimCoordinate(sign.getBlock())))) {
+            if (isUnbreakableClaim(getClaim(new ClaimCoordinate(sign.getBlock())), playerDataCache.get(p))) { // Cubecore // TODO -> one if statement
                 e.setCancelled(true);
                 return;
             }

@@ -12,6 +12,7 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.DEBUFF_EFFECTS;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_TAG;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class AreaEffectCloudApplyListener implements Listener {
     @EventHandler
@@ -30,6 +31,7 @@ public class AreaEffectCloudApplyListener implements Listener {
                             handleCombatTag(playerDataCache.get(p), COMBAT_TAG); // Claims
                     }
             }
+            ModeHooks.handleModeLingering(e, p);
         }
     }
 }

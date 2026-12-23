@@ -62,6 +62,24 @@ import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KOLLUSION
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
+import org.bukkit.block.BrewingStand;
+import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KOLLUSION_FREE_BREWING_MATERIALS;
+import org.bukkit.block.ShulkerBox;
+import org.bukkit.inventory.Inventory;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_SMALL_BAG;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.isKollusionShulkerLocked;
+import org.bukkit.entity.HumanEntity;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionItemStack;
+import io.papermc.paper.event.player.PlayerOpenSignEvent;
+import org.bukkit.block.Sign;
+import org.bukkit.entity.Item;
+import org.bukkit.event.entity.*;
+import org.bukkit.Material;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionShulkers;
+import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -270,5 +288,69 @@ public class ModeHooks {
     }
     public static boolean handleModePotionEffect(EntityPotionEffectEvent e, Player p, PotionEffect potionEffect, PotionEffectType potionEffectType, EntityPotionEffectEvent.Cause cause) {
         return false;
+    }
+    public static boolean isUnbreakableClaim(Object blockClaim, PlayerData optionalData) {
+        return isUnbreakableClaim(blockClaim);
+    }
+    public static void handleModePlayerInventoryClick(InventoryClickEvent e, ItemStack is) {
+        // Kollusion start
+        if (e.getAction().equals(InventoryAction.MOVE_TO_OTHER_INVENTORY) && e.getInventory().getHolder() instanceof BrewingStand brewingStand) {
+            if (KOLLUSION_FREE_BREWING_MATERIALS.contains(is.getType())) {
+                brewingStand.setFuelLevel(brewingStand.getFuelLevel() + 1);
+                brewingStand.update();
+            }
+        }
+        // Kollusion end
+    }
+    public static boolean isModeShulkerLocked(PlayerData data, Inventory clickInv) {
+        return isKollusionShulkerLocked(data, clickInv.getHolder() instanceof ShulkerBox shulkerBox && shulkerBox.getPersistentDataContainer().has(KEY_KOLLUSION_SMALL_BAG)); // Kollusion
+    }
+    public static void handleModeInventoryType(InventoryClickEvent e, Inventory clickInv, ItemStack is) {
+        switch (clickInv.getType()) {
+            // Kollusion start
+            case BREWING -> {
+                if (KOLLUSION_FREE_BREWING_MATERIALS.contains(is.getType())) {
+                    BrewingStand brewingStand = (BrewingStand) clickInv.getHolder();
+                    brewingStand.setFuelLevel(Math.max(brewingStand.getFuelLevel() - 1, 0));
+                    brewingStand.update();
+                }
+            }
+            // Kollusion end
+        }
+    }
+    public static void handleModeClickedItem(InventoryClickEvent e, HumanEntity p) {
+        // Kollusion start
+        handleKollusionItemStack(e.getCurrentItem(), (Player) p);
+        // Kollusion end
+    }
+    public static void handleModeCursorItem(InventoryClickEvent e, Inventory clickInv, HumanEntity p) {
+        // Kollusion start
+        ItemStack cursorItem = e.getCursor();
+        if (clickInv.getHolder() instanceof BrewingStand brewingStand && KOLLUSION_FREE_BREWING_MATERIALS.contains(cursorItem.getType())) {
+            brewingStand.setFuelLevel(brewingStand.getFuelLevel() + 1);
+            brewingStand.update();
+        }
+        handleKollusionItemStack(cursorItem, (Player) p);
+        // Kollusion end
+    }
+    public static boolean handleModeSignInteract(PlayerOpenSignEvent e, Player p, Sign sign) {
+        return false;
+    }
+    public static void handleModeEntityUnload(Entity entity) {
+        // Kollusion start
+        if (entity instanceof Item && entity.getTicksLived() > 0) {
+            entity.setTicksLived(entity.getTicksLived() * 2);
+        } // TODO this double ticks sometimes for some reason, no clue why. I can't even reproduce it
+        // Kollusion end
+    }
+    public static void handleModeDropItem(PlayerDropItemEvent e) {
+        // Kollusion start
+        if (e.getItemDrop().getItemStack().getType().equals(Material.SHULKER_BOX)) {
+            Player player = e.getPlayer();
+            handleKollusionShulkers(player, playerDataCache.get(player));
+        }
+        // Kollusion end
+    }
+    public static void handleModeLingering(AreaEffectCloudApplyEvent e, Player p) {
     }
 }

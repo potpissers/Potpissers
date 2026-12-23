@@ -2,7 +2,6 @@ package com.memeasaur.potpissersdefault.Listeners;
 
 import com.memeasaur.potpissersdefault.Classes.*;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
@@ -25,8 +24,9 @@ import java.util.UUID;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
-import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionShulkers;
 import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
+import org.bukkit.entity.Piglin;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class ClaimListeners implements Listener {
     @EventHandler
@@ -34,12 +34,8 @@ public class ClaimListeners implements Listener {
         for (Entity entity : e.getEntities()) {
             if (lootChestItems.contains(entity))
                 entity.remove();
-
-            // Kollusion start
-            else if (entity instanceof Item && entity.getTicksLived() > 0) {
-                entity.setTicksLived(entity.getTicksLived() * 2);
-            } // TODO this double ticks sometimes for some reason, no clue why. I can't even reproduce it
-            // Kollusion end
+            else
+                ModeHooks.handleModeEntityUnload(entity);
         }
     }
 
@@ -57,13 +53,7 @@ public class ClaimListeners implements Listener {
     void onPlayerDropItem(PlayerDropItemEvent e) {
         if (playerDataCache.get(e.getPlayer()).playerFightTracker instanceof PlayerFightTracker playerFightTracker && playerFightTracker.statTracker instanceof DuelTracker duelTracker)
             handleDuelItemDrop(e.getItemDrop(), duelTracker);
-
-        // Kollusion start
-        if (e.getItemDrop().getItemStack().getType().equals(Material.SHULKER_BOX)) {
-            Player player = e.getPlayer();
-            handleKollusionShulkers(player, playerDataCache.get(player));
-        }
-        // Kollusion end
+        ModeHooks.handleModeDropItem(e);
     }
     void handleDuelItemDrop(Item item, DuelTracker duelTracker) {
         item.setVisibleByDefault(false);
@@ -75,16 +65,16 @@ public class ClaimListeners implements Listener {
     }
     @EventHandler
     void onBlockExplosion(BlockExplodeEvent e) {
-        handleClaimExplosion(e.blockList());
+        handleClaimExplosion(e.blockList(), null); // Cubecore TODO -> track who placed (?)
     }
     @EventHandler
     void onEntityExplosion(EntityExplodeEvent e) {
-        handleClaimExplosion(e.blockList());
+        handleClaimExplosion(e.blockList(), e.getEntity() instanceof Player p ? playerDataCache.get(p) : e.getEntity() instanceof Piglin piglin && loggerDataCache.get(piglin) instanceof LoggerData loggerData ? loggerData.playerData : null);
     }
     @EventHandler
     void onBlockBurn(BlockBurnEvent e) {
         Block block = e.getBlock();
-        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)))) {
+        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), null)) { // Cubecore
             LocationCoordinate blockCoordinate = new LocationCoordinate(block);
             if (claimsBlocks.containsKey(blockCoordinate))
                 claimsBlocks.get(blockCoordinate)[0] = CLAIM_BLOCK_TIMER;
@@ -97,14 +87,14 @@ public class ClaimListeners implements Listener {
     @EventHandler
     void onFireMove(BlockIgniteEvent e) {
         Block block = e.getBlock();
-        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)))
+        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), null) // Cubecore
                 && !claimsBlocks.containsKey(new LocationCoordinate(block)))
             e.setCancelled(true);
     }
     @EventHandler
     void onMobChangeBlock(EntityChangeBlockEvent e) {
         Block block = e.getBlock();
-        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)))) {
+        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), e.getEntity() instanceof Player player ? playerDataCache.get(player) : e.getEntity() instanceof Piglin piglin && loggerDataCache.get(piglin) instanceof LoggerData loggerData ? loggerData.playerData : null)) { // Cubecore
             LocationCoordinate blockCoordinate = new LocationCoordinate(block);
             if (claimsBlocks.containsKey(blockCoordinate))
                 claimsBlocks.get(blockCoordinate)[0] = CLAIM_BLOCK_TIMER;
@@ -119,7 +109,7 @@ public class ClaimListeners implements Listener {
         if (!e.getPlayer().getGameMode().isInvulnerable()) {
             Block block = e.getBlock();
             Object blockClaim = getClaim(new ClaimCoordinate(block));
-            if (isUnbreakableClaim(blockClaim)) {
+            if (isUnbreakableClaim(blockClaim, playerDataCache.get(e.getPlayer()))) { // Cubecore TODO -> upstream Player player =
                 e.setCancelled(true);
                 return;
             }
@@ -131,7 +121,7 @@ public class ClaimListeners implements Listener {
         if (!e.getPlayer().getGameMode().isInvulnerable()) {
             Block block = e.getBlock();
             Object blockClaim = getClaim(new ClaimCoordinate(block));
-            if (isUnbreakableClaim(blockClaim)) {
+            if (isUnbreakableClaim(blockClaim, playerDataCache.get(e.getPlayer()))) { // Cubecore TODO ^
                 e.setCancelled(true);
                 return;
             }
@@ -144,11 +134,11 @@ public class ClaimListeners implements Listener {
             e.setCancelled(true);
     }
 
-    void handleClaimExplosion(List<Block> blockList) {
+    void handleClaimExplosion(List<Block> blockList, PlayerData data) { // Cubecore
         Iterator<Block> blockIterator = blockList.iterator();
         while (blockIterator.hasNext()) {
             Block block = blockIterator.next();
-            if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)))) {
+            if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), data)) { // Cubecore
                 LocationCoordinate blockCoordinate = new LocationCoordinate(block);
                 if (claimsBlocks.containsKey(blockCoordinate))
                     claimsBlocks.get(blockCoordinate)[0] = CLAIM_BLOCK_TIMER;

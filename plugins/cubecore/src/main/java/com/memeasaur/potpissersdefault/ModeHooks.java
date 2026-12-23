@@ -95,6 +95,30 @@ import static org.bukkit.potion.PotionEffectType.*;
 import java.util.EnumSet;
 import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.POTION_SPLASH;
 import static com.memeasaur.potpissersdefault.Listeners.EntityPotionEffectListener.PLAYER_DEBUFF_EFFECT_CAUSES;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
+import org.bukkit.entity.HumanEntity;
+import io.papermc.paper.event.player.PlayerOpenSignEvent;
+import org.bukkit.block.Sign;
+import org.bukkit.persistence.PersistentDataType;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleGivePlayerItem;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchSqliteNonnullT;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchSqliteOptionalT;
+import static com.memeasaur.potpissersdefault.ModeConstants.UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_SELL_SIGN_STRING;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_SELL_SIGN_VALUE;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_BUY_SIGN_ITEM_BYTE_ARRAY;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_BUY_SIGN_VALUE;
+import org.bukkit.event.entity.*;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import com.memeasaur.potpissersdefault.Classes.CubecoreClass;
+import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
+import org.bukkit.potion.PotionType;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.DEBUFF_EFFECTS;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Collections.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -813,4 +837,101 @@ public class ModeHooks {
     // Cubecore start
     private static final EnumSet<EntityPotionEffectEvent.Cause> PLAYER_POTION_EFFECT_CAUSES = EnumSet.of(ARROW, AREA_EFFECT_CLOUD, POTION_DRINK, POTION_SPLASH);
     // Cubecore end
+    public static void handleModePlayerInventoryClick(InventoryClickEvent e, ItemStack is) {
+    }
+    public static boolean isModeShulkerLocked(PlayerData data, Inventory clickInv) {
+        return data.shulkerCd < getShulkerTimer(data);
+    }
+    public static void handleModeInventoryType(InventoryClickEvent e, Inventory clickInv, ItemStack is) {
+    }
+    public static void handleModeClickedItem(InventoryClickEvent e, HumanEntity p) {
+    }
+    public static void handleModeCursorItem(InventoryClickEvent e, Inventory clickInv, HumanEntity p) {
+    }
+    public static boolean handleModeSignInteract(PlayerOpenSignEvent e, Player p, Sign sign) {
+        // Cubecore start
+        if (sign.getPersistentDataContainer().get(KEY_SELL_SIGN_STRING, PersistentDataType.STRING) instanceof String string && sign.getPersistentDataContainer().get(KEY_SELL_SIGN_VALUE, PersistentDataType.INTEGER) instanceof Integer price) {
+            e.setCancelled(true);
+            Material sellMaterial = Material.matchMaterial(string);
+            if (!p.getInventory().getItemInMainHand().getType().equals(sellMaterial)) {
+                p.sendMessage("invalid (hand item)");
+                return true;
+            }
+            else {
+                int grossProfit = price * p.getInventory().getItemInMainHand().getAmount();
+                p.getInventory().setItemInMainHand(null);
+                fetchSqliteNonnullT(UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE, new Object[]{grossProfit, playerDataCache.get(p).sqliteId}, "current_balance", Integer.class)
+                        .thenAccept(currentBalance ->
+                                p.sendMessage(getNormalComponent("sold: " + grossProfit + ". new balance: " + currentBalance)));
+                return true;
+            }
+        }
+        else if (sign.getPersistentDataContainer().get(KEY_BUY_SIGN_VALUE, PersistentDataType.INTEGER) instanceof Integer price) {
+            e.setCancelled(true);
+
+            fetchSqliteOptionalT(UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE, new Object[]{price, playerDataCache.get(p).sqliteId, price}, "current_balance", Integer.class)
+                    .thenAccept(optional -> {
+                        if (optional.isEmpty())
+                            p.sendMessage("invalid (balance)");
+                        else {
+                            p.sendMessage("done. new balance: " + optional.get());
+                            handleGivePlayerItem(p.getInventory(), p, ItemStack.deserializeBytes(sign.getPersistentDataContainer().get(KEY_BUY_SIGN_ITEM_BYTE_ARRAY, PersistentDataType.BYTE_ARRAY)));
+                        }
+                    });
+            return true;
+        }
+        // Cubecore end
+        return false;
+    }
+    public static void handleModeEntityUnload(Entity entity) {
+    }
+    public static void handleModeDropItem(PlayerDropItemEvent e) {
+    }
+    public static void handleModeLingering(AreaEffectCloudApplyEvent e, Player p) {
+        // Cubecore start
+        if (playerDataCache.get(p).currentCubecoreClass instanceof CubecoreClass cubecoreClass)
+            switch (cubecoreClass) {
+                case BARD -> {
+                    PotionType type = e.getEntity().getBasePotionType();
+                    if (BARD_LINGERING_BUFF_EFFECTS.contains(type)) {
+                        FactionData factionData = playerDataCache.get(p).getNullableFaction();
+                        e.getAffectedEntities().removeIf(entity -> {
+                            if (entity instanceof Player player &&
+                                    (player != p && (factionData == null || !factionData.equals(playerDataCache.get(player).getNullableFaction())))) {
+                                entity.sendActionBar(getNormalComponent("hostile bard effect cloud buff negated"));
+                                return true;
+                            }
+
+                            return false;
+                        });
+                    } else if (BARD_LINGERING_DEBUFF_EFFECTS.contains(type)) {
+                        FactionData factionData = playerDataCache.get(p).getNullableFaction();
+                        e.getAffectedEntities().removeIf(entity -> {
+                            if (entity instanceof Player player &&
+                                    (player != p && (factionData == null || factionData.equals(playerDataCache.get(player).getNullableFaction())))) {
+                                entity.sendActionBar(getNormalComponent("friendly bard effect cloud debuff negated"));
+                                return true;
+                            }
+
+                            return false;
+                        });
+                    }
+                }
+                case WARRIOR -> {
+                    if (DEBUFF_EFFECTS.contains(e.getEntity().getBasePotionType())) {
+                        FactionData factionData = playerDataCache.get(p).getNullableFaction();
+                        e.getAffectedEntities().removeIf(entity -> {
+                            if (entity instanceof Player player &&
+                                    (player != p && (factionData == null || factionData.equals(playerDataCache.get(player).getNullableFaction())))) {
+                                entity.sendActionBar(getNormalComponent("friendly bard effect cloud debuff negated"));
+                                return true;
+                            }
+
+                            return false;
+                        });
+                    }
+                }
+            }
+        // Cubecore end
+    }
 }
