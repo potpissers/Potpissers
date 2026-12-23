@@ -13,7 +13,6 @@ Recorded 2026-12-23 from the handoff and test notes for `main` at `26dbaa3`. Non
 ## Bugs
 
 - **KOTH claims:** a player whose data has not loaded causes an error when placing some blocks (such as a cobweb), and the block stays permanently.
-- **MCSG:** kill rewards are lost if the killer's inventory is full. Possible fix: drop them on the ground.
 - **Subclaims, hanging signs:** they say "subclaim created" but protect nothing.
 - **Subclaims, plain members:** a plain member can lock others out of an unprotected chest with their own sign.
 - **Shulker boxes:** one placed by an outsider during a fight in a faction claim is removed after about a minute, along with its contents.
