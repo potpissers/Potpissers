@@ -727,7 +727,7 @@ ON CONFLICT (server_id, world_name, x, y, z) DO UPDATE SET loot_table_id = EXCLU
                                                            min_amount    = EXCLUDED.min_amount,
                                                            loot_variance = EXCLUDED.loot_variance,
                                                            restock_time  = EXCLUDED.restock_time,
-                                                           direction     = EXCLUDED.restock_time,
+                                                           direction     = EXCLUDED.direction,
                                                            block_type    = EXCLUDED.block_type
 $$ LANGUAGE sql;
 
