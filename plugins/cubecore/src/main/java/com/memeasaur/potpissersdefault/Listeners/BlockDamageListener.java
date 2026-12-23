@@ -13,7 +13,7 @@ import org.bukkit.inventory.ItemStack;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.claimsBlocks;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
-import static com.memeasaur.potpissersdefault.Util.Claim.Methods.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CROWBAR_ITEM;
 
 public class BlockDamageListener implements Listener {

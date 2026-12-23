@@ -36,6 +36,7 @@ import static com.memeasaur.potpissersdefault.ModeConstants.KEY_CUBECORE_SPAWNER
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;
+import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 
 public class BlockBreakListener implements Listener {
     @EventHandler

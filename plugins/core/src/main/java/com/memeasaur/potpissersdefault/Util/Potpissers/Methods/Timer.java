@@ -2,7 +2,6 @@ package com.memeasaur.potpissersdefault.Util.Potpissers.Methods;
 
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import com.memeasaur.potpissersdefault.Classes.PlayerData;
-import com.memeasaur.potpissersdefault.Classes.ScoreboardClassItemTimer;
 import com.memeasaur.potpissersdefault.Classes.ScoreboardData;
 import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
 import net.kyori.adventure.text.Component;
@@ -23,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_TAG;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class Timer {
     public static void handleTimerCancel(PlayerData data, LivingEntity playerEntity) {
@@ -49,9 +49,8 @@ public class Timer {
         }
         // Shulker cd end
     }
-
     // Scoreboard timers start
-    public static void handleScoreboardTimer(ScoreboardTimer scoreboardTimer, int cooldown, PlayerData data, UUID uuid, Integer sqliteId) { // Cubecore
+    public static void handleScoreboardTimer(ScoreboardTimer scoreboardTimer, int cooldown, PlayerData data, UUID uuid, Integer sqliteId) {
         final ScoreboardData scoreboardData = scoreboardTimer.scoreboardData;
         scoreboardTimer.timer += cooldown;
 
@@ -71,14 +70,7 @@ public class Timer {
                         scoreboardTimer.timer--;
                     if (scoreboardTimer.optionalSpamBuffer != null && scoreboardTimer.optionalSpamBuffer > 0)
                         scoreboardTimer.optionalSpamBuffer--;
-
-                    // Cubecore start
-                    if (scoreboardTimer instanceof ScoreboardClassItemTimer classTimer && classTimer.booster > 0) {
-                        classTimer.booster--;
-                        if (scoreboardTimer.timer > 0)
-                            scoreboardTimer.timer--;
-                    }
-                    // Cubecore end
+                    ModeHooks.handleModeScoreboardTimerTick(scoreboardTimer);
                     Scoreboard scoreboard = getScoreboard(uuid);
                     if (scoreboard != null)
                         doScoreboardNumbers(scoreboard, scoreboardData, scoreboardTimer.timer);

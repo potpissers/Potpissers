@@ -45,7 +45,7 @@ import static com.memeasaur.potpissersdefault.Classes.BardEffect.*;
 import static com.memeasaur.potpissersdefault.Classes.CubecoreClass.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
-import static com.memeasaur.potpissersdefault.Util.Claim.Methods.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Sounds.CLASS_ACTIVE_SOUND;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;

@@ -15,6 +15,10 @@ import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.material.Directional;
+import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -53,5 +57,10 @@ public class ModeHooks {
     }
     public static BlockFace getLootChestDirection(Block block) {
         return block.getBlockData() instanceof Directional directional ? directional.getFacing() : null;
+    }
+    public static void handleModeScoreboardTimerTick(ScoreboardTimer scoreboardTimer) {
+    }
+    public static boolean isUnbreakableClaim(Object blockClaim) {
+        return !blockClaim.equals(WILDERNESS_CLAIM);
     }
 }

@@ -10,7 +10,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_CUBECORE_SIGN;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
-import static com.memeasaur.potpissersdefault.Util.Claim.Methods.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 
 public class PlayerOpenSignListener implements Listener {
     @EventHandler

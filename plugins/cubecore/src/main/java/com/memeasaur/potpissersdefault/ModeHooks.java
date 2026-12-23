@@ -36,6 +36,18 @@ import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
 import org.bukkit.material.Directional;
 import static com.memeasaur.potpissersdefault.ModeConstants.RETURN_CURRENT_BALANCE;
 import static com.memeasaur.potpissersdefault.ModeConstants.UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE;
+import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
+import com.memeasaur.potpissersdefault.Classes.ScoreboardClassItemTimer;
+import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import javax.annotation.Nullable;
+import java.util.UUID;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
+import com.memeasaur.potpissersdefault.Classes.LoggerData;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Piglin;
+import org.bukkit.inventory.ItemStack;
+import static com.memeasaur.potpissersdefault.Classes.ScoreboardData.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -497,5 +509,30 @@ public class ModeHooks {
                         handleLogoutTeleport(p, data, STRING_F_STUCK, world.getHighestBlockAt(warpClaimCoordinate.x(), warpClaimCoordinate.z()).getLocation());
                     });
         }
+    }
+    public static void handleModeScoreboardTimerTick(ScoreboardTimer scoreboardTimer) {
+        // Cubecore start
+        if (scoreboardTimer instanceof ScoreboardClassItemTimer classTimer && classTimer.booster > 0) {
+            classTimer.booster--;
+            if (scoreboardTimer.timer > 0)
+                scoreboardTimer.timer--;
+        }
+        // Cubecore end
+    }
+    public static boolean isUnbreakableClaim(Object blockClaim, @Nullable PlayerData optionalData) { // Cubecore
+        return (blockClaim instanceof String && !PLACEABLE_CLAIMS.contains(blockClaim))
+                || (blockClaim instanceof UUID factionUUID && (raidableFactionsCacheContains(factionUUID) || optionalData != null && optionalData.uuid.equals(factionUUID)))
+                || blockClaim instanceof Integer; // Cubecore
+    }
+    public static void handleGivePiglinLoggerItem(LoggerData loggerData, ItemStack itemStack, Piglin piglin) {
+        ItemStack[] playerInventory = loggerData.playerInventory;
+        for (int i = 0; i < playerInventory.length; i++)
+            if (playerInventory[i] == null || playerInventory[i].getType().isAir()) {
+                playerInventory[i] = itemStack;
+                return;
+            }
+        // else
+        Item item = piglin.getWorld().dropItem(piglin.getEyeLocation(), itemStack);
+        item.setVelocity(piglin.getLocation().getDirection().multiply(0.3));
     }
 }

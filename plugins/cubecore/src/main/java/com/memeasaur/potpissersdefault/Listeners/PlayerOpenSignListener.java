@@ -12,7 +12,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
-import static com.memeasaur.potpissersdefault.Util.Claim.Methods.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleGivePlayerItem;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;

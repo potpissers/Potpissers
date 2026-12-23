@@ -22,6 +22,9 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Crypto.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
+import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -73,5 +76,10 @@ public class ModeHooks {
     }
     public static CompletableFuture<Boolean> fetchUserIsBandit(UUID uuid, String address) {
         return fetchPgCallNonnullT("{? = CALL get_user_is_bandit(?, ?, ?)}", Types.BOOLEAN, new Object[]{uuid, POSTGRESQL_SERVER_ID, getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address)}, Boolean.class);
+    }
+    public static void handleModeScoreboardTimerTick(ScoreboardTimer scoreboardTimer) {
+    }
+    public static boolean isUnbreakableClaim(Object blockClaim) {
+        return true;// Kollusion !blockClaim.equals(WILDERNESS_CLAIM);
     }
 }

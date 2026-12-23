@@ -2,17 +2,12 @@ package com.memeasaur.potpissersdefault.Util.Claim;
 
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-
-import javax.annotation.Nullable;
-
-import java.util.UUID;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
@@ -30,11 +25,6 @@ public class Methods {
             queueSaveClaimsTaskTask = saveClaimsTask
                     .thenRun(() ->
                             blockingTasks.add(saveClaimsTask = writeBinaryFile(DATA_CLAIMS, claims)));
-    }
-    public static boolean isUnbreakableClaim(Object blockClaim, @Nullable PlayerData optionalData) { // Cubecore
-        return (blockClaim instanceof String && !PLACEABLE_CLAIMS.contains(blockClaim))
-                || (blockClaim instanceof UUID factionUUID && (raidableFactionsCacheContains(factionUUID) || optionalData != null && optionalData.uuid.equals(factionUUID)))
-                || blockClaim instanceof Integer; // Cubecore
     }
     public static void handleOpClaimArea(Player p, Location pos1, Location pos2, Object string) {
         if (pos1 == null || pos2 == null) {
