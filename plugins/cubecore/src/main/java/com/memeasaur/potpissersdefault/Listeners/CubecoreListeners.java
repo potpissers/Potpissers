@@ -36,7 +36,7 @@ import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.executeN
 import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
 import static com.memeasaur.potpissersdefault.Listeners.PlayerItemConsumeListener.handleTotemCdReturnValid;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.PROTECTED_WARZONE_CLAIM;
+import static com.memeasaur.potpissersdefault.ModeConstants.PROTECTED_WARZONE_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
@@ -49,6 +49,13 @@ import static com.memeasaur.potpissersdefault.ModeConstants.GRAPPLE_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.getCombatGlow;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
+import org.bukkit.block.CreatureSpawner;
+import org.bukkit.event.entity.SpawnerSpawnEvent;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_CUBECORE_SPAWNER;
+import static com.memeasaur.potpissersdefault.ModeConstants.PLACEABLE_CLAIMS;
 
 public class CubecoreListeners implements Listener {
     @EventHandler
@@ -402,4 +409,12 @@ public class CubecoreListeners implements Listener {
         if (lootingModifier > 0 && Math.random() > (1F / lootingModifier))
             e.setRepairAmount(0);
     }
+    // Cubecore start
+    @EventHandler // TODO -> cubecorelisteners
+    void onSpawnerSpawn(SpawnerSpawnEvent e) {
+        if (e.getSpawner() instanceof CreatureSpawner creatureSpawner && PLACEABLE_CLAIMS.contains(getClaim(new ClaimCoordinate(creatureSpawner.getLocation())))
+                && creatureSpawner.getPersistentDataContainer().has(KEY_CUBECORE_SPAWNER))
+            e.setCancelled(true); // TODO players can just leave faction and temp claim
+    }
+    // Cubecore end
 }

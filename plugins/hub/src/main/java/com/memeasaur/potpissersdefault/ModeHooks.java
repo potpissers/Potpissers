@@ -30,6 +30,45 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.ItemStack;
+import com.memeasaur.potpissersdefault.Classes.*;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.EntityExhaustionEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
+import org.bukkit.entity.HumanEntity;
+import io.papermc.paper.event.player.PlayerOpenSignEvent;
+import org.bukkit.block.Sign;
+import org.bukkit.event.entity.*;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.Material;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import com.memeasaur.potpissersdefault.Classes.LoggerData;
+import org.bukkit.Bukkit;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
+import io.papermc.paper.event.player.AsyncChatEvent;
+import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
+import org.bukkit.event.entity.PotionSplashEvent;
+import org.bukkit.potion.PotionType;
+import org.bukkit.*;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import static org.bukkit.potion.PotionEffectType.*;
+import org.bukkit.entity.*;
+import org.bukkit.event.entity.EntityDeathEvent;
+import java.util.*;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -113,5 +152,116 @@ public class ModeHooks {
     public static void handleModeBlockDamage(BlockDamageEvent e, Block block) {
     }
     public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
+    }
+    public static CompletableFuture<Component> fetchModeClaimComponent(Object claim) {
+        return null;
+    }
+    public static void handleModeClaimMove(Player p, PlayerData data, Location location) {
+    }
+    public static void handleModeMoveEnd(Player p, PlayerData data) {
+    }
+    public static void handleModeProjectile(EntityShootBowEvent e) {
+    }
+    public static void handleModeShootBow(EntityShootBowEvent e, Player p) {
+    }
+    public static void handleModeExhaustion(EntityExhaustionEvent e, Player p, PlayerData data) {
+    }
+    public static boolean handleModePotionEffect(EntityPotionEffectEvent e, Player p, PotionEffect potionEffect, PotionEffectType potionEffectType, EntityPotionEffectEvent.Cause cause) {
+        return false;
+    }
+    public static boolean isUnbreakableClaim(Object blockClaim, PlayerData optionalData) {
+        return isUnbreakableClaim(blockClaim);
+    }
+    public static void handleModePlayerInventoryClick(InventoryClickEvent e, ItemStack is) {
+    }
+    public static boolean isModeShulkerLocked(PlayerData data, Inventory clickInv) {
+        return data.shulkerCd < getShulkerTimer(data);
+    }
+    public static void handleModeInventoryType(InventoryClickEvent e, Inventory clickInv, ItemStack is) {
+    }
+    public static void handleModeClickedItem(InventoryClickEvent e, HumanEntity p) {
+    }
+    public static void handleModeCursorItem(InventoryClickEvent e, Inventory clickInv, HumanEntity p) {
+    }
+    public static boolean handleModeSignInteract(PlayerOpenSignEvent e, Player p, Sign sign) {
+        return false;
+    }
+    public static void handleModeEntityUnload(Entity entity) {
+    }
+    public static void handleModeDropItem(PlayerDropItemEvent e) {
+    }
+    public static void handleModeLingering(AreaEffectCloudApplyEvent e, Player p) {
+    }
+    public static boolean handleModeBlockPlaceDenied(BlockPlaceEvent e, Block block, Object blockClaim) {
+        return false;
+    }
+    public static int getModeClaimTimer(Material blockType) {
+        return CLAIM_BLOCK_TIMER;
+    }
+    public static boolean isModePlacelessClaim(Object blockClaim) {
+        return blockClaim.equals(SPAWN_CLAIM);
+    }
+    public static boolean handleModeForeignClaimPlace(BlockPlaceEvent e, Player p, Object blockClaim) {
+        return false;
+    }
+    public static void handleModeSurvivalPlaced(Block block) {
+    }
+    public static void handleModeBlockPlaced(BlockPlaceEvent e) {
+    }
+    public static void handleModeRoadDrops(BlockBreakEvent e, Object blockClaim) {
+    }
+    public static boolean handleModeClaimBreakDenied(BlockBreakEvent e, Player p, Block block, Material blockType) {
+        e.setCancelled(true);
+        return true;
+    }
+    public static void handleModeClaimRebreak(BlockBreakEvent e, Block block) {
+    }
+    public static void handleModeBlockBroken(BlockBreakEvent e, Player p, Block block, Object blockClaim) {
+    }
+    public static void handleModeStomp(EntityDamageEvent e) {
+    }
+    public static void handleModePlayerDamaged(EntityDamageEvent e, Player p, PlayerData data) {
+    }
+    public static boolean isModeLoggerGappleReady(LoggerData piglinData) {
+        return true;
+    }
+    public static void handleModeLoggerGapple(LoggerData piglinData) {
+    }
+    public static boolean isModeLoggerOppleReady(LoggerData piglinData) {
+        return true;
+    }
+    public static void handleModeLoggerOpple(LoggerData piglinData) {
+    }
+    public static void handleModeEntityDamage(EntityDamageEvent e) {
+    }
+    public static void sendModeServerChat(PlayerData data, Component prefixedColoredName, Component publicMessageBody) {
+        Component message = prefixedColoredName.append(publicMessageBody);
+        for (Player player : Bukkit.getOnlinePlayers())
+            player.sendMessage(message);
+    }
+    public static void handleModeChatType(AsyncChatEvent e, Player p, PlayerData data, Component coloredName, String chatType) {
+    }
+    public static void handleModeLaunch(PlayerLaunchProjectileEvent e) {
+    }
+    public static void handleModeSplash(PotionSplashEvent e, Player p, PotionType potionType) {
+    }
+    public static void handleModeConsume(PlayerItemConsumeEvent e, Player p) {
+    }
+    public static void handleModeEntityDeathStart(EntityDeathEvent e) {
+    }
+    public static boolean isModeLoggerTotemReady(LoggerData loggerData) {
+        return true;
+    }
+    public static void handleModeEntityDeath(EntityDeathEvent e) {
+    }
+    public static void handleModeCreatureSpawn(CreatureSpawnEvent e) {
+    }
+    public static void handleModeDeathStart(PlayerData data, LivingEntity playerEntity) {
+    }
+    public static void handleModeKillStreak(PlayerData data, LivingEntity playerEntity, Player p1, Integer killStreak, CompletableFuture<Integer> futureDeathId, Location deathLocation) {
+    }
+    public static void handleModeDtrDeath(PlayerData data, Player killer) {
+    }
+    public static void handleModeDeathEnd(EntityDeathEvent e, PlayerData data, LivingEntity playerEntity, ItemStack[] playerInventory) {
     }
 }

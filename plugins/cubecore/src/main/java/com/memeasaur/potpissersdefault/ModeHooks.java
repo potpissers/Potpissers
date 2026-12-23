@@ -75,6 +75,91 @@ import org.bukkit.event.block.BlockDamageEvent;
 import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CROWBAR_ITEM;
 import org.bukkit.inventory.CraftingInventory;
+import static com.memeasaur.potpissersdefault.ModeConstants.WARZONE_CLAIM;
+import static com.memeasaur.potpissersdefault.ModeConstants.PROTECTED_WARZONE_CLAIM;
+import static com.memeasaur.potpissersdefault.ModeConstants.PROTECTED_ROAD_CLAIM;
+import static com.memeasaur.potpissersdefault.ModeConstants.OVERWORLD_ROAD_CLAIM;
+import static com.memeasaur.potpissersdefault.ModeConstants.PLACEABLE_CLAIMS;
+import org.bukkit.Location;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.EntityExhaustionEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.bardRegenLevel;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.bardStrengthLevel;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
+import static org.bukkit.potion.PotionEffectType.*;
+import java.util.EnumSet;
+import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.POTION_SPLASH;
+import static com.memeasaur.potpissersdefault.Listeners.EntityPotionEffectListener.PLAYER_DEBUFF_EFFECT_CAUSES;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
+import org.bukkit.entity.HumanEntity;
+import io.papermc.paper.event.player.PlayerOpenSignEvent;
+import org.bukkit.block.Sign;
+import org.bukkit.persistence.PersistentDataType;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleGivePlayerItem;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchSqliteNonnullT;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchSqliteOptionalT;
+import static com.memeasaur.potpissersdefault.ModeConstants.UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_SELL_SIGN_STRING;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_SELL_SIGN_VALUE;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_BUY_SIGN_ITEM_BYTE_ARRAY;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_BUY_SIGN_VALUE;
+import org.bukkit.event.entity.*;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import com.memeasaur.potpissersdefault.Classes.CubecoreClass;
+import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
+import org.bukkit.potion.PotionType;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.DEBUFF_EFFECTS;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Collections.*;
+import org.bukkit.event.block.BlockPlaceEvent;
+import static com.memeasaur.potpissersdefault.ModeConstants.PLACELESS_CLAIMS;
+import com.memeasaur.potpissersdefault.ModeHooks;
+import org.bukkit.event.block.BlockBreakEvent;
+import static com.memeasaur.potpissersdefault.ModeConstants.ROAD_CLAIMS;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.block.CreatureSpawner;
+import org.bukkit.block.sign.Side;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.ExperienceOrb;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_SUBCLAIM;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.getCubecoreLootingModifier;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_CUBECORE_SPAWNER;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;
+import org.bukkit.event.entity.EntityDamageEvent;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.*;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.doTotemDisable;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.ModeConstants.OPPLE_CD;
+import net.kyori.adventure.text.format.NamedTextColor;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
+import io.papermc.paper.event.player.AsyncChatEvent;
+import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.doClientMovementTimers;
+import static com.memeasaur.potpissersdefault.ModeConstants.GRAPPLE_CD;
+import org.bukkit.event.entity.PotionSplashEvent;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_ANTIDOTE;
+import org.bukkit.event.Cancellable;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.getCombatGlow;
+import org.bukkit.event.entity.EntityDeathEvent;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.*;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.attribute.Attribute;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.doClassRemove;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -713,5 +798,691 @@ public class ModeHooks {
         }
     }
     public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
+    }
+    public static CompletableFuture<Component> fetchModeClaimComponent(Object claim) {
+        return claim instanceof UUID factionUUID // Cubecore
+                // Cubecore start
+                ? fetchFactionComponent(factionUUID)
+                : null;
+        // Cubecore end
+    }
+    public static void handleModeClaimMove(Player p, PlayerData data, Location location) {
+        // Cubecore start
+        if (!p.getGameMode().isInvulnerable() && capZones.get(new LocationCoordinate(location)) instanceof Integer postgresId)
+            fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM update_koths_capper_return_optional_data(?, ?)", new Object[]{postgresId, data.uuid})
+                    .thenAccept(optionalDict -> optionalDict // TODO -> get starting max time (?)
+                            .ifPresent(dict -> new ActiveKothData(data, p, (String) dict.get("name"), (Integer) dict.get("max_timer"), postgresId)));
+        else if (data.activeKothData instanceof ActiveKothData activeKothData)
+            activeKothData.doKnock(data, p.getKiller());
+        // Cubecore end
+    }
+    public static void handleModeMoveEnd(Player p, PlayerData data) {
+        // Cubecore start
+        if (data.isPlayerAttackAirborne && ((LivingEntity) p).isOnGround())
+            data.isPlayerAttackAirborne = false;
+        // Cubecore end
+    }
+    private static CompletableFuture<Component> fetchFactionComponent(UUID postgresUUID) {
+        return fetchPgCallNonnullT("{? = call get_faction_name(?, ?)}", Types.VARCHAR, new Object[]{postgresUUID, POSTGRESQL_SERVER_ID}, String.class)
+                .thenCompose(factionName ->
+                        CompletableFuture.completedFuture(getFocusComponent(factionName)));
+    }
+    public static void handleModeProjectile(EntityShootBowEvent e) {
+    }
+    public static void handleModeShootBow(EntityShootBowEvent e, Player p) {
+        // Cubecore start
+//            PlayerData data = playerDataMap.get(p);
+//            if (data.cubecoreClass != null && data.cubecoreClass.equals(CLASS_CUBECORE_ARCHER))
+//                archerDistanceArrows.put(aa, aa.getLocation());
+        // Cubecore end
+    }
+    public static void handleModeExhaustion(EntityExhaustionEvent e, Player p, PlayerData data) {
+    }
+    public static boolean handleModePotionEffect(EntityPotionEffectEvent e, Player p, PotionEffect potionEffect, PotionEffectType potionEffectType, EntityPotionEffectEvent.Cause cause) {
+        // Cubecore start
+//            if (cause.equals(EntityPotionEffectEvent.Cause.ARROW)) {
+//                if (DEBUFF_EFFECT_TYPES.contains(e.getNewEffect().getType())) {
+//                    e.getModifiedType()
+//                }
+////                switch (e.getNewEffect().getType()) {
+////                    case PotionEffectType.LONG_SLOWNESS, LONG_WEAKNESS, STRONG_HARMING, LONG_POISON, LONG_SLOW_FALLING ->
+////                            handleDebuffArrow(data, p, e, GAPPLE_CD * 2);
+////                    case SLOWNESS, STRONG_SLOWNESS, POISON, STRONG_POISON, WEAKNESS, SLOW_FALLING, HARMING ->
+////                            handleDebuffArrow(data, p, e, GAPPLE_CD);
+////                }
+//            }
+        if (PLAYER_DEBUFF_EFFECT_CAUSES.contains(cause)) {
+            if (potionEffectType.equals(STRENGTH) && bardStrengthLevel < potionEffect.getAmplifier()) {
+                e.setCancelled(true); // TODO just make strength not affect pvp damage?
+                p.sendMessage(getDangerComponent("strength effect cancelled"));
+                return true;
+            }
+            else if (potionEffectType.equals(REGENERATION) && bardRegenLevel < potionEffect.getAmplifier()) {
+                e.setCancelled(true);
+                p.sendMessage(getDangerComponent("regen effect cancelled"));
+                return true;
+            }
+            else if (potionEffectType.equals(FIRE_RESISTANCE)) { // TODO config + invis
+                e.setCancelled(true);
+                p.addPotionEffect(new PotionEffect(FIRE_RESISTANCE, (int) Math.round((double) potionEffect.getDuration() * .625), 0));
+                return true;
+            } else if (potionEffectType.equals(INVISIBILITY)) {
+                e.setCancelled(true);
+                p.addPotionEffect(new PotionEffect(INVISIBILITY, (int) Math.round((double) potionEffect.getDuration() * .625), 0));
+                return true;
+            }
+        }
+        // Cubecore end
+        return false;
+    }
+    // Cubecore start
+    private static final EnumSet<EntityPotionEffectEvent.Cause> PLAYER_POTION_EFFECT_CAUSES = EnumSet.of(ARROW, AREA_EFFECT_CLOUD, POTION_DRINK, POTION_SPLASH);
+    // Cubecore end
+    public static void handleModePlayerInventoryClick(InventoryClickEvent e, ItemStack is) {
+    }
+    public static boolean isModeShulkerLocked(PlayerData data, Inventory clickInv) {
+        return data.shulkerCd < getShulkerTimer(data);
+    }
+    public static void handleModeInventoryType(InventoryClickEvent e, Inventory clickInv, ItemStack is) {
+    }
+    public static void handleModeClickedItem(InventoryClickEvent e, HumanEntity p) {
+    }
+    public static void handleModeCursorItem(InventoryClickEvent e, Inventory clickInv, HumanEntity p) {
+    }
+    public static boolean handleModeSignInteract(PlayerOpenSignEvent e, Player p, Sign sign) {
+        // Cubecore start
+        if (sign.getPersistentDataContainer().get(KEY_SELL_SIGN_STRING, PersistentDataType.STRING) instanceof String string && sign.getPersistentDataContainer().get(KEY_SELL_SIGN_VALUE, PersistentDataType.INTEGER) instanceof Integer price) {
+            e.setCancelled(true);
+            Material sellMaterial = Material.matchMaterial(string);
+            if (!p.getInventory().getItemInMainHand().getType().equals(sellMaterial)) {
+                p.sendMessage("invalid (hand item)");
+                return true;
+            }
+            else {
+                int grossProfit = price * p.getInventory().getItemInMainHand().getAmount();
+                p.getInventory().setItemInMainHand(null);
+                fetchSqliteNonnullT(UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE, new Object[]{grossProfit, playerDataCache.get(p).sqliteId}, "current_balance", Integer.class)
+                        .thenAccept(currentBalance ->
+                                p.sendMessage(getNormalComponent("sold: " + grossProfit + ". new balance: " + currentBalance)));
+                return true;
+            }
+        }
+        else if (sign.getPersistentDataContainer().get(KEY_BUY_SIGN_VALUE, PersistentDataType.INTEGER) instanceof Integer price) {
+            e.setCancelled(true);
+
+            fetchSqliteOptionalT(UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE, new Object[]{price, playerDataCache.get(p).sqliteId, price}, "current_balance", Integer.class)
+                    .thenAccept(optional -> {
+                        if (optional.isEmpty())
+                            p.sendMessage("invalid (balance)");
+                        else {
+                            p.sendMessage("done. new balance: " + optional.get());
+                            handleGivePlayerItem(p.getInventory(), p, ItemStack.deserializeBytes(sign.getPersistentDataContainer().get(KEY_BUY_SIGN_ITEM_BYTE_ARRAY, PersistentDataType.BYTE_ARRAY)));
+                        }
+                    });
+            return true;
+        }
+        // Cubecore end
+        return false;
+    }
+    public static void handleModeEntityUnload(Entity entity) {
+    }
+    public static void handleModeDropItem(PlayerDropItemEvent e) {
+    }
+    public static void handleModeLingering(AreaEffectCloudApplyEvent e, Player p) {
+        // Cubecore start
+        if (playerDataCache.get(p).currentCubecoreClass instanceof CubecoreClass cubecoreClass)
+            switch (cubecoreClass) {
+                case BARD -> {
+                    PotionType type = e.getEntity().getBasePotionType();
+                    if (BARD_LINGERING_BUFF_EFFECTS.contains(type)) {
+                        FactionData factionData = playerDataCache.get(p).getNullableFaction();
+                        e.getAffectedEntities().removeIf(entity -> {
+                            if (entity instanceof Player player &&
+                                    (player != p && (factionData == null || !factionData.equals(playerDataCache.get(player).getNullableFaction())))) {
+                                entity.sendActionBar(getNormalComponent("hostile bard effect cloud buff negated"));
+                                return true;
+                            }
+
+                            return false;
+                        });
+                    } else if (BARD_LINGERING_DEBUFF_EFFECTS.contains(type)) {
+                        FactionData factionData = playerDataCache.get(p).getNullableFaction();
+                        e.getAffectedEntities().removeIf(entity -> {
+                            if (entity instanceof Player player &&
+                                    (player != p && (factionData == null || factionData.equals(playerDataCache.get(player).getNullableFaction())))) {
+                                entity.sendActionBar(getNormalComponent("friendly bard effect cloud debuff negated"));
+                                return true;
+                            }
+
+                            return false;
+                        });
+                    }
+                }
+                case WARRIOR -> {
+                    if (DEBUFF_EFFECTS.contains(e.getEntity().getBasePotionType())) {
+                        FactionData factionData = playerDataCache.get(p).getNullableFaction();
+                        e.getAffectedEntities().removeIf(entity -> {
+                            if (entity instanceof Player player &&
+                                    (player != p && (factionData == null || factionData.equals(playerDataCache.get(player).getNullableFaction())))) {
+                                entity.sendActionBar(getNormalComponent("friendly bard effect cloud debuff negated"));
+                                return true;
+                            }
+
+                            return false;
+                        });
+                    }
+                }
+            }
+        // Cubecore end
+    }
+    public static boolean handleModeBlockPlaceDenied(BlockPlaceEvent e, Block block, Object blockClaim) {
+        // Cubecore start
+        if (capZones.containsKey(new LocationCoordinate(block)) || blockClaim.equals(OVERWORLD_ROAD_CLAIM)) {
+            e.setCancelled(true);
+            return true;
+        } // TODO ? zero blocks placed here, shulker blocks placed in placeless_claims, event_placable blocks placed in foreign claims
+        // Cubecore end
+        return false;
+    }
+    public static int getModeClaimTimer(Material blockType) {
+        return CLAIM_BLOCK_TIMER;
+    }
+    public static boolean isModePlacelessClaim(Object blockClaim) {
+        return blockClaim instanceof String && PLACELESS_CLAIMS.contains(blockClaim); // Cubecore
+    }
+    public static boolean handleModeForeignClaimPlace(BlockPlaceEvent e, Player p, Object blockClaim) {
+        PlayerData data = playerDataCache.get(p);
+        if (blockClaim instanceof UUID factionUUID &&
+                (!(data.playerFightTracker instanceof PlayerFightTracker playerFightTracker) || !(playerFightTracker.statTracker instanceof FightTracker fightTracker) || !ModeHooks.fightPartiesContains(fightTracker, factionUUID))) {
+            e.setCancelled(true);
+            return true;
+        }
+        return false;
+    }
+    public static void handleModeSurvivalPlaced(Block block) {
+        // Cubecore start
+        if (block.getType().equals(Material.ANCIENT_DEBRIS))
+            chatOres.add(block);
+        // Cubecore end
+    }
+    public static void handleModeBlockPlaced(BlockPlaceEvent e) {
+    }
+    public static void handleModeRoadDrops(BlockBreakEvent e, Object blockClaim) {
+        // Cubecore start
+        if (blockClaim instanceof String string && ROAD_CLAIMS.contains(string))
+            e.setDropItems(false);
+        // Cubecore end
+    }
+    public static boolean handleModeClaimBreakDenied(BlockBreakEvent e, Player p, Block block, Material blockType) {
+        e.setCancelled(true);
+        return true;
+    }
+    public static void handleModeClaimRebreak(BlockBreakEvent e, Block block) {
+    }
+    public static void handleModeBlockBroken(BlockBreakEvent e, Player p, Block block, Object blockClaim) {
+        // Cubecore start
+        if (block instanceof Sign sign && sign.getPersistentDataContainer().get(KEY_SUBCLAIM, PersistentDataType.STRING) instanceof String factionUUIDString && UUID.fromString(factionUUIDString).equals(blockClaim)) {
+            switch (PlainTextComponentSerializer.plainText().serialize(sign.getSide(Side.FRONT).line(0))) {
+                case "[Subclaim]" -> {
+
+                }
+            }
+            e.setCancelled(true);
+            return; // TODO officer+
+        }
+        switch (block.getType()) {
+            case DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE -> {
+                Integer broadCastedAmount = !chatOres.contains(block) && p.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.SILK_TOUCH) == 0
+                        ? handleOreBroadcastGetAmount(p, block)
+                        : null;
+
+                if (!p.getInventory().getItemInMainHand().getEnchantments().containsKey(Enchantment.SILK_TOUCH)) {
+                    PlayerData data = playerDataCache.get(p);
+                    UUID factionUUID = data.getNullableFaction() instanceof FactionData factionData ? factionData.uuid : null;
+                    fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM handle_diamond_ores_mined_upsert_return_results(?, ?, ?, ?)", new Object[]{data.uuid, POSTGRESQL_SERVER_ID, 1, factionUUID})
+                            .thenAccept(dict -> {
+                                data.diamondsMinedCache = (int) dict.get("user_diamonds_mined");
+                                if (broadCastedAmount != null) {
+                                    p.sendMessage(getConsoleComponent("current diamonds mined: ~" + (data.diamondsMinedCache - 1 + broadCastedAmount)));
+                                    if (factionUUID != null)
+                                        executeNetworkPartyMessage(factionUUID, fetchNonnullPartyName(factionUUID), getConsoleComponent("current diamonds mined: ~" + ((Integer) dict.get("faction_diamonds_mined") - 1 + broadCastedAmount)));
+                                }
+                            });
+                }
+//                    else //TODO hey
+
+            }
+            case EMERALD_ORE, DEEPSLATE_EMERALD_ORE -> {
+                if (!chatOres.contains(block) && p.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.SILK_TOUCH) == 0)
+                    handleOreBroadcastGetAmount(p, block);
+            }
+            case ANCIENT_DEBRIS -> { // TODO -> track stats, has to be done by tracking furnace
+                if (!chatOres.contains(block))
+                    handleOreBroadcastGetAmount(p, block);
+            }
+
+            case SPAWNER -> {
+                if (block.getWorld().getName().equals("world")) {
+
+                    CreatureSpawner creatureSpawner = (CreatureSpawner) block.getState();
+
+                    if (p.getInventory().getItemInMainHand().getPersistentDataContainer().has(KEY_CROWBAR_ITEM)) {
+
+                        p.getInventory().getItemInMainHand().damage(1000, p);
+
+                        ItemStack spawner = new ItemStack(Material.SPAWNER);
+
+                        String spawnerEggName = creatureSpawner.getSpawnedType().name() + "_SPAWN_EGG";
+                        ItemStack spawnerEgg = new ItemStack(Material.getMaterial(spawnerEggName));
+
+                        block.getWorld().dropItemNaturally(block.getLocation(), spawner);
+                        block.getWorld().dropItemNaturally(block.getLocation(), spawnerEgg);
+                    }
+                    else {
+                        e.setCancelled(true);
+
+                        if (creatureSpawner.getPersistentDataContainer().has(KEY_CUBECORE_SPAWNER))
+                            p.sendMessage(getFocusComponent("spawner inactive. will not be functional or breakable unless claimed"));
+                        else if (!blockClaim.equals(WARZONE_CLAIM)) {
+                            ExperienceOrb experienceOrb = (ExperienceOrb) creatureSpawner.getWorld().spawnEntity(creatureSpawner.getLocation(), EntityType.EXPERIENCE_ORB);
+                            experienceOrb.setExperience(e.getExpToDrop());
+                            creatureSpawner.getPersistentDataContainer().set(KEY_CUBECORE_SPAWNER, PersistentDataType.BOOLEAN, Boolean.TRUE);
+                            creatureSpawner.update();
+                        }
+
+                        return;
+                    }
+                }
+            }
+        }
+
+        int fortuneLevel = p.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.FORTUNE);
+        if (fortuneLevel != 0)
+            e.setExpToDrop(e.getExpToDrop() * getCubecoreLootingModifier(fortuneLevel));
+        // Cubecore end
+    }
+    private static int floodFill(Block block, Material blockType) {
+        if (block == null || !block.getType().equals(blockType) || chatOres.contains(block))
+            return 0;
+
+        chatOres.add(block);
+        int count = 1;
+
+        count += floodFill(block.getRelative(BlockFace.NORTH), blockType);
+        count += floodFill(block.getRelative(BlockFace.SOUTH), blockType);
+        count += floodFill(block.getRelative(BlockFace.EAST), blockType);
+        count += floodFill(block.getRelative(BlockFace.WEST), blockType);
+        count += floodFill(block.getRelative(BlockFace.UP), blockType);
+        count += floodFill(block.getRelative(BlockFace.DOWN), blockType);
+        count += floodFill(block.getRelative(BlockFace.NORTH_EAST), blockType);
+        count += floodFill(block.getRelative(BlockFace.NORTH_WEST), blockType);
+        count += floodFill(block.getRelative(BlockFace.SOUTH_EAST), blockType);
+        count += floodFill(block.getRelative(BlockFace.SOUTH_WEST), blockType);
+        // TODO this doesn't get up-north-east etc
+
+        return count;
+    }
+    private static int handleOreBroadcastGetAmount(Player p, Block block) {
+        Material blockType = block.getType();
+
+        int oresFound = floodFill(block, blockType);
+        Bukkit.broadcast(getConsoleComponent(p.getName() + " has found " + oresFound + " " + blockType));
+        return oresFound;
+    }
+    public static void handleModeStomp(EntityDamageEvent e) {
+    }
+    public static void handleModePlayerDamaged(EntityDamageEvent e, Player p, PlayerData data) {
+        // Cubecore start
+        if (data.isPlayerAttackAirborne && e.getCause().equals(EntityDamageEvent.DamageCause.FALL))
+            doTotemDisable(p, e.getFinalDamage());
+        // Cubecore end
+    }
+    public static boolean isModeLoggerGappleReady(LoggerData piglinData) {
+        return piglinData.playerData.gappleTimer.timer == 0; // Cubecore
+    }
+    public static void handleModeLoggerGapple(LoggerData piglinData) {
+        PlayerData data = piglinData.playerData;
+        // Cubecore start
+        handleScoreboardTimer(data.gappleTimer, GAPPLE_CD, data, data.uuid, data.sqliteId);
+        // Cubecore end
+    }
+    public static boolean isModeLoggerOppleReady(LoggerData piglinData) {
+        return piglinData.playerData.oppleTimer.timer == 0; // Cubecore
+    }
+    public static void handleModeLoggerOpple(LoggerData piglinData) {
+        PlayerData data = piglinData.playerData;
+        // Cubecore start
+        handleScoreboardTimer(data.oppleTimer, OPPLE_CD, data, data.uuid, data.sqliteId);
+        // Cubecore end
+    }
+    public static void handleModeEntityDamage(EntityDamageEvent e) {
+    }
+    public static void sendModeServerChat(PlayerData data, Component prefixedColoredName, Component publicMessageBody) {
+        // Cubecore start
+//                                                                        Component message = prefixedColoredName.append(publicMessageBody);
+//                                                                        for (Player player : Bukkit.getOnlinePlayers())
+//                                                                            player.sendMessage(message);
+        // Cubecore end
+
+        // Cubecore start
+        if (!(data.getNullableFaction() instanceof FactionData factionData)) {
+            Component neutralMsg = Component.text("[-] ", NamedTextColor.WHITE)
+                    .append(prefixedColoredName)
+                    .append(publicMessageBody);
+            for (Player player : Bukkit.getOnlinePlayers())
+                player.sendMessage(neutralMsg);
+        } else
+            fetchNonnullPartyName(factionData.uuid)
+                    .thenAccept(name -> {
+                        String preparedFactionName = "[" + name + "] ";
+                        Component neutralMsg = Component.text(preparedFactionName, factionData.getIsAbsolutelyRiskingRaidable() ? NamedTextColor.YELLOW : NamedTextColor.WHITE)
+                                .append(prefixedColoredName)
+                                .append(publicMessageBody);
+                        Component teammateMsg = Component.text(preparedFactionName, NamedTextColor.GREEN)
+                                .append(prefixedColoredName)
+                                .append(publicMessageBody);
+                        Component enemyMsg = Component.text(preparedFactionName, NamedTextColor.RED)
+                                .append(prefixedColoredName)
+                                .append(publicMessageBody);
+                        Component allyMsg = Component.text(preparedFactionName, NamedTextColor.AQUA)
+                                .append(prefixedColoredName)
+                                .append(publicMessageBody);
+                        for (Player player : Bukkit.getOnlinePlayers()) {
+                            if (playerDataCache.get(player).getActiveMutableParty()[0] instanceof AbstractPartyData party) {
+                                if (party == factionData)
+                                    player.sendMessage(teammateMsg);
+                                else if (party.allyCache.contains(factionData.uuid))
+                                    player.sendMessage(allyMsg);
+                                else if (party.enemyCache.contains(factionData.uuid))
+                                    player.sendMessage(enemyMsg);
+                                else
+                                    player.sendMessage(neutralMsg);
+                            } else
+                                player.sendMessage(neutralMsg);
+                        }
+                    });
+        // Cubecore end
+    }
+    public static void handleModeChatType(AsyncChatEvent e, Player p, PlayerData data, Component coloredName, String chatType) {
+        // Cubecore start
+        if (chatType.equals(CHAT_FACTION)) {
+            Component partyMessageBody = e.originalMessage().color(NamedTextColor.GREEN);
+            Component message = coloredName.append(partyMessageBody);
+            if (data.getNullableFaction() instanceof FactionData factionData)
+                executeNetworkPartyMessage(factionData.uuid, fetchNonnullPartyName(factionData.uuid), message);
+            else
+                p.sendMessage(message);
+        }
+        // Cubecore end
+    }
+    public static void handleModeLaunch(PlayerLaunchProjectileEvent e) {
+        switch (e.getProjectile().getType()) {
+            // Cubecore start
+            case ENDER_PEARL -> {
+                Player p = e.getPlayer();
+                PlayerData data = playerDataCache.get(p);
+                if (data.movementTimer.timer == 0) { // TODO || data.movementSpamBuffer[0] > 0
+                    handleScoreboardTimer(data.movementTimer, PEARL_CD, data, data.uuid, data.sqliteId);
+                    doClientMovementTimers(p, tickPEARL_CD); // TODO move to onsuccessfulteleport probably
+                } else {
+//                    e.setCancelled(true);
+                    e.getProjectile().remove(); // TODO this is a temporary bug surely
+                    p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+                }
+            }
+            case WIND_CHARGE -> {
+                Player p = e.getPlayer();
+                PlayerData data = playerDataCache.get(p);
+                ScoreboardTimer scoreboardTimer = data.movementTimer;
+
+//                if (handleIsRestrictedMovementKothCheck(data.currentClaim, e, p))
+//                    return; // TODO ?
+                if (scoreboardTimer.timer == 0) {
+                    handleScoreboardTimer(scoreboardTimer, GRAPPLE_CD, data, data.uuid, data.sqliteId);
+                    scoreboardTimer.optionalSpamBuffer = Math.max(scoreboardTimer.optionalSpamBuffer, CONSUMABLE_BUFFER);
+                }
+                else if (scoreboardTimer.optionalSpamBuffer > 0) {
+                    p.addPotionEffect(getCombatGlow(CHORUS_CD * 20));
+                    handleScoreboardTimer(scoreboardTimer, CHORUS_CD, data, data.uuid, data.sqliteId);
+                    handleCombatTag(data, data.movementTimer.timer);
+                }
+                else {
+                    e.setCancelled(true);
+                    p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+                }
+            }
+            // Cubecore end
+        }
+    }
+    public static void handleModeSplash(PotionSplashEvent e, Player p, PotionType potionType) {
+        // Cubecore start
+        if (!e.getPotion().getItem().getType().equals(Material.LINGERING_POTION)) {
+            if (DEBUFF_EFFECTS.contains(potionType) && getClaim(new ClaimCoordinate(p.getLocation())).equals(SPAWN_CLAIM))
+                for (LivingEntity entity : e.getAffectedEntities())
+                    if (entity instanceof Player p1 && p != p1) e.setIntensity(entity, 0);
+
+            PlayerData data = playerDataCache.get(p);
+            if (data.currentCubecoreClass instanceof CubecoreClass cubecoreClass && data.getNullableFaction() instanceof FactionData factionData) {
+                switch (cubecoreClass) {
+                    case BARD -> {
+                        if (BARD_LINGERING_DEBUFF_EFFECTS.contains(potionType))
+                            for (LivingEntity entity : e.getAffectedEntities())
+                                if (entity instanceof Player && factionData.equals(playerDataCache.get(entity).getNullableFaction())) {
+                                    e.setIntensity(entity, 0);
+                                    p.sendMessage("peel debuff negated on " + entity.getName());
+                                    entity.sendMessage(p.getName() + " peel debuff negated");
+                                } else
+                                    e.setIntensity(p, 0);
+                        else if (BARD_LINGERING_BUFF_EFFECTS.contains(potionType))
+                            for (LivingEntity entity : e.getAffectedEntities())
+                                if (entity instanceof Player && !factionData.equals(playerDataCache.get(entity).getNullableFaction())) {
+                                    e.setIntensity(entity, 0);
+                                    p.sendMessage("buff negated on " + entity.getName());
+                                    entity.sendMessage(p.getName() + " buff negated");
+                                }
+                    }
+                    case WARRIOR -> {
+                        if (DEBUFF_EFFECTS.contains(potionType)) {
+                            for (LivingEntity entity : e.getAffectedEntities())
+                                if (entity instanceof Player && factionData.equals(playerDataCache.get(entity).getNullableFaction())) {
+                                    e.setIntensity(entity, 0);
+                                    p.sendMessage("debuff negated on " + entity.getName());
+                                    entity.sendMessage(p.getName() + " debuff negated");
+                                } else
+                                    e.setIntensity(p, 0);
+                        }
+                    }
+                }
+            }
+            if (potionType != null && !isBardPassiveDebuffingEnabled) {
+                switch (potionType) {
+                    case LONG_POISON -> {
+                        for (Entity entity : e.getAffectedEntities())
+                            if (entity instanceof Player p1) {
+                                p1.addPotionEffect(new PotionEffect(PotionEffectType.POISON, (int) (e.getIntensity(p1) * 900), 0));
+                                e.setIntensity(p1, 0);
+                                p.sendMessage(getDangerComponent("effect nerfed (player)"));
+                            }
+                    }
+                    case LONG_SLOWNESS -> {
+                        for (Entity entity : e.getAffectedEntities())
+                            if (entity instanceof Player p1) {
+                                p1.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, (int) (e.getIntensity(p1) * 1800), 0));
+                                e.setIntensity(p1, 0);
+                                p.sendMessage(getDangerComponent("effect nerfed (player)"));
+                            }
+                    }
+                    case LONG_WEAKNESS -> {
+                        for (Entity entity : e.getAffectedEntities())
+                            if (entity instanceof Player p1) {
+                                p1.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, (int) (e.getIntensity(p1) * 1800), 0));
+                                e.setIntensity(p1, 0);
+                                p.sendMessage(getDangerComponent("effect nerfed (player)"));
+                            }
+                    }
+                }
+            }
+        }
+        // Cubecore end
+    }
+    public static void handleModeConsume(PlayerItemConsumeEvent e, Player p) {
+        switch (e.getItem().getType()) {
+            // Cubecore start
+            case GOLDEN_APPLE ->
+                    handleGappleCd(p, playerDataCache.get(p), e);
+            case FIREWORK_ROCKET -> {
+                if (playerDataCache.get(p).movementTimer.timer != 0) { // TODO -> spam buffer
+                    e.setCancelled(true);
+                    p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+                }
+            }
+            case HONEY_BOTTLE -> {
+                PlayerData data = playerDataCache.get(p);
+                if (data.gappleTimer.timer != 0 && data.movementTimer.timer == 0) {
+                    e.setCancelled(true);
+                    return;
+                }
+                if (e.getItem().getItemMeta().getPersistentDataContainer().has(KEY_ANTIDOTE)) {
+                    boolean hasPoison = p.getPotionEffect(PotionEffectType.POISON) != null;
+                    boolean hasSlowness = p.getPotionEffect(SLOWNESS) != null;
+                    boolean hasWeakness = p.getPotionEffect(PotionEffectType.WEAKNESS) != null;
+                    int counter = (hasPoison ? 1 : 0) + (hasSlowness ? 1 : 0) + (hasWeakness ? 1 : 0);
+                    if (data.movementTimer.timer == 0 || counter <= 1) {
+                        if (hasPoison)
+                            handleGappleCd(p, data, e);
+                        if (hasSlowness) {
+                            p.removePotionEffect(SLOWNESS);
+                            handleGappleCd(p, data, e);
+                        }
+                        if (hasWeakness) {
+                            p.removePotionEffect(PotionEffectType.WEAKNESS);
+                            handleGappleCd(p, data, e);
+                        }
+                        return;
+                    }
+                    else {
+                        e.setCancelled(true);
+                        p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+                    }
+                }
+                else {
+                    if (p.getPotionEffect(PotionEffectType.POISON) != null)
+                        handleGappleCd(p, data, e);
+                    else if (p.getPotionEffect(SLOWNESS) != null) {
+                        p.removePotionEffect(SLOWNESS);
+                        handleGappleCd(p, data, e);
+                    }
+                    else if (p.getPotionEffect(PotionEffectType.WEAKNESS) != null) {
+                        p.removePotionEffect(PotionEffectType.WEAKNESS);
+                        handleGappleCd(p, data, e);
+                    }
+                }
+            }
+            case MILK_BUCKET -> {
+                if (e.getItem().getItemMeta().getPersistentDataContainer().has(KEY_ANTIDOTE)) {
+                    e.setCancelled(true);
+                    PlayerData data = playerDataCache.get(p);
+                    if (data.antidoteMilkTimer.timer != 0) {
+                        p.sendMessage(getDangerComponent("cancelled (antidoteMilk cd)"));
+                        return;
+                    }
+                    p.getInventory().setItemInMainHand(new ItemStack(Material.BUCKET));
+                    p.setFoodLevel(Math.min(p.getFoodLevel() + 4, 20));
+                    p.setSaturation(Math.min(p.getSaturation() + 9.6F, 20));
+                    p.removePotionEffect(POISON);
+                    p.removePotionEffect(SLOWNESS);
+                    p.removePotionEffect(WEAKNESS);
+                    p.addPotionEffects(List.of(new PotionEffect(FIRE_RESISTANCE, 3600, 0), new PotionEffect(ABSORPTION, 2400, 0), new PotionEffect(REGENERATION, 100, 1)));
+                    handleScoreboardTimer(data.antidoteMilkTimer, ANTIDOTE_MILK_CD, data, data.uuid, data.sqliteId);
+                }
+            }
+            // Cubecore end
+        }
+    }
+    private static void handleGappleCd(Player p, PlayerData data, Cancellable e) {
+        if (data.gappleTimer.timer == 0) {
+            handleScoreboardTimer(data.gappleTimer, GAPPLE_CD, data, data.uuid, data.sqliteId);
+            data.gappleTimer.optionalSpamBuffer = CONSUMABLE_BUFFER;
+        }
+        else if (data.gappleTimer.optionalSpamBuffer > 0) {
+            p.addPotionEffect(getCombatGlow(GAPPLE_CD));
+            UUID uuid = data.uuid;
+            int sqliteId = data.sqliteId;
+            handleScoreboardTimer(data.gappleTimer, GAPPLE_CD, data, uuid, sqliteId);
+            data.gappleTimer.optionalSpamBuffer = CONSUMABLE_BUFFER;
+        }
+        else {
+            e.setCancelled(true);
+            p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+        }
+    }
+    public static void handleModeEntityDeathStart(EntityDeathEvent e) {
+        // Cubecore start
+        EntityDamageEvent entityDamageEvent = e.getEntity().getLastDamageCause();
+        if (entityDamageEvent != null && entityDamageEvent.getDamageSource().getCausingEntity() instanceof Player p) {
+            LivingEntity entity = e.getEntity();
+            Map<Enchantment, Integer> enchantments = p.getInventory().getItemInMainHand().getEnchantments();
+            Object claim = getClaim(new ClaimCoordinate(entity.getLocation()));
+            if (enchantments.containsKey(Enchantment.LOOTING)) {
+                e.setDroppedExp(e.getDroppedExp() * getCubecoreLootingModifier(enchantments.get(Enchantment.LOOTING)));
+
+                if (entity.getType().equals(EntityType.ENDERMAN) && entity.getWorld().getEnvironment().equals(World.Environment.THE_END) &&
+                        (!claim.equals(PROTECTED_WARZONE_CLAIM))) {
+                    e.getDrops().clear();
+//                    e.getDrops().addAll(Bukkit.getLootTable(entityType.getKey()).populateLoot(new Random(), new LootContext.Builder(entity.getLocation()).build()));
+                    p.sendMessage(getDangerComponent("enderman looting drops disabled in outer end"));
+                }
+            }
+        }
+        // Cubecore end
+    }
+    public static boolean isModeLoggerTotemReady(LoggerData loggerData) {
+        return loggerData.playerData.totemTimer.timer == 0; // Cubecore
+    }
+    public static void handleModeEntityDeath(EntityDeathEvent e) {
+    }
+    public static void handleModeCreatureSpawn(CreatureSpawnEvent e) {
+    }
+    public static void handleModeDeathStart(PlayerData data, LivingEntity playerEntity) {
+        // Cubecore start
+        playerEntity.getAttribute(Attribute.ARMOR).setBaseValue(0);
+        if (data.currentCubecoreClass != null)
+            doClassRemove(playerEntity, data);
+        if (data.activeKothData instanceof ActiveKothData activeKothData)
+            activeKothData.doKnock(data, playerEntity.getKiller());
+        data.movementTimer.timer = 0;
+        // Cubecore end
+    }
+    public static void handleModeKillStreak(PlayerData data, LivingEntity playerEntity, Player p1, Integer killStreak, CompletableFuture<Integer> futureDeathId, Location deathLocation) {
+    }
+    public static void handleModeDtrDeath(PlayerData data, Player killer) {
+        // Cubecore start
+        if (data.getNullableFaction() instanceof FactionData faction) {
+            CompletableFuture<String> futureFactionName = fetchNonnullPartyName(faction.uuid);
+            fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM handle_dtr_death_return_result(?, ?, ?, ?)", new Object[]{faction.uuid, POSTGRESQL_SERVER_ID, faction.getOnlineRosterPlayerDataStream().map(dataIteration -> dataIteration.uuid).distinct().toArray(UUID[]::new), 1})
+                    .thenAccept(dict -> {
+                        faction.handleExecuteRegenNotificationsTask();
+                        float newDtr = (float) dict.get("current_minimum_dtr");
+                        executeNetworkPartyMessage(faction.uuid, futureFactionName, getFocusComponent("current dtr: " + newDtr + ". current dtr freeze: " + dict.get("dtr_freeze_timer") + "s (" + dict.get("frozen_until") + ")"));
+                        if (killer != null)
+                            futureFactionName.thenAccept(factionName -> {
+                                Component killerMsg = getFocusComponent(factionName + " dtr: " + newDtr);
+                                List<? extends AbstractPartyData> parties = playerDataCache.get(killer).getCurrentParties().toList();
+                                if (!parties.isEmpty())
+                                    parties
+                                            .forEach(party -> party.getOnlineRosterPlayerStream()
+                                                    .forEach(playerIteration -> playerIteration.sendMessage(killerMsg)));
+                                else
+                                    killer.sendMessage(killerMsg);
+                            });
+                        if (!(newDtr > 0))
+                            fetchNonnullPartyName(faction.uuid)
+                                    .thenAccept(factionName ->
+                                            Bukkit.broadcast(getFocusComponent(factionName + " is raidable. current dtr: " + newDtr))); // TODO -> home coords
+                    });
+        }
+        // Cubecore end
+    }
+    public static void handleModeDeathEnd(EntityDeathEvent e, PlayerData data, LivingEntity playerEntity, ItemStack[] playerInventory) {
     }
 }
