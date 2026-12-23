@@ -53,6 +53,17 @@ import org.bukkit.Material;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import com.memeasaur.potpissersdefault.Classes.LoggerData;
+import org.bukkit.Bukkit;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
+import io.papermc.paper.event.player.AsyncChatEvent;
+import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
+import org.bukkit.event.entity.PotionSplashEvent;
+import org.bukkit.potion.PotionType;
+import org.bukkit.*;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import static org.bukkit.potion.PotionEffectType.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -217,5 +228,18 @@ public class ModeHooks {
     public static void handleModeLoggerOpple(LoggerData piglinData) {
     }
     public static void handleModeEntityDamage(EntityDamageEvent e) {
+    }
+    public static void sendModeServerChat(PlayerData data, Component prefixedColoredName, Component publicMessageBody) {
+        Component message = prefixedColoredName.append(publicMessageBody);
+        for (Player player : Bukkit.getOnlinePlayers())
+            player.sendMessage(message);
+    }
+    public static void handleModeChatType(AsyncChatEvent e, Player p, PlayerData data, Component coloredName, String chatType) {
+    }
+    public static void handleModeLaunch(PlayerLaunchProjectileEvent e) {
+    }
+    public static void handleModeSplash(PotionSplashEvent e, Player p, PotionType potionType) {
+    }
+    public static void handleModeConsume(PlayerItemConsumeEvent e, Player p) {
     }
 }

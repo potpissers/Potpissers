@@ -89,6 +89,14 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 import com.memeasaur.potpissersdefault.Classes.LoggerData;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_GIANT;
+import org.bukkit.Bukkit;
+import io.papermc.paper.event.player.AsyncChatEvent;
+import com.destroystokyo.paper.event.player.PlayerLaunchProjectileEvent;
+import org.bukkit.event.entity.PotionSplashEvent;
+import org.bukkit.potion.PotionType;
+import org.bukkit.*;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import static org.bukkit.potion.PotionEffectType.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -470,5 +478,32 @@ public class ModeHooks {
             }
             // Kollusion end
         }
+    }
+    public static void sendModeServerChat(PlayerData data, Component prefixedColoredName, Component publicMessageBody) {
+        Component message = prefixedColoredName.append(publicMessageBody);
+        for (Player player : Bukkit.getOnlinePlayers())
+            player.sendMessage(message);
+    }
+    public static void handleModeChatType(AsyncChatEvent e, Player p, PlayerData data, Component coloredName, String chatType) {
+    }
+    public static void handleModeLaunch(PlayerLaunchProjectileEvent e) {
+        // Kollusion start
+//            case ENDER_PEARL -> {
+////                Player p = e.getPlayer();
+////                PlayerData data = playerDataCache.get(p);
+////                if (data[0] == 0) {
+////                    p.setCooldown(Material.ENDER_PEARL, GRENADE_CD_TICKS);
+////                    handleScoreboardTimer(data.grenadeCd, GRENADE_CD, data, SCOREBOARD_GRENADE, SCORE_GRENADE, "grenade_cd", null);
+////                }
+////                else {
+////                    e.setCancelled(true);
+////                    p.sendMessage("cancelled (cooldown)");
+////                }
+//            }
+        // Kollusion end
+    }
+    public static void handleModeSplash(PotionSplashEvent e, Player p, PotionType potionType) {
+    }
+    public static void handleModeConsume(PlayerItemConsumeEvent e, Player p) {
     }
 }

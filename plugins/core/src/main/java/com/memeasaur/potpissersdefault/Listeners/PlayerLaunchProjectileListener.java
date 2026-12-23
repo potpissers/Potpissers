@@ -14,6 +14,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.UUID;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class PlayerLaunchProjectileListener implements Listener {
     @EventHandler
@@ -54,6 +55,7 @@ public class PlayerLaunchProjectileListener implements Listener {
                 }
                 // Duels end
             }
+            default -> ModeHooks.handleModeLaunch(e);
         }
     }
 }

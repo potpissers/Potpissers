@@ -1,8 +1,6 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
 import com.memeasaur.potpissersdefault.Classes.*;
-import com.memeasaur.potpissersdefault.Classes.FactionData;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -32,6 +30,7 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class AsyncChatListener implements Listener {
     @EventHandler
@@ -139,50 +138,7 @@ public class AsyncChatListener implements Listener {
                                                                         Component prefixedColoredName = nullableChatPrefix == null
                                                                                 ? coloredName
                                                                                 : nullableChatPrefix.component.appendSpace().append(coloredName);
-                                                                        // Cubecore start
-//                                                                        Component message = prefixedColoredName.append(publicMessageBody);
-//                                                                        for (Player player : Bukkit.getOnlinePlayers())
-//                                                                            player.sendMessage(message);
-                                                                        // Cubecore end
-
-                                                                        // Cubecore start
-                                                                        if (!(data.getNullableFaction() instanceof FactionData factionData)) {
-                                                                            Component neutralMsg = Component.text("[-] ", NamedTextColor.WHITE)
-                                                                                    .append(prefixedColoredName)
-                                                                                    .append(publicMessageBody);
-                                                                            for (Player player : Bukkit.getOnlinePlayers())
-                                                                                player.sendMessage(neutralMsg);
-                                                                        } else
-                                                                            fetchNonnullPartyName(factionData.uuid)
-                                                                                    .thenAccept(name -> {
-                                                                                        String preparedFactionName = "[" + name + "] ";
-                                                                                        Component neutralMsg = Component.text(preparedFactionName, factionData.getIsAbsolutelyRiskingRaidable() ? NamedTextColor.YELLOW : NamedTextColor.WHITE)
-                                                                                                .append(prefixedColoredName)
-                                                                                                .append(publicMessageBody);
-                                                                                        Component teammateMsg = Component.text(preparedFactionName, NamedTextColor.GREEN)
-                                                                                                .append(prefixedColoredName)
-                                                                                                .append(publicMessageBody);
-                                                                                        Component enemyMsg = Component.text(preparedFactionName, NamedTextColor.RED)
-                                                                                                .append(prefixedColoredName)
-                                                                                                .append(publicMessageBody);
-                                                                                        Component allyMsg = Component.text(preparedFactionName, NamedTextColor.AQUA)
-                                                                                                .append(prefixedColoredName)
-                                                                                                .append(publicMessageBody);
-                                                                                        for (Player player : Bukkit.getOnlinePlayers()) {
-                                                                                            if (playerDataCache.get(player).getActiveMutableParty()[0] instanceof AbstractPartyData party) {
-                                                                                                if (party == factionData)
-                                                                                                    player.sendMessage(teammateMsg);
-                                                                                                else if (party.allyCache.contains(factionData.uuid))
-                                                                                                    player.sendMessage(allyMsg);
-                                                                                                else if (party.enemyCache.contains(factionData.uuid))
-                                                                                                    player.sendMessage(enemyMsg);
-                                                                                                else
-                                                                                                    player.sendMessage(neutralMsg);
-                                                                                            } else
-                                                                                                player.sendMessage(neutralMsg);
-                                                                                        }
-                                                                                    });
-                                                                        // Cubecore end
+                                                                        ModeHooks.sendModeServerChat(data, prefixedColoredName, publicMessageBody);
 
                                                                         fetchQueryVoid(POSTGRES_POOL, "CALL handle_insert_web_chat_history(?, ?, ?, ?)", new Object[]{uuid, finalFullMessageString, GAMEMODE_NAME, GAMEMODE_NAME_SUFFIX});
                                                                     }
@@ -190,17 +146,7 @@ public class AsyncChatListener implements Listener {
                                                                     handlePotpissersExceptions(null, ex);
                                                                 }
                                                             })));
-
-                                    // Cubecore start
-                                    case CHAT_FACTION -> {
-                                        Component partyMessageBody = e.originalMessage().color(NamedTextColor.GREEN);
-                                        Component message = coloredName.append(partyMessageBody);
-                                        if (data.getNullableFaction() instanceof FactionData factionData)
-                                            executeNetworkPartyMessage(factionData.uuid, fetchNonnullPartyName(factionData.uuid), message);
-                                        else
-                                            p.sendMessage(message);
-                                    }
-                                    // Cubecore end
+                                    default -> ModeHooks.handleModeChatType(e, p, data, coloredName, chatType);
                                 }
                             });
                 });

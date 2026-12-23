@@ -25,6 +25,7 @@ import static com.memeasaur.potpissersdefault.ModeConstants.OPPLE_CD;
 import static com.memeasaur.potpissersdefault.ModeConstants.TICK_OPPLE_CD;
 import static com.memeasaur.potpissersdefault.ModeConstants.TOTEM_CD;
 import static com.memeasaur.potpissersdefault.ModeConstants.TICK_TOTEM_CD;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class PlayerItemConsumeListener implements Listener {
     @EventHandler
@@ -80,6 +81,7 @@ public class PlayerItemConsumeListener implements Listener {
                     doAbstractTotemConsume(p, 1, 0.6f, p.getWorld(), List.of(new PotionEffect(PotionEffectType.ABSORPTION, 900, 1), new PotionEffect(PotionEffectType.REGENERATION, 900, 1), new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 900, 0)));
                 }
             }
+            default -> ModeHooks.handleModeConsume(e, p);
         }
     }
     public static boolean handleTotemCdReturnValid(Player p, Cancellable e, ItemStack is) {

@@ -16,6 +16,7 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.D
 import static com.memeasaur.potpissersdefault.ModeConstants.NOT_NERFED_SPLASH_EFFECTS;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_TAG;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class PotionSplashListener implements Listener {
     @EventHandler
@@ -42,6 +43,7 @@ public class PotionSplashListener implements Listener {
                         e.setIntensity(player, 0);
             }
             // Duels end
+            ModeHooks.handleModeSplash(e, p, potionType);
         }
     }
 }
