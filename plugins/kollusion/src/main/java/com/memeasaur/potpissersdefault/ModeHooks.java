@@ -16,6 +16,12 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Directional;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.MINEZ_SERVER_ID;
+import java.sql.*;
+import java.util.*;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.Util.Crypto.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -64,5 +70,8 @@ public class ModeHooks {
     }
     public static BlockFace getLootChestDirection(Block block) {
         return block.getBlockData() instanceof Directional directional ? directional.getFacing() : null;
+    }
+    public static CompletableFuture<Boolean> fetchUserIsBandit(UUID uuid, String address) {
+        return fetchPgCallNonnullT("{? = CALL get_user_is_bandit(?, ?, ?)}", Types.BOOLEAN, new Object[]{uuid, POSTGRESQL_SERVER_ID, getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address)}, Boolean.class);
     }
 }
