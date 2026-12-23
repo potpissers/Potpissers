@@ -1,0 +1,6 @@
+# Compiled program
+/Potpissers-web
+/Potpissers-web.exe
+
+# Reddit access token cache, written at run time
+reddit_token_data.txt
