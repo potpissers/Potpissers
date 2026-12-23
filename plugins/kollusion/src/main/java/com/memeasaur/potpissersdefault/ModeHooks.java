@@ -137,6 +137,15 @@ import org.bukkit.event.Cancellable;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
 import org.bukkit.util.BoundingBox;
 import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
+import com.memeasaur.potpissersdefault.Commands.*;
+import com.memeasaur.potpissersdefault.Commands.Claims.ClaimsOpCommands;
+import com.memeasaur.potpissersdefault.Commands.Kollusion.KollusionCommands;
+import com.memeasaur.potpissersdefault.Commands.Kollusion.KollusionOpCommands;
+import com.memeasaur.potpissersdefault.Listeners.*;
+import org.bukkit.plugin.PluginManager;
+import org.bukkit.plugin.java.JavaPlugin;
+import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -1119,6 +1128,27 @@ public class ModeHooks {
 //                e.setDamage(damageMinusStrength + (damageMinusStrength * (strengthLevel * 1.3)));
             }
         }
+        // Kollusion end
+    }
+    public static void onEnableModeExtras(JavaPlugin plugin, PluginManager pm, PotpissersOpCommands potpissersOpCommands, ClaimsOpCommands claimsOpCommands, PartyCommands partyCommands, PartyTabCompleter partyTabCompleter) {
+        // Kollusion start
+        KollusionOpCommands kollusionOpCommands = new KollusionOpCommands();
+        for (String commandName : List.of("getminezitems", "getminezgiant", "setmzrandomspawn", "setmzgiantspawner"))
+            plugin.getCommand(commandName).setExecutor(kollusionOpCommands);
+        KollusionCommands kollusionCommands = new KollusionCommands();
+        for (String commandName : List.of("mz", "mzspawn", "mzkill", "mzstuck"))
+            plugin.getCommand(commandName).setExecutor(kollusionCommands);
+
+        pm.registerEvents(new KollusionListeners(), plugin);
+
+        for (World world : Bukkit.getWorlds()) {
+            world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+            world.setGameRule(GameRule.SPAWN_RADIUS, 0);
+            world.setTime(18000);
+        }
+
+        for (String commandName : List.of("setmzchest", "unsetmzchest"))
+            plugin.getCommand(commandName).setExecutor(potpissersOpCommands);
         // Kollusion end
     }
 }

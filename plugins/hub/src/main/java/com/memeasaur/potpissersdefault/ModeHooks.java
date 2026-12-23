@@ -85,6 +85,9 @@ import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTa
 import org.bukkit.attribute.Attribute;
 import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
+import com.memeasaur.potpissersdefault.Commands.Claims.ClaimsOpCommands;
+import org.bukkit.plugin.PluginManager;
+import org.bukkit.plugin.java.JavaPlugin;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -388,5 +391,7 @@ public class ModeHooks {
     public static void handleModePlayerVictim(EntityDamageByEntityEvent e) {
     }
     public static void handleModeDamageEnd(EntityDamageByEntityEvent e) {
+    }
+    public static void onEnableModeExtras(JavaPlugin plugin, PluginManager pm, PotpissersOpCommands potpissersOpCommands, ClaimsOpCommands claimsOpCommands, PartyCommands partyCommands, PartyTabCompleter partyTabCompleter) {
     }
 }

@@ -196,6 +196,16 @@ import static org.bukkit.enchantments.Enchantment.FIRE_ASPECT;
 import org.bukkit.GameMode;
 import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CUBECORE_VILLAGER;
+import com.memeasaur.potpissersdefault.Commands.*;
+import com.memeasaur.potpissersdefault.Commands.Claims.ClaimsOpCommands;
+import com.memeasaur.potpissersdefault.Commands.Cubecore.CubecoreCommands;
+import com.memeasaur.potpissersdefault.Commands.Cubecore.CubecoreOpCommands;
+import com.memeasaur.potpissersdefault.Commands.Cubecore.Koths.KothsOpCommands;
+import com.memeasaur.potpissersdefault.Listeners.*;
+import org.bukkit.plugin.PluginManager;
+import org.bukkit.plugin.java.JavaPlugin;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.RecipeUtils.doCubecoreRecipes;
+import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -2396,5 +2406,32 @@ public class ModeHooks {
             }
             // Cubecore end
         }
+    }
+    public static void onEnableModeExtras(JavaPlugin plugin, PluginManager pm, PotpissersOpCommands potpissersOpCommands, ClaimsOpCommands claimsOpCommands, PartyCommands partyCommands, PartyTabCompleter partyTabCompleter) {
+        // Cubecore start
+        pm.registerEvents(new CubecoreListeners(), plugin);
+        pm.registerEvents(new EntityToggleGlideListener(), plugin);
+        pm.registerEvents(new PlayerArmorChangeListener(), plugin);
+        pm.registerEvents(new PlayerItemHeldListener(), plugin);
+        pm.registerEvents(new PlayerTeleportListener(), plugin);
+
+        CubecoreOpCommands cubecoreOpCommands = new CubecoreOpCommands();
+        for (String commandName : List.of("opplereset", "totemreset", "getcubecorearmor", "setbalance", "sellsign", "buysign", "adddtr", "setdtrfreeze", "setcubecorevillager", "handlecubecorespawnersdontusethis", "setbardregenlevel", "setbardstrengthlevel", "simulatekothcapture", "oprevive"))
+            plugin.getCommand(commandName).setExecutor(cubecoreOpCommands);
+        KothsOpCommands kothsOpCommands = new KothsOpCommands();
+        for (String commandName : List.of("claimkoth", "removekoth", "togglekoth", "setkothmaxtimer", "setkothminloot", "toggleactivekothpearlable", "claimcapzone", "unclaimcapzone"))
+            plugin.getCommand(commandName).setExecutor(kothsOpCommands);
+        for (String commandName : List.of("claimwarzone", "claimprotectedwarzone", "claimprotectedroad", "claimoverworldroad"))
+            plugin.getCommand(commandName).setExecutor(claimsOpCommands);
+        for (String commandName : List.of("faction", "stuck"))
+            plugin.getCommand(commandName).setExecutor(partyCommands);
+        plugin.getCommand("faction").setTabCompleter(partyTabCompleter);
+        CubecoreCommands cubecoreCommands = new CubecoreCommands();
+        for (String commandName : List.of("pay", "balance", "event", "classitems")) // TODO -> upstream event with KOTHs
+            plugin.getCommand(commandName).setExecutor(cubecoreCommands);
+
+        doCubecoreRecipes();
+
+        // Cubecore end
     }
 }

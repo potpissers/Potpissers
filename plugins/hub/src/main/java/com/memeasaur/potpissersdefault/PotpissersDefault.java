@@ -5,14 +5,6 @@ import com.memeasaur.potpissersdefault.Classes.LoggerUpdate;
 import com.memeasaur.potpissersdefault.Classes.PlayerData;
 import com.memeasaur.potpissersdefault.Classes.*;
 import com.memeasaur.potpissersdefault.Commands.*;
-import com.memeasaur.potpissersdefault.Commands.Claims.ClaimsOpCommands;
-import com.memeasaur.potpissersdefault.Commands.Duels.DuelsTabCompleter;
-import com.memeasaur.potpissersdefault.Commands.CustomItemOpCommands;
-import com.memeasaur.potpissersdefault.Commands.Kits.KitsCommands;
-import com.memeasaur.potpissersdefault.Commands.Kits.KitsOpCommands;
-import com.memeasaur.potpissersdefault.Commands.Kits.KitsTabCompleter;
-import com.memeasaur.potpissersdefault.Commands.Party.PartyCommands;
-import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
 import com.memeasaur.potpissersdefault.Listeners.*;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
@@ -20,25 +12,15 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.Server;
-import org.bukkit.block.Block;
-import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.Location;
-import com.memeasaur.potpissersdefault.Commands.Warps.WarpsCommands;
-import com.memeasaur.potpissersdefault.Commands.Warps.WarpsOpCommands;
-import com.memeasaur.potpissersdefault.Commands.Warps.WarpsTabExecutor;
-import com.memeasaur.potpissersdefault.Listeners.EntityDamageListener;
-import com.memeasaur.potpissersdefault.Listeners.PlayerLaunchProjectileListener;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.messaging.Messenger;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitScheduler;
 
 import java.io.IOException;
@@ -52,10 +34,8 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static com.memeasaur.potpissersdefault.Classes.PlayerData.JOIN_MESSAGES;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.handleLootChestTask;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
@@ -256,7 +236,7 @@ public final class PotpissersDefault extends JavaPlugin {
                         // LocationWarping end
                         // LootChests start
                         fetchDictList(POSTGRES_POOL, "SELECT * FROM get_server_loot_chests(?)", new Object[]{POSTGRESQL_SERVER_ID})
-                                .thenAccept(this::handleLootChestsDictList),
+                                .thenAccept(PotpissersStartup::handleLootChestsDictList),
                         // LootChests end
                         // Spawn kit start
                         fetchBukkitBinaryFileObject(DATA_SPAWN_KIT, ItemStack[].class)
@@ -272,188 +252,7 @@ public final class PotpissersDefault extends JavaPlugin {
                                 }));
         // Default end
 
-        PluginManager pm = getServer().getPluginManager();
-        pm.registerEvents(new EntityDamageByEntityListener(), this);
-        pm.registerEvents(new EntityDamageListener(), this);
-        pm.registerEvents(new EntityDeathListener(), this);
-        pm.registerEvents(new PlayerJoinListener(), this);
-        pm.registerEvents(new PlayerMoveListener(), this);
-        pm.registerEvents(new PlayerQuitListener(), this);
-        pm.registerEvents(new EntityPotionEffectListener(), this);
-
-        PotpissersOpCommands potpissersOpCommands = new PotpissersOpCommands();
-        for (String commandName : List.of("heal", "feed", "freeze", "unfreeze", "setdefaultattackspeed", "setworldborder", "setdefaultkitname", "invsee", "togglemobimmunity", "vanish", "unvanish", "repair", "fly", "spectator", "survival", "visit", "godmode", "opmute", "opunmute", "mute", "unmute", "opban", "opunban", "tempban", "untempban", "toggleipexempt", "tpall", "stash", "setsharpnesslimit", "setpowerlimit", "setprotectionlimit", "toggleuserunlockedchatprefix"))
-            getCommand(commandName).setExecutor(potpissersOpCommands);
-        // Default end
-
-        // Potion start
-        pm.registerEvents(new PlayerLaunchProjectileListener(), this);
-        pm.registerEvents(new EntityShootBowListener(), this);
-        pm.registerEvents(new PotionSplashListener(), this);
-        // Potion end
-
-        // Logout start
-        PotpissersCommands potpissersCommands = new PotpissersCommands();
-        for (String commandName : List.of("logout", "prefix", "killme", "helpop", "hcfrevive", "hcflives", "mzrevive", "mzlives", "referral"))
-            getCommand(commandName).setExecutor(potpissersCommands);
-        pm.registerEvents(new LoggerListeners(), this);
-        pm.registerEvents(new PlayerDeathListener(), this);
-        pm.registerEvents(new AreaEffectCloudApplyListener(), this);
-        getCommand("getcombattags").setExecutor(potpissersOpCommands);
-        // Logout end
-
-        // Claims start
-        // PlayerRanks start
-        for (String commandName : List.of("addplayertransaction", "setplayerstaffrank", "chatmod"))
-            getCommand(commandName).setExecutor(potpissersOpCommands);
-        // PlayerRanks end
-        ClaimsOpCommands claimsOpCommands = new ClaimsOpCommands();
-        for (String commandName : List.of("claimspawn", "unclaimarea", "unclaimall", "claimarena", "unclaimarena", "claimset1", "claimset2", "addarenawarp"))
-            getCommand(commandName).setExecutor(claimsOpCommands);
-
-        KitsCommands kitsCommands = new KitsCommands();
-        for (String commandName : List.of("save", "removeall"))
-            getCommand(commandName).setExecutor(kitsCommands);
-        KitsTabCompleter kitsTabExecutor = new KitsTabCompleter();
-        for (String commandName : List.of("load", "remove", "loaddefault", "kit")) {
-            getCommand(commandName).setExecutor(kitsCommands);
-            getCommand(commandName).setTabCompleter(kitsTabExecutor);
-        }
-        KitsOpCommands kitsOpCommands = new KitsOpCommands();
-        for (String commandName : List.of("savedefault", "removedefault", "adddefaultpersonalkit", "cubecorechest"))
-            getCommand(commandName).setExecutor(kitsOpCommands);
-
-        PartyCommands partyCommands = new PartyCommands();
-        PartyTabCompleter partyTabCompleter = new PartyTabCompleter();
-        for (String commandName : List.of("party", "chat", "rally", "caution", "focus", "unfocus", "dequeue")) {
-            getCommand(commandName).setExecutor(partyCommands);
-            getCommand(commandName).setTabCompleter(partyTabCompleter);
-        }
-
-        DuelsTabCompleter duelsTabCompleter = new DuelsTabCompleter();
-        for (String commandName : List.of("duel", "anon")) {
-            getCommand(commandName).setExecutor(partyCommands);
-            getCommand(commandName).setTabCompleter(duelsTabCompleter);
-        }
-
-        WarpsCommands warpsCommands = new WarpsCommands();
-        getCommand("spawn").setExecutor(warpsCommands);
-        WarpsTabExecutor warpsTabExecutor = new WarpsTabExecutor();
-        for (String commandName : List.of("warp", "tpa", "tpahere")) {
-            getCommand(commandName).setExecutor(warpsCommands);
-            getCommand(commandName).setTabCompleter(warpsTabExecutor);
-        }
-        WarpsOpCommands warpsOpCommands = new WarpsOpCommands();
-        for (String commandName : List.of("addwarp", "removewarp", "addprivatewarp", "removeprivatewarp", "privatewarp"))
-            getCommand(commandName).setExecutor(warpsOpCommands);
-
-        pm.registerEvents(new ClaimListeners(), this);
-        pm.registerEvents(new InventoryClickListener(), this);
-        pm.registerEvents(new BlockPlaceListener(), this);
-        pm.registerEvents(new BlockBreakListener(), this);
-        pm.registerEvents(new BlockDamageListener(), this);
-        pm.registerEvents(new PlayerOpenSignListener(), this);
-        pm.registerEvents(new PlayerInteractListener(), this);
-        pm.registerEvents(new PlayerAttemptPickupItemListener(), this);
-        pm.registerEvents(new AsyncChatListener(), this);
-        pm.registerEvents(new CreatureSpawnListener(), this);
-        pm.registerEvents(new PlayerRespawnListener(), this);
-        pm.registerEvents(new EntityExhaustionListener(), this);
-
-        PotpissersPluginMessageListener potpissersPluginMessageListener = new PotpissersPluginMessageListener();
-
-        MESSENGER.registerOutgoingPluginChannel(this, PLUGIN_PLAYER_MESSAGER);
-        MESSENGER.registerIncomingPluginChannel(this, PLUGIN_PLAYER_MESSAGER, potpissersPluginMessageListener);
-
-        MESSENGER.registerOutgoingPluginChannel(this, PLUGIN_PARTY_MESSAGER);
-        MESSENGER.registerIncomingPluginChannel(this, PLUGIN_PARTY_MESSAGER, potpissersPluginMessageListener);
-
-        MESSENGER.registerOutgoingPluginChannel(this, PLUGIN_PARTY_UNALLIER);
-        MESSENGER.registerIncomingPluginChannel(this, PLUGIN_PARTY_UNALLIER, potpissersPluginMessageListener);
-
-        MESSENGER.registerOutgoingPluginChannel(this, PLUGIN_PARTY_UNENEMIER);
-        MESSENGER.registerIncomingPluginChannel(this, PLUGIN_PARTY_UNENEMIER, potpissersPluginMessageListener);
-
-        MESSENGER.registerOutgoingPluginChannel(this, PLUGIN_PARTY_ALLIER);
-        MESSENGER.registerIncomingPluginChannel(this, PLUGIN_PARTY_ALLIER, potpissersPluginMessageListener);
-
-        MESSENGER.registerOutgoingPluginChannel(this, PLUGIN_PARTY_ENEMIER);
-        MESSENGER.registerIncomingPluginChannel(this, PLUGIN_PARTY_ENEMIER, potpissersPluginMessageListener);
-
-        MESSENGER.registerOutgoingPluginChannel(this, PLUGIN_PARTY_DISBANDER);
-        MESSENGER.registerIncomingPluginChannel(this, PLUGIN_PARTY_DISBANDER, potpissersPluginMessageListener);
-
-        MESSENGER.registerOutgoingPluginChannel(this, PLUGIN_PARTY_KICKER);
-        MESSENGER.registerIncomingPluginChannel(this, PLUGIN_PARTY_KICKER, potpissersPluginMessageListener);
-
-        executeDefaultKitNamesCacheUpdate();
-        executeDefaultKitNamesCacheUpdate();
-        executeArenaNamesCacheUpdate();
-        // Claims end
-        // LootChest start
-        pm.registerEvents(new PotpissersListeners(), this);
-        for (String commandName : List.of("setlootchest", "unsetlootchest"))
-            getCommand(commandName).setExecutor(potpissersOpCommands);
-        // LootChest end
-
-        // Grapple start
-        pm.registerEvents(new ProjectileHitListener(), this);
-        pm.registerEvents(new PlayerFishListener(), this);
-        CustomItemOpCommands customItemOpCommands = new CustomItemOpCommands();
-        getCommand("getgrapple").setExecutor(customItemOpCommands);
-        // Grapple end
-
-        // Server switcher start
-        getCommand("getservercompass").setExecutor(customItemOpCommands);
-        // Server switcher end
-
-        // Cubecore swords start
-        getCommand("getcubecoreswords").setExecutor(customItemOpCommands);
-        // Cubecore swords end
-        // Grapple repair start
-        pm.registerEvents(new PrepareItemCraftListener(), this);
-        // Grapple repair end
-
-        // Cubecore sign start
-        getCommand("cubecoresign").setExecutor(potpissersOpCommands);
-        // Cubecore sign end
-
-        // ServerWarping start
-        for (String commandName : List.of("toggleenforcedwhitelist", "addservergateway", "removeservergateway"))
-            getCommand(commandName).setExecutor(potpissersOpCommands);
-        getServer().getMessenger().registerOutgoingPluginChannel(this, "potpissers:serverswitcher");
-        // ServerWarping end
-        // LocationWarping start
-        for (String commandName : List.of("addlocationgateway", "removelocationgateway"))
-            getCommand(commandName).setExecutor(potpissersOpCommands);
-        // LocationWarping end
-        // SpawnCannon start
-        getCommand("spawncannon").setExecutor(potpissersOpCommands);
-        // SpawnCannon end
-        // Supply drops start
-        getCommand("activatesupplydrop").setExecutor(potpissersOpCommands);
-        // Supply drops end
-
-        // Deathbanz start
-        DeathbanOpCommands deathbanOpCommands = new DeathbanOpCommands();
-        for (String commandName : List.of("setglobaldeathbanlength", "oprevive"))
-            getCommand(commandName).setExecutor(deathbanOpCommands);
-        // Deathbanz end
-
-        // Spawn kit start
-        getCommand("setspawnkit").setExecutor(potpissersOpCommands);
-        // Spawn kit end
-        pm.registerEvents(new PlayerItemConsumeListener(), this);
-
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                Component tip = JOIN_MESSAGES.get(RANDOM.nextInt(JOIN_MESSAGES.size()));
-                for (Map.Entry<Player, PlayerData> entry : playerDataCache.entrySet())
-                    if (entry.getValue().unViewedTipsCache.remove(tip))
-                        entry.getKey().sendMessage(tip);
-            }
-        }.runTaskTimer(plugin, 0L, 2400L);
+        PotpissersStartup.start(this);
     }
 
     @Override
@@ -462,23 +261,5 @@ public final class PotpissersDefault extends JavaPlugin {
         CompletableFuture.allOf(blockingTasks.toArray(new CompletableFuture[0]))
                 .join();
         // Default end
-    }
-
-    void handleLootChestsDictList(ArrayList<HashMap<String, Object>> dictList) {
-        try {
-            for (HashMap<String, Object> dict : dictList) {
-                LocationCoordinate locationCoordinate = new LocationCoordinate((String) dict.get("world_name"), (Integer) dict.get("x"), (Integer) dict.get("y"), (Integer) dict.get("z"));
-                LootChestData lootChestData = new LootChestData(LootTableType.valueOf((String) dict.get("loot_table_name")), (Integer) dict.get("min_amount"), (Integer) dict.get("loot_variance"), (Integer) dict.get("restock_time"), dict.get("direction") instanceof String string ? BlockFace.valueOf(string) : null, Material.valueOf((String) dict.get("block_type")));
-                lootChestsCache.put(locationCoordinate, lootChestData);
-
-                Location location = locationCoordinate.toLocation();
-                Block block = location.getBlock();
-                if (!block.getType().equals(lootChestData.blockMaterial()))
-                    handleLootChestTask(location, block, lootChestData);
-            }
-        }
-        catch (Exception e) {
-            handlePotpissersExceptions(null, e);
-        }
     }
 }
