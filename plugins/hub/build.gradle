@@ -12,3 +12,6 @@ dependencies {
     implementation 'com.zaxxer:HikariCP:4.0.3'
     implementation 'com.kohlschutter.junixsocket:junixsocket-core:2.10.1'
 }
+
+// Sources shared with other plugins, compiled into this jar.
+sourceSets.main.java.srcDir '../core/src/main/java'
