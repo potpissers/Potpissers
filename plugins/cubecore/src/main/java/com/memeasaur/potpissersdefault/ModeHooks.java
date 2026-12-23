@@ -80,6 +80,21 @@ import static com.memeasaur.potpissersdefault.ModeConstants.PROTECTED_WARZONE_CL
 import static com.memeasaur.potpissersdefault.ModeConstants.PROTECTED_ROAD_CLAIM;
 import static com.memeasaur.potpissersdefault.ModeConstants.OVERWORLD_ROAD_CLAIM;
 import static com.memeasaur.potpissersdefault.ModeConstants.PLACEABLE_CLAIMS;
+import org.bukkit.Location;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.EntityExhaustionEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.bardRegenLevel;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.bardStrengthLevel;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
+import static org.bukkit.potion.PotionEffectType.*;
+import java.util.EnumSet;
+import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.POTION_SPLASH;
+import static com.memeasaur.potpissersdefault.Listeners.EntityPotionEffectListener.PLAYER_DEBUFF_EFFECT_CAUSES;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -719,4 +734,83 @@ public class ModeHooks {
     }
     public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
     }
+    public static CompletableFuture<Component> fetchModeClaimComponent(Object claim) {
+        return claim instanceof UUID factionUUID // Cubecore
+                // Cubecore start
+                ? fetchFactionComponent(factionUUID)
+                : null;
+        // Cubecore end
+    }
+    public static void handleModeClaimMove(Player p, PlayerData data, Location location) {
+        // Cubecore start
+        if (!p.getGameMode().isInvulnerable() && capZones.get(new LocationCoordinate(location)) instanceof Integer postgresId)
+            fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM update_koths_capper_return_optional_data(?, ?)", new Object[]{postgresId, data.uuid})
+                    .thenAccept(optionalDict -> optionalDict // TODO -> get starting max time (?)
+                            .ifPresent(dict -> new ActiveKothData(data, p, (String) dict.get("name"), (Integer) dict.get("max_timer"), postgresId)));
+        else if (data.activeKothData instanceof ActiveKothData activeKothData)
+            activeKothData.doKnock(data, p.getKiller());
+        // Cubecore end
+    }
+    public static void handleModeMoveEnd(Player p, PlayerData data) {
+        // Cubecore start
+        if (data.isPlayerAttackAirborne && ((LivingEntity) p).isOnGround())
+            data.isPlayerAttackAirborne = false;
+        // Cubecore end
+    }
+    private static CompletableFuture<Component> fetchFactionComponent(UUID postgresUUID) {
+        return fetchPgCallNonnullT("{? = call get_faction_name(?, ?)}", Types.VARCHAR, new Object[]{postgresUUID, POSTGRESQL_SERVER_ID}, String.class)
+                .thenCompose(factionName ->
+                        CompletableFuture.completedFuture(getFocusComponent(factionName)));
+    }
+    public static void handleModeProjectile(EntityShootBowEvent e) {
+    }
+    public static void handleModeShootBow(EntityShootBowEvent e, Player p) {
+        // Cubecore start
+//            PlayerData data = playerDataMap.get(p);
+//            if (data.cubecoreClass != null && data.cubecoreClass.equals(CLASS_CUBECORE_ARCHER))
+//                archerDistanceArrows.put(aa, aa.getLocation());
+        // Cubecore end
+    }
+    public static void handleModeExhaustion(EntityExhaustionEvent e, Player p, PlayerData data) {
+    }
+    public static boolean handleModePotionEffect(EntityPotionEffectEvent e, Player p, PotionEffect potionEffect, PotionEffectType potionEffectType, EntityPotionEffectEvent.Cause cause) {
+        // Cubecore start
+//            if (cause.equals(EntityPotionEffectEvent.Cause.ARROW)) {
+//                if (DEBUFF_EFFECT_TYPES.contains(e.getNewEffect().getType())) {
+//                    e.getModifiedType()
+//                }
+////                switch (e.getNewEffect().getType()) {
+////                    case PotionEffectType.LONG_SLOWNESS, LONG_WEAKNESS, STRONG_HARMING, LONG_POISON, LONG_SLOW_FALLING ->
+////                            handleDebuffArrow(data, p, e, GAPPLE_CD * 2);
+////                    case SLOWNESS, STRONG_SLOWNESS, POISON, STRONG_POISON, WEAKNESS, SLOW_FALLING, HARMING ->
+////                            handleDebuffArrow(data, p, e, GAPPLE_CD);
+////                }
+//            }
+        if (PLAYER_DEBUFF_EFFECT_CAUSES.contains(cause)) {
+            if (potionEffectType.equals(STRENGTH) && bardStrengthLevel < potionEffect.getAmplifier()) {
+                e.setCancelled(true); // TODO just make strength not affect pvp damage?
+                p.sendMessage(getDangerComponent("strength effect cancelled"));
+                return true;
+            }
+            else if (potionEffectType.equals(REGENERATION) && bardRegenLevel < potionEffect.getAmplifier()) {
+                e.setCancelled(true);
+                p.sendMessage(getDangerComponent("regen effect cancelled"));
+                return true;
+            }
+            else if (potionEffectType.equals(FIRE_RESISTANCE)) { // TODO config + invis
+                e.setCancelled(true);
+                p.addPotionEffect(new PotionEffect(FIRE_RESISTANCE, (int) Math.round((double) potionEffect.getDuration() * .625), 0));
+                return true;
+            } else if (potionEffectType.equals(INVISIBILITY)) {
+                e.setCancelled(true);
+                p.addPotionEffect(new PotionEffect(INVISIBILITY, (int) Math.round((double) potionEffect.getDuration() * .625), 0));
+                return true;
+            }
+        }
+        // Cubecore end
+        return false;
+    }
+    // Cubecore start
+    private static final EnumSet<EntityPotionEffectEvent.Cause> PLAYER_POTION_EFFECT_CAUSES = EnumSet.of(ARROW, AREA_EFFECT_CLOUD, POTION_DRINK, POTION_SPLASH);
+    // Cubecore end
 }

@@ -30,6 +30,15 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.inventory.CraftingInventory;
 import org.bukkit.inventory.ItemStack;
+import com.memeasaur.potpissersdefault.Classes.*;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.event.entity.EntityExhaustionEvent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -113,5 +122,21 @@ public class ModeHooks {
     public static void handleModeBlockDamage(BlockDamageEvent e, Block block) {
     }
     public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
+    }
+    public static CompletableFuture<Component> fetchModeClaimComponent(Object claim) {
+        return null;
+    }
+    public static void handleModeClaimMove(Player p, PlayerData data, Location location) {
+    }
+    public static void handleModeMoveEnd(Player p, PlayerData data) {
+    }
+    public static void handleModeProjectile(EntityShootBowEvent e) {
+    }
+    public static void handleModeShootBow(EntityShootBowEvent e, Player p) {
+    }
+    public static void handleModeExhaustion(EntityExhaustionEvent e, Player p, PlayerData data) {
+    }
+    public static boolean handleModePotionEffect(EntityPotionEffectEvent e, Player p, PotionEffect potionEffect, PotionEffectType potionEffectType, EntityPotionEffectEvent.Cause cause) {
+        return false;
     }
 }

@@ -21,6 +21,7 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.worldBorderRadiu
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleTimerCancel;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class PlayerMoveListener implements Listener {
     @EventHandler
@@ -91,12 +92,12 @@ public class PlayerMoveListener implements Listener {
                         ? CompletableFuture.completedFuture(getNormalComponent(stringName))
                         : data.currentClaim instanceof Integer postgresInteger
                         ? fetchArenaComponent(postgresInteger)
-                        : null;
+                        : ModeHooks.fetchModeClaimComponent(data.currentClaim);
                 (toClaim instanceof String stringName
                         ? CompletableFuture.completedFuture(getNormalComponent(stringName))
                         : toClaim instanceof Integer postgresInteger
                         ? fetchArenaComponent(postgresInteger)
-                        : null)
+                        : ModeHooks.fetchModeClaimComponent(toClaim))
                         .thenAccept(enterClaimComponent -> futureExitClaimComponent
                                 .thenAccept(exitClaimComponent ->
                                         p.sendMessage(
@@ -106,6 +107,7 @@ public class PlayerMoveListener implements Listener {
                                         )));
                 data.currentClaim = toClaim;
             }
+            ModeHooks.handleModeClaimMove(p, data, location);
             // Claims end
 
             // ServerWarping start
@@ -124,6 +126,7 @@ public class PlayerMoveListener implements Listener {
             handleTimerCancel(data, p);
         }
         // Logout end
+        ModeHooks.handleModeMoveEnd(p, data);
     }
     CompletableFuture<Component> fetchArenaComponent(Integer postgresInteger) {
         return fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM get_arena_data(?)", new Object[]{postgresInteger})

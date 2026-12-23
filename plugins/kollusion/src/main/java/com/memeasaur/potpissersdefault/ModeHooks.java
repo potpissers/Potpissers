@@ -46,6 +46,22 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.CraftingInventory;
 import java.util.HashMap;
 import java.util.Map;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Location;
+import org.bukkit.FireworkEffect;
+import org.bukkit.entity.Firework;
+import org.bukkit.event.entity.EntityShootBowEvent;
+import org.bukkit.inventory.meta.FireworkMeta;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
+import org.bukkit.event.entity.EntityExhaustionEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KOLLUSION_EXHAUSTION_NOISE_EXEMPT_REASONS;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
+import org.bukkit.event.entity.EntityPotionEffectEvent;
+import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -190,5 +206,69 @@ public class ModeHooks {
         if (kollusionRepairEnchants != null)
             result.addEnchantments(kollusionRepairEnchants);
         // Kollusion end
+    }
+    public static CompletableFuture<Component> fetchModeClaimComponent(Object claim) {
+        return null;
+    }
+    public static void handleModeClaimMove(Player p, PlayerData data, Location location) {
+    }
+    public static void handleModeMoveEnd(Player p, PlayerData data) {
+    }
+    public static void handleModeProjectile(EntityShootBowEvent e) {
+        switch (e.getProjectile().getType()) {
+            // Kollusion start
+            case FIREWORK_ROCKET -> {
+                Firework firework = (Firework) e.getProjectile();
+                FireworkMeta fireworkMeta = firework.getFireworkMeta();
+                fireworkMeta.addEffects(List.of(
+                        FireworkEffect.builder().build(),
+                        FireworkEffect.builder().build(),
+                        FireworkEffect.builder().build(),
+                        FireworkEffect.builder().build(),
+                        FireworkEffect.builder().build(),
+                        FireworkEffect.builder().build(),
+                        FireworkEffect.builder().build()
+                ));
+                firework.setFireworkMeta(fireworkMeta);
+            }
+            // Kollusion end
+        }
+    }
+    public static void handleModeShootBow(EntityShootBowEvent e, Player p) {
+    }
+    public static void handleModeExhaustion(EntityExhaustionEvent e, Player p, PlayerData data) {
+        // Kollusion start
+        if (e.getExhaustionReason().equals(EntityExhaustionEvent.ExhaustionReason.REGEN)) {
+            e.setCancelled(true);
+            return;
+        }
+        float exhaustion = e.getExhaustion();
+        if (data.hydrationExhaustion > exhaustion)
+            data.hydrationExhaustion -= exhaustion;
+        else if (p.getLevel() > 0) {
+            data.hydrationExhaustion = data.hydrationExhaustion - exhaustion + 10;
+            p.setLevel(p.getLevel() - 1);
+        } else {
+            if (!data.currentClaim.equals(SPAWN_CLAIM)) {
+                p.damage(1);
+                p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 80, 3));
+                p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 80, 0));
+                p.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, 80, 0));
+                p.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 80, 0));
+            }
+            p.sendMessage(getDangerComponent("your thirst is killing you, you need water"));
+        }
+
+        if (!KOLLUSION_EXHAUSTION_NOISE_EXEMPT_REASONS.contains(e.getExhaustionReason())) {
+            p.setExp(e.getExhaustion());
+            for (LivingEntity entity : p.getLocation().getNearbyLivingEntities(35)) {
+                if (entity instanceof Mob mob && mob.getTarget() == null)
+                    mob.setTarget(p);
+            }
+        }
+        // Kollusion end
+    }
+    public static boolean handleModePotionEffect(EntityPotionEffectEvent e, Player p, PotionEffect potionEffect, PotionEffectType potionEffectType, EntityPotionEffectEvent.Cause cause) {
+        return false;
     }
 }

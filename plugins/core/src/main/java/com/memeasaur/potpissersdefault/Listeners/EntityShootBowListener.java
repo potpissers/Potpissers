@@ -13,6 +13,7 @@ import static com.memeasaur.potpissersdefault.Listeners.PlayerInteractListener.d
 import static com.memeasaur.potpissersdefault.PotpissersDefault.plugin;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.powerLimit;
 import static org.bukkit.enchantments.Enchantment.POWER;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class EntityShootBowListener implements Listener {
     @EventHandler
@@ -40,12 +41,14 @@ public class EntityShootBowListener implements Listener {
                         }.runTaskTimer(plugin, 3L, 1L);
                     }
                 }
+                default -> ModeHooks.handleModeProjectile(e);
             }
 //            if (aa instanceof Arrow arrow
 //                    && (!isLowForce || debuffEffects.contains(arrow.getBasePotionType()))) {
 //                handleTippedArrow(arrow, data, p, e, plugin);
 //            }
 //            handleKnockbackArrow(aa, data, e, p, plugin);
+            ModeHooks.handleModeShootBow(e, p);
         }
     }
 }

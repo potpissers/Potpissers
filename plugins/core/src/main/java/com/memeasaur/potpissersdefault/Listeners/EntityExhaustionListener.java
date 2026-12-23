@@ -8,6 +8,7 @@ import org.bukkit.event.entity.EntityExhaustionEvent;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class EntityExhaustionListener implements Listener {
     @EventHandler
@@ -20,5 +21,6 @@ public class EntityExhaustionListener implements Listener {
             e.setCancelled(true);
             return;
         }
+        ModeHooks.handleModeExhaustion(e, p, data);
     }
 }
