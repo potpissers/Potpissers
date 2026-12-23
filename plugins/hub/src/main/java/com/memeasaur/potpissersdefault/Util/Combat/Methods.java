@@ -24,7 +24,7 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 
 import java.util.function.Supplier;
 
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KNOCKBACK_CD;
+import static com.memeasaur.potpissersdefault.ModeConstants.KNOCKBACK_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
 

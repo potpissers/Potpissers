@@ -50,6 +50,7 @@ import static org.bukkit.enchantments.Enchantment.SHARPNESS;
 import static org.bukkit.potion.PotionEffectType.STRENGTH;
 import static org.bukkit.potion.PotionEffectType.WEAKNESS;
 import static org.bukkit.potion.PotionEffectType.*;
+import static com.memeasaur.potpissersdefault.ModeConstants.KNOCKBACK_CD;
 
 public class EntityDamageByEntityListener implements Listener {
     @EventHandler

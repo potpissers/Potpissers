@@ -20,7 +20,7 @@ import org.bukkit.util.Vector;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Item.Constants.KEY_GRAPPLE;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_TAG;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.GRAPPLE_CD;
+import static com.memeasaur.potpissersdefault.ModeConstants.GRAPPLE_CD;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleAirborneSpammableMovementCd;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;

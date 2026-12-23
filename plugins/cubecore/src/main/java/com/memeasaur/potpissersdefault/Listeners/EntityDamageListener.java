@@ -31,7 +31,7 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.isMobDamageImmun
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.getLocationString;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.OPPLE_CD;
+import static com.memeasaur.potpissersdefault.ModeConstants.OPPLE_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleTimerCancel;
 import static org.bukkit.enchantments.Enchantment.PROTECTION;

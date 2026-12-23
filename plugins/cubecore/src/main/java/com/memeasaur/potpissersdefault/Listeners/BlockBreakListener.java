@@ -32,7 +32,7 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CROWBAR_ITEM;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_SUBCLAIM;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.getCubecoreLootingModifier;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_CUBECORE_SPAWNER;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_CUBECORE_SPAWNER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;

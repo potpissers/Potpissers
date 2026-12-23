@@ -24,7 +24,7 @@ import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.LEGE
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.getKollusionGlassBottle;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.getKollusionSmallBag;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KNOCKBACK_CD;
+import static com.memeasaur.potpissersdefault.ModeConstants.KNOCKBACK_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 
 public class Constants {

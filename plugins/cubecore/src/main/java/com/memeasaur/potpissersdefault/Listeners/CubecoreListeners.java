@@ -45,7 +45,7 @@ import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.*;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.handleBardEffectHold;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.*;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.GRAPPLE_CD;
+import static com.memeasaur.potpissersdefault.ModeConstants.GRAPPLE_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.getCombatGlow;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;

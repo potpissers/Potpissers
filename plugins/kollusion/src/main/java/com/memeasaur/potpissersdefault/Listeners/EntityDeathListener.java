@@ -22,7 +22,7 @@ import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGG
 import static com.memeasaur.potpissersdefault.Classes.LootTableType.GIANT;
 import static com.memeasaur.potpissersdefault.Listeners.PlayerDeathListener.handlePlayerDeath;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.TOTEM_CD;
+import static com.memeasaur.potpissersdefault.ModeConstants.TOTEM_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.getLootTableLoot;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.*;

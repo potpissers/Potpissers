@@ -20,7 +20,7 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.DEBUFF_EFFECTS;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.NOT_NERFED_SPLASH_EFFECTS;
+import static com.memeasaur.potpissersdefault.ModeConstants.NOT_NERFED_SPLASH_EFFECTS;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Collections.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_TAG;

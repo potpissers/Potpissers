@@ -22,14 +22,14 @@ import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNon
 import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.Listeners.PlayerDeathListener.handlePlayerDeath;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.TOTEM_CD;
+import static com.memeasaur.potpissersdefault.ModeConstants.TOTEM_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.PROTECTED_WARZONE_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.*;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.TOTEM_CD;
+import static com.memeasaur.potpissersdefault.ModeConstants.TOTEM_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
 

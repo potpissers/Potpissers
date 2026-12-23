@@ -64,6 +64,7 @@ import static org.bukkit.potion.PotionEffectType.STRENGTH;
 import static org.bukkit.potion.PotionEffectType.WEAKNESS;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.doTotemDisable;
 import static org.bukkit.potion.PotionEffectType.*;
+import static com.memeasaur.potpissersdefault.ModeConstants.KNOCKBACK_CD;
 
 public class EntityDamageByEntityListener implements Listener {
     @EventHandler

@@ -22,6 +22,7 @@ import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.ModeConstants.GRAPPLE_CD;
 
 public class PlayerLaunchProjectileListener implements Listener {
     @EventHandler
