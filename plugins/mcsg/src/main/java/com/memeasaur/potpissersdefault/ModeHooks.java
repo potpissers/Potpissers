@@ -3,6 +3,7 @@ package com.memeasaur.potpissersdefault;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -19,7 +20,8 @@ public class ModeHooks {
     }
     public static void handleModeKillReward(Player p) {
         // Mcsg start
-        if (p.getLastDamageCause() != null && p.getLastDamageCause().getDamageSource() instanceof Player p1) {
+        if (p.getGameMode() != GameMode.SPECTATOR // duel deaths are spectators by now
+                && p.getLastDamageCause() != null && p.getLastDamageCause().getDamageSource().getCausingEntity() instanceof Player p1 && p1 != p) {
             p1.addPotionEffect(MCSG_REGEN);
             p1.getInventory().addItem(new ItemStack(Material.GOLDEN_APPLE));
             p1.getInventory().addItem(new ItemStack(Material.ARROW, 8));
