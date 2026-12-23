@@ -119,6 +119,28 @@ import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 import org.bukkit.potion.PotionType;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.DEBUFF_EFFECTS;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Collections.*;
+import org.bukkit.event.block.BlockPlaceEvent;
+import static com.memeasaur.potpissersdefault.ModeConstants.PLACELESS_CLAIMS;
+import com.memeasaur.potpissersdefault.ModeHooks;
+import org.bukkit.event.block.BlockBreakEvent;
+import static com.memeasaur.potpissersdefault.ModeConstants.ROAD_CLAIMS;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.block.CreatureSpawner;
+import org.bukkit.block.sign.Side;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.ExperienceOrb;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_SUBCLAIM;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.getCubecoreLootingModifier;
+import static com.memeasaur.potpissersdefault.ModeConstants.KEY_CUBECORE_SPAWNER;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;
+import org.bukkit.event.entity.EntityDamageEvent;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.*;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.doTotemDisable;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.ModeConstants.OPPLE_CD;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -933,5 +955,187 @@ public class ModeHooks {
                 }
             }
         // Cubecore end
+    }
+    public static boolean handleModeBlockPlaceDenied(BlockPlaceEvent e, Block block, Object blockClaim) {
+        // Cubecore start
+        if (capZones.containsKey(new LocationCoordinate(block)) || blockClaim.equals(OVERWORLD_ROAD_CLAIM)) {
+            e.setCancelled(true);
+            return true;
+        } // TODO ? zero blocks placed here, shulker blocks placed in placeless_claims, event_placable blocks placed in foreign claims
+        // Cubecore end
+        return false;
+    }
+    public static int getModeClaimTimer(Material blockType) {
+        return CLAIM_BLOCK_TIMER;
+    }
+    public static boolean isModePlacelessClaim(Object blockClaim) {
+        return blockClaim instanceof String && PLACELESS_CLAIMS.contains(blockClaim); // Cubecore
+    }
+    public static boolean handleModeForeignClaimPlace(BlockPlaceEvent e, Player p, Object blockClaim) {
+        PlayerData data = playerDataCache.get(p);
+        if (blockClaim instanceof UUID factionUUID &&
+                (!(data.playerFightTracker instanceof PlayerFightTracker playerFightTracker) || !(playerFightTracker.statTracker instanceof FightTracker fightTracker) || !ModeHooks.fightPartiesContains(fightTracker, factionUUID))) {
+            e.setCancelled(true);
+            return true;
+        }
+        return false;
+    }
+    public static void handleModeSurvivalPlaced(Block block) {
+        // Cubecore start
+        if (block.getType().equals(Material.ANCIENT_DEBRIS))
+            chatOres.add(block);
+        // Cubecore end
+    }
+    public static void handleModeBlockPlaced(BlockPlaceEvent e) {
+    }
+    public static void handleModeRoadDrops(BlockBreakEvent e, Object blockClaim) {
+        // Cubecore start
+        if (blockClaim instanceof String string && ROAD_CLAIMS.contains(string))
+            e.setDropItems(false);
+        // Cubecore end
+    }
+    public static boolean handleModeClaimBreakDenied(BlockBreakEvent e, Player p, Block block, Material blockType) {
+        e.setCancelled(true);
+        return true;
+    }
+    public static void handleModeClaimRebreak(BlockBreakEvent e, Block block) {
+    }
+    public static void handleModeBlockBroken(BlockBreakEvent e, Player p, Block block, Object blockClaim) {
+        // Cubecore start
+        if (block instanceof Sign sign && sign.getPersistentDataContainer().get(KEY_SUBCLAIM, PersistentDataType.STRING) instanceof String factionUUIDString && UUID.fromString(factionUUIDString).equals(blockClaim)) {
+            switch (PlainTextComponentSerializer.plainText().serialize(sign.getSide(Side.FRONT).line(0))) {
+                case "[Subclaim]" -> {
+
+                }
+            }
+            e.setCancelled(true);
+            return; // TODO officer+
+        }
+        switch (block.getType()) {
+            case DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE -> {
+                Integer broadCastedAmount = !chatOres.contains(block) && p.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.SILK_TOUCH) == 0
+                        ? handleOreBroadcastGetAmount(p, block)
+                        : null;
+
+                if (!p.getInventory().getItemInMainHand().getEnchantments().containsKey(Enchantment.SILK_TOUCH)) {
+                    PlayerData data = playerDataCache.get(p);
+                    UUID factionUUID = data.getNullableFaction() instanceof FactionData factionData ? factionData.uuid : null;
+                    fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM handle_diamond_ores_mined_upsert_return_results(?, ?, ?, ?)", new Object[]{data.uuid, POSTGRESQL_SERVER_ID, 1, factionUUID})
+                            .thenAccept(dict -> {
+                                data.diamondsMinedCache = (int) dict.get("user_diamonds_mined");
+                                if (broadCastedAmount != null) {
+                                    p.sendMessage(getConsoleComponent("current diamonds mined: ~" + (data.diamondsMinedCache - 1 + broadCastedAmount)));
+                                    if (factionUUID != null)
+                                        executeNetworkPartyMessage(factionUUID, fetchNonnullPartyName(factionUUID), getConsoleComponent("current diamonds mined: ~" + ((Integer) dict.get("faction_diamonds_mined") - 1 + broadCastedAmount)));
+                                }
+                            });
+                }
+//                    else //TODO hey
+
+            }
+            case EMERALD_ORE, DEEPSLATE_EMERALD_ORE -> {
+                if (!chatOres.contains(block) && p.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.SILK_TOUCH) == 0)
+                    handleOreBroadcastGetAmount(p, block);
+            }
+            case ANCIENT_DEBRIS -> { // TODO -> track stats, has to be done by tracking furnace
+                if (!chatOres.contains(block))
+                    handleOreBroadcastGetAmount(p, block);
+            }
+
+            case SPAWNER -> {
+                if (block.getWorld().getName().equals("world")) {
+
+                    CreatureSpawner creatureSpawner = (CreatureSpawner) block.getState();
+
+                    if (p.getInventory().getItemInMainHand().getPersistentDataContainer().has(KEY_CROWBAR_ITEM)) {
+
+                        p.getInventory().getItemInMainHand().damage(1000, p);
+
+                        ItemStack spawner = new ItemStack(Material.SPAWNER);
+
+                        String spawnerEggName = creatureSpawner.getSpawnedType().name() + "_SPAWN_EGG";
+                        ItemStack spawnerEgg = new ItemStack(Material.getMaterial(spawnerEggName));
+
+                        block.getWorld().dropItemNaturally(block.getLocation(), spawner);
+                        block.getWorld().dropItemNaturally(block.getLocation(), spawnerEgg);
+                    }
+                    else {
+                        e.setCancelled(true);
+
+                        if (creatureSpawner.getPersistentDataContainer().has(KEY_CUBECORE_SPAWNER))
+                            p.sendMessage(getFocusComponent("spawner inactive. will not be functional or breakable unless claimed"));
+                        else if (!blockClaim.equals(WARZONE_CLAIM)) {
+                            ExperienceOrb experienceOrb = (ExperienceOrb) creatureSpawner.getWorld().spawnEntity(creatureSpawner.getLocation(), EntityType.EXPERIENCE_ORB);
+                            experienceOrb.setExperience(e.getExpToDrop());
+                            creatureSpawner.getPersistentDataContainer().set(KEY_CUBECORE_SPAWNER, PersistentDataType.BOOLEAN, Boolean.TRUE);
+                            creatureSpawner.update();
+                        }
+
+                        return;
+                    }
+                }
+            }
+        }
+
+        int fortuneLevel = p.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.FORTUNE);
+        if (fortuneLevel != 0)
+            e.setExpToDrop(e.getExpToDrop() * getCubecoreLootingModifier(fortuneLevel));
+        // Cubecore end
+    }
+    private static int floodFill(Block block, Material blockType) {
+        if (block == null || !block.getType().equals(blockType) || chatOres.contains(block))
+            return 0;
+
+        chatOres.add(block);
+        int count = 1;
+
+        count += floodFill(block.getRelative(BlockFace.NORTH), blockType);
+        count += floodFill(block.getRelative(BlockFace.SOUTH), blockType);
+        count += floodFill(block.getRelative(BlockFace.EAST), blockType);
+        count += floodFill(block.getRelative(BlockFace.WEST), blockType);
+        count += floodFill(block.getRelative(BlockFace.UP), blockType);
+        count += floodFill(block.getRelative(BlockFace.DOWN), blockType);
+        count += floodFill(block.getRelative(BlockFace.NORTH_EAST), blockType);
+        count += floodFill(block.getRelative(BlockFace.NORTH_WEST), blockType);
+        count += floodFill(block.getRelative(BlockFace.SOUTH_EAST), blockType);
+        count += floodFill(block.getRelative(BlockFace.SOUTH_WEST), blockType);
+        // TODO this doesn't get up-north-east etc
+
+        return count;
+    }
+    private static int handleOreBroadcastGetAmount(Player p, Block block) {
+        Material blockType = block.getType();
+
+        int oresFound = floodFill(block, blockType);
+        Bukkit.broadcast(getConsoleComponent(p.getName() + " has found " + oresFound + " " + blockType));
+        return oresFound;
+    }
+    public static void handleModeStomp(EntityDamageEvent e) {
+    }
+    public static void handleModePlayerDamaged(EntityDamageEvent e, Player p, PlayerData data) {
+        // Cubecore start
+        if (data.isPlayerAttackAirborne && e.getCause().equals(EntityDamageEvent.DamageCause.FALL))
+            doTotemDisable(p, e.getFinalDamage());
+        // Cubecore end
+    }
+    public static boolean isModeLoggerGappleReady(LoggerData piglinData) {
+        return piglinData.playerData.gappleTimer.timer == 0; // Cubecore
+    }
+    public static void handleModeLoggerGapple(LoggerData piglinData) {
+        PlayerData data = piglinData.playerData;
+        // Cubecore start
+        handleScoreboardTimer(data.gappleTimer, GAPPLE_CD, data, data.uuid, data.sqliteId);
+        // Cubecore end
+    }
+    public static boolean isModeLoggerOppleReady(LoggerData piglinData) {
+        return piglinData.playerData.oppleTimer.timer == 0; // Cubecore
+    }
+    public static void handleModeLoggerOpple(LoggerData piglinData) {
+        PlayerData data = piglinData.playerData;
+        // Cubecore start
+        handleScoreboardTimer(data.oppleTimer, OPPLE_CD, data, data.uuid, data.sqliteId);
+        // Cubecore end
+    }
+    public static void handleModeEntityDamage(EntityDamageEvent e) {
     }
 }

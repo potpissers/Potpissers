@@ -48,6 +48,11 @@ import org.bukkit.block.Sign;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.Material;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import com.memeasaur.potpissersdefault.Classes.LoggerData;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -170,5 +175,47 @@ public class ModeHooks {
     public static void handleModeDropItem(PlayerDropItemEvent e) {
     }
     public static void handleModeLingering(AreaEffectCloudApplyEvent e, Player p) {
+    }
+    public static boolean handleModeBlockPlaceDenied(BlockPlaceEvent e, Block block, Object blockClaim) {
+        return false;
+    }
+    public static int getModeClaimTimer(Material blockType) {
+        return CLAIM_BLOCK_TIMER;
+    }
+    public static boolean isModePlacelessClaim(Object blockClaim) {
+        return blockClaim.equals(SPAWN_CLAIM);
+    }
+    public static boolean handleModeForeignClaimPlace(BlockPlaceEvent e, Player p, Object blockClaim) {
+        return false;
+    }
+    public static void handleModeSurvivalPlaced(Block block) {
+    }
+    public static void handleModeBlockPlaced(BlockPlaceEvent e) {
+    }
+    public static void handleModeRoadDrops(BlockBreakEvent e, Object blockClaim) {
+    }
+    public static boolean handleModeClaimBreakDenied(BlockBreakEvent e, Player p, Block block, Material blockType) {
+        e.setCancelled(true);
+        return true;
+    }
+    public static void handleModeClaimRebreak(BlockBreakEvent e, Block block) {
+    }
+    public static void handleModeBlockBroken(BlockBreakEvent e, Player p, Block block, Object blockClaim) {
+    }
+    public static void handleModeStomp(EntityDamageEvent e) {
+    }
+    public static void handleModePlayerDamaged(EntityDamageEvent e, Player p, PlayerData data) {
+    }
+    public static boolean isModeLoggerGappleReady(LoggerData piglinData) {
+        return true;
+    }
+    public static void handleModeLoggerGapple(LoggerData piglinData) {
+    }
+    public static boolean isModeLoggerOppleReady(LoggerData piglinData) {
+        return true;
+    }
+    public static void handleModeLoggerOpple(LoggerData piglinData) {
+    }
+    public static void handleModeEntityDamage(EntityDamageEvent e) {
     }
 }

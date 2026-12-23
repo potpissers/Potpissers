@@ -14,6 +14,8 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 import static com.memeasaur.potpissersdefault.ModeConstants.EVENT_PLACEABLE_BLOCKS;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class BlockPlaceListener implements Listener {
     @EventHandler
@@ -22,16 +24,20 @@ public class BlockPlaceListener implements Listener {
         if (!p.getGameMode().isInvulnerable()) {
             Block block = e.getBlockPlaced();
             Object blockClaim = getClaim(new ClaimCoordinate(block));
-            if (isUnbreakableClaim(blockClaim)) {
+            if (ModeHooks.handleModeBlockPlaceDenied(e, block, blockClaim))
+                return;
+            if (isUnbreakableClaim(blockClaim, playerDataCache.get(p))) { // Cubecore
                 Material blockType = block.getType();
-                int timerDuration = CLAIM_BLOCK_TIMER;
-                if (blockClaim.equals(SPAWN_CLAIM)) {
+                int timerDuration = ModeHooks.getModeClaimTimer(blockType);
+                if (ModeHooks.isModePlacelessClaim(blockClaim)) {
                     if (!SHULKER_BOXES.contains(blockType)) {
                         e.setCancelled(true);
                         return;
                     } else
                         handleClaimBlockTask(block, timerDuration, Material.AIR);
                 } else {
+                    if (ModeHooks.handleModeForeignClaimPlace(e, p, blockClaim))
+                        return;
                     if (!EVENT_PLACEABLE_BLOCKS.contains(blockType) &&
                             (!EVENT_NON_COMBAT_PLACEABLE_BLOCKS.contains(blockType) || playerDataCache.get(p).combatTag != 0)) {
                         e.setCancelled(true);
@@ -42,7 +48,9 @@ public class BlockPlaceListener implements Listener {
                         handleClaimBlockTask(block, timerDuration, Material.AIR);
                 }
             }
+            ModeHooks.handleModeSurvivalPlaced(block);
 
         }
+        ModeHooks.handleModeBlockPlaced(e);
     }
 }

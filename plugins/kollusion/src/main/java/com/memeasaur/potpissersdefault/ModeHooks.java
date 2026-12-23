@@ -80,6 +80,15 @@ import org.bukkit.Material;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionShulkers;
 import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.persistence.PersistentDataType;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.getSmallBagGlass;
+import org.bukkit.event.block.BlockBreakEvent;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.*;
+import org.bukkit.event.entity.EntityDamageEvent;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
+import com.memeasaur.potpissersdefault.Classes.LoggerData;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_GIANT;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -352,5 +361,114 @@ public class ModeHooks {
         // Kollusion end
     }
     public static void handleModeLingering(AreaEffectCloudApplyEvent e, Player p) {
+    }
+    public static boolean handleModeBlockPlaceDenied(BlockPlaceEvent e, Block block, Object blockClaim) {
+        return false;
+    }
+    public static int getModeClaimTimer(Material blockType) {
+        return blockType.equals(Material.OAK_BUTTON) ? 30 : CLAIM_BLOCK_TIMER; // Kollusion
+    }
+    public static boolean isModePlacelessClaim(Object blockClaim) {
+        return blockClaim.equals(SPAWN_CLAIM);
+    }
+    public static boolean handleModeForeignClaimPlace(BlockPlaceEvent e, Player p, Object blockClaim) {
+        return false;
+    }
+    public static void handleModeSurvivalPlaced(Block block) {
+    }
+    public static void handleModeBlockPlaced(BlockPlaceEvent e) {
+        // Kollusion start
+        if (e.getItemInHand().getPersistentDataContainer().has(KEY_KOLLUSION_SMALL_BAG)) {
+            ShulkerBox shulkerBox = (ShulkerBox) e.getBlockPlaced().getState();
+            shulkerBox.getPersistentDataContainer().set(KEY_KOLLUSION_SMALL_BAG, PersistentDataType.BOOLEAN, Boolean.TRUE);
+            shulkerBox.update();
+
+            Inventory inventory = shulkerBox.getInventory();
+//            inventory.setContents();
+            for (int i = 0 ; i < 9 ; i++)
+                inventory.setItem(i, getSmallBagGlass());
+            for (int i = 18; i < 27; i++)
+                inventory.setItem(i, getSmallBagGlass());
+        }
+        // Kollusion end
+    }
+    public static void handleModeRoadDrops(BlockBreakEvent e, Object blockClaim) {
+    }
+    public static boolean handleModeClaimBreakDenied(BlockBreakEvent e, Player p, Block block, Material blockType) {
+        // Kollusion start
+        if (KOLLUSION_HOE_NON_GROWING_BLOCKS.contains(blockType) && p.getInventory().getItemInMainHand().getType().name().contains("HOE")) {
+            handleClaimBlockTask(block, CLAIM_BLOCK_TIMER, blockType);
+        }
+        // Kollusion end
+        else if (!KOLLUSION_HOE_GROWING_BLOCKS.contains(blockType) || !p.getInventory().getItemInMainHand().getType().name().contains("HOE")) { // Kollusion
+            e.setCancelled(true);
+            return true;
+        }
+        return false;
+    }
+    public static void handleModeClaimRebreak(BlockBreakEvent e, Block block) {
+        // Kollusion start
+        if (block.getType().equals(Material.OAK_BUTTON))
+            e.setDropItems(false);
+        // Kollusion end
+    }
+    public static void handleModeBlockBroken(BlockBreakEvent e, Player p, Block block, Object blockClaim) {
+        // Kollusion start
+        if (block.getState() instanceof ShulkerBox shulkerBox && shulkerBox.getPersistentDataContainer().has(KEY_KOLLUSION_SMALL_BAG)) {
+            Inventory inventory = shulkerBox.getInventory();
+//            inventory.setContents();
+            for (int i = 0; i < 9; i++)
+                inventory.setItem(i, null);
+            for (int i = 18; i < 27; i++)
+                inventory.setItem(i, null); // TODO math instead
+        }
+        // Kollusion end
+    }
+    public static void handleModeStomp(EntityDamageEvent e) {
+        // Kollusion start
+        if (giantStomp != null) {
+            if (e.getEntity() instanceof Player p) {
+                if (!giantStomp.contains(p)) {
+                    double originalDamage = e.getDamage();
+                    double stompDamage = Math.min(originalDamage / 2.25F, 10 + RANDOM.nextInt(3));
+                    p.setHealth(Math.max(p.getHealth() - stompDamage, 0));
+                    giantStomp.add(p);
+                }
+            }
+            e.setDamage(0);
+        }
+        // Kollusion end
+    }
+    public static void handleModePlayerDamaged(EntityDamageEvent e, Player p, PlayerData data) {
+        // Kollusion start
+        if (grenadeExplosion != null) {
+            p.setHealth(Math.max(p.getHealth() - Math.min(e.getDamage() / 2.25F, 5), 0));
+            e.setDamage(0);
+            p.setKiller(grenadeExplosion);
+        }
+        // Kollusion end
+    }
+    public static boolean isModeLoggerGappleReady(LoggerData piglinData) {
+        return true;
+    }
+    public static void handleModeLoggerGapple(LoggerData piglinData) {
+    }
+    public static boolean isModeLoggerOppleReady(LoggerData piglinData) {
+        return true;
+    }
+    public static void handleModeLoggerOpple(LoggerData piglinData) {
+    }
+    public static void handleModeEntityDamage(EntityDamageEvent e) {
+        switch (e.getEntity().getType()) {
+            // Kollusion start
+            case ZOMBIE -> {
+                if (e.getEntity().getPersistentDataContainer().has(KEY_KOLLUSION_GIANT))
+                    if (!(e.getDamageSource().getCausingEntity() instanceof Player)) {
+                    e.setCancelled(true);
+                    return;
+                }
+            }
+            // Kollusion end
+        }
     }
 }
