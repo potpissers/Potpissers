@@ -18,15 +18,18 @@ Both are Bash scripts (on Windows, run them from Git Bash). Build first with `./
 
 | File | What it is |
 |---|---|
-| `jars/vanilla.jar` | Minecraft 1.21.4 server (Paper or a fork), for hub |
+| `jars/vanilla.jar` | Minecraft 1.21.4 server (Purpur or another Paper fork), for hub |
 | `jars/combatrevert.jar` | The same, for cubecore and HCF |
 | `jars/combatrevertminez.jar` | The same, for kollusion and MineZ |
 | `jars/velocity.jar` | Velocity 3.4 |
 | `jars/plugins/ViaVersion*.jar` | ViaVersion, used by hub, cubecore and kollusion only |
 | `jars/plugins/` GrimAC, LightAntiCheat, FastAsyncWorldEdit | Their configs are in `shared/`. To start without them, set `ALLOW_MISSING_PLUGINS=true` |
 
-The original server jars are not in this repository. Plain [Paper](https://papermc.io/downloads) 1.21.4 runs the
-plugins, without whatever those builds changed.
+The original server jars are not in this repository; they are builds of [Purpur](https://purpurmc.org) 1.21.4.
+Plain Purpur 1.21.4 should run the plugins, without whatever those builds changed.
+
+ViaRewind and ViaBackwards also go in `jars/plugins/`, and reach the same three modes as ViaVersion. To use the
+LabyMod plugin, copy `plugins/labymod/build/libs/CubecoreLaby-1.0-SNAPSHOT.jar` there too.
 
 Every start replaces `run/<mode>/`'s configs and the jars in its `plugins/` folder, so change `shared/` and `jars/`,
 not the run folder. A config that is not in `shared/` is left alone, as are worlds and player data.
