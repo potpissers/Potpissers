@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault;
 
+import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import com.memeasaur.potpissersdefault.Commands.Party.PartyCommands;
 import com.memeasaur.potpissersdefault.Classes.*;
 import net.kyori.adventure.text.Component;
@@ -799,6 +800,7 @@ public class ModeHooks {
         // Cubecore end
     }
     public static void handleModeRespawn(PlayerRespawnEvent e) {
+        VariantHooks.handleVariantRespawn(e);
     }
     public static boolean handleModeReelIn(FishHook hook, PlayerFishEvent e, Player p) {
         // Cubecore start
@@ -1462,7 +1464,7 @@ public class ModeHooks {
             p.sendMessage(getDangerComponent("cancelled (cooldown)"));
         }
     }
-    public static void handleModeEntityDeathStart(EntityDeathEvent e) {
+    public static boolean handleModeEntityDeathStart(EntityDeathEvent e) {
         // Cubecore start
         EntityDamageEvent entityDamageEvent = e.getEntity().getLastDamageCause();
         if (entityDamageEvent != null && entityDamageEvent.getDamageSource().getCausingEntity() instanceof Player p) {
@@ -1479,8 +1481,20 @@ public class ModeHooks {
                     p.sendMessage(getDangerComponent("enderman looting drops disabled in outer end"));
                 }
             }
+            if (VariantHooks.handleVariantDeathStart(e, p, claim))
+                return true;
         }
         // Cubecore end
+        return false;
+    }
+    public static boolean handleModeAttackProtected(EntityDamageByEntityEvent e, Player p, PlayerData data, PlayerData data1) {
+        return VariantHooks.handleVariantAttackProtected(e, p, data, data1);
+    }
+    public static void handleModePickup(PlayerAttemptPickupItemEvent e) {
+        VariantHooks.handleVariantPickup(e);
+    }
+    public static boolean isModeWarpsDisabled() {
+        return false;
     }
     public static boolean isModeLoggerTotemReady(LoggerData loggerData) {
         return loggerData.playerData.totemTimer.timer == 0; // Cubecore
@@ -2433,5 +2447,7 @@ public class ModeHooks {
         doCubecoreRecipes();
 
         // Cubecore end
+
+        VariantHooks.onEnableVariantExtras(plugin, cubecoreCommands, cubecoreOpCommands);
     }
 }

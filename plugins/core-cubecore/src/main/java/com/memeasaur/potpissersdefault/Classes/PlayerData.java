@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Classes;
 
+import com.memeasaur.potpissersdefault.VariantHooks;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -51,7 +52,7 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.fetc
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
 import static com.memeasaur.potpissersdefault.ModeConstants.UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
 
-public class PlayerData extends AbstractData {
+public class PlayerData extends VariantPlayerData {
     public final Integer sqliteId; // TODO -> refactor ALL_CAPS
     public boolean frozen;
 
@@ -330,6 +331,8 @@ public class PlayerData extends AbstractData {
         this.fatigueTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_FATIGUE, (Integer) resultDict.get("fatigue_cd"), null, this, uuid, sqliteId, Material.CHARCOAL);
         this.fallTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_SLOW_FALLING, (Integer) resultDict.get("fall_cd"), null, this, uuid, sqliteId, Material.RABBIT_FOOT);
         // Cubecore end
+
+        VariantHooks.handleVariantLogin(this, resultDict, p);
 
         SCHEDULER.runTaskLater(plugin, () ->
                 p.sendMessage(getFocusComponent("discord: ").append(Component.text("https://discord.gg/Cqnvktf7EF").clickEvent(ClickEvent.openUrl("https://discord.gg/Cqnvktf7EF")).decorate(TextDecoration.UNDERLINED))

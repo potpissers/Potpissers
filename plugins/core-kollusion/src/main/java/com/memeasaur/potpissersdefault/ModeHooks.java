@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault;
 
+import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import com.memeasaur.potpissersdefault.Commands.Party.PartyCommands;
 import com.memeasaur.potpissersdefault.Classes.AbstractPartyData;
 import com.memeasaur.potpissersdefault.Classes.PlayerData;
@@ -555,7 +556,16 @@ public class ModeHooks {
     }
     public static void handleModeConsume(PlayerItemConsumeEvent e, Player p) {
     }
-    public static void handleModeEntityDeathStart(EntityDeathEvent e) {
+    public static boolean handleModeEntityDeathStart(EntityDeathEvent e) {
+        return false;
+    }
+    public static boolean handleModeAttackProtected(EntityDamageByEntityEvent e, Player p, PlayerData data, PlayerData data1) {
+        return false;
+    }
+    public static void handleModePickup(PlayerAttemptPickupItemEvent e) {
+    }
+    public static boolean isModeWarpsDisabled() {
+        return VariantHooks.isVariantWarpsDisabled();
     }
     public static boolean isModeLoggerTotemReady(LoggerData loggerData) {
         return true;

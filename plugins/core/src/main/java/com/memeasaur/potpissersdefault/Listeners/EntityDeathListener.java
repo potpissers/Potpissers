@@ -27,7 +27,8 @@ import com.memeasaur.potpissersdefault.ModeHooks;
 public class EntityDeathListener implements Listener {
     @EventHandler
     void onEntityDeath(EntityDeathEvent e) {
-        ModeHooks.handleModeEntityDeathStart(e);
+        if (ModeHooks.handleModeEntityDeathStart(e))
+            return;
         if (e.getEntity() instanceof Piglin piglin && piglin.getPersistentDataContainer().has(KEY_PIGLIN_LOGGER)) {
             e.getDrops().clear();
             e.setDroppedExp(0);

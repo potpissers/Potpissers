@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands.Warps;
 
+import com.memeasaur.potpissersdefault.ModeHooks;
 import com.memeasaur.potpissersdefault.Classes.PlayerData;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -17,6 +18,8 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 public class WarpsCommands implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
+        if (ModeHooks.isModeWarpsDisabled())
+            return true;
         if (commandSender instanceof Player p) {
             if (!IS_KIT_SERVER)
                 p.sendMessage("invalid (disabled)");

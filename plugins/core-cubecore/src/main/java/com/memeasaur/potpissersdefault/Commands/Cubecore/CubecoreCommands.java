@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands.Cubecore;
 
+import com.memeasaur.potpissersdefault.VariantHooks;
 import com.memeasaur.potpissersdefault.Classes.*;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -87,6 +88,9 @@ public class CubecoreCommands implements CommandExecutor {
                     if (strings.length > 0)
                         p.sendMessage("?");
                     p.sendMessage(CLASS_ITEMS_LORE_COMPONENT);
+                }
+                default -> {
+                    return VariantHooks.handleVariantCommand(command, p, strings);
                 }
             }
         return false;

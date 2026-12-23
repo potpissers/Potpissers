@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands.Cubecore;
 
+import com.memeasaur.potpissersdefault.VariantHooks;
 import net.kyori.adventure.text.Component;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -277,6 +278,9 @@ public class CubecoreOpCommands implements CommandExecutor {
                 case "simulatekothcapture" -> {
                     handleKothCapture(playerDataCache.get(p), 1, p, null);
                     return true;
+                }
+                default -> {
+                    return VariantHooks.handleVariantOpCommand(command, p, strings);
                 }
             }
         }

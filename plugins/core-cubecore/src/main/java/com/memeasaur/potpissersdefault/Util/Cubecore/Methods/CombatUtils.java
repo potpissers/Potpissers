@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Util.Cubecore.Methods;
 
+import com.memeasaur.potpissersdefault.VariantHooks;
 import com.memeasaur.potpissersdefault.Classes.AbstractPartyData;
 import com.memeasaur.potpissersdefault.Classes.PlayerData;
 import net.kyori.adventure.text.Component;
@@ -68,6 +69,7 @@ public class CombatUtils {
         List<ItemStack> kothLoot = new ArrayList<>();
         for (int i = lootFactor; i > 0; i--) {
             kothLoot.addAll(getLootTableLoot(1, 1, SUPPLY_DROP));
+            VariantHooks.addVariantKothLoot(kothLoot);
         }
 
         Component kothLootComponent = getFocusComponent("loot: ");
