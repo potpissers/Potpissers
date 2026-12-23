@@ -54,14 +54,18 @@ The website needs Go 1.24 or newer:
 
 ## Database code
 
-The plugins and proxy call the database through [jOOQ](https://www.jooq.org). The Java in `database/src/main/java`
-is generated and committed, so building needs neither Docker nor a database. **After changing a migration or
-`servers/shared/semicolon-separated-sqlite.sql`, run this and commit the result** (Bash, Docker running, Java 21):
+The Java and Go code that calls the database is generated and committed, so building needs neither Docker nor a
+database. **After changing a migration, `servers/shared/semicolon-separated-sqlite.sql` or `web/queries.sql`, run this
+and commit the result** (Bash, Docker running, Java 21, Go on `PATH`):
 
     ./supabase/generate-code.sh
 
-It builds a temporary database from the migrations, generates the code and removes the database again. Never edit the
+It builds a temporary database from the migrations, generates both and removes the database again. Never edit the
 generated files.
+
+- The plugins and proxy use [jOOQ](https://www.jooq.org): the generated Java is in `database/src/main/java`.
+- The website uses sqlc: its queries are in `web/queries.sql` and the generated Go is in `web/db/`. With a database
+  that already has the migrations, `web/generate-sql.sh <postgres url>` regenerates the Go alone.
 
 ## Website demo
 

@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
 # Regenerates the typed SQL code. Run it after changing a migration or servers/shared/semicolon-separated-sqlite.sql,
-# and commit the result. Needs Docker and Java 21 (JAVA_HOME); it uses its own temporary database, not the local one.
+# and commit the result. Needs Docker, Java 21 (JAVA_HOME) and Go on PATH; it uses its own temporary database, not the local one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+if [ -f web/generate-sql.sh ] && ! command -v go >/dev/null; then
+    echo "Go is not on PATH: web/generate-sql.sh needs it to regenerate the website's code" >&2
+    exit 1
+fi
 
 image=public.ecr.aws/supabase/postgres:17.12.0.012
 container=potpissers-codegen-$$-$RANDOM

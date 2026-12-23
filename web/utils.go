@@ -1,22 +1,13 @@
 package main
 
 import (
-	"context"
 	"encoding/json"
 	"io"
 	"log"
 	"net/http"
-
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func handleFatalErr(err error) {
-	if err != nil {
-		log.Fatal(err)
-	}
-}
-func handleFatalPgx(_ pgconn.CommandTag, err error) {
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -41,11 +32,12 @@ func getMojangApiUuidRequest(username string) (*http.Response, error) {
 	return http.Get(minecraftUsernameLookupUrl + username)
 }
 
-func getRowsBlocking(query string, bar func(rows pgx.Rows), params ...any) {
-	rows, err := postgresPool.Query(context.Background(), query, params...)
-	handleFatalErr(err)
-	defer rows.Close()
-	bar(rows)
+// required unwraps a column that must not be null. The generated types are all pointers, see queries.sql.
+func required[T any](value *T, name string) T {
+	if value == nil {
+		log.Fatalf("database returned null for %s", name)
+	}
+	return *value
 }
 
 func getFatalRequest(method string, url string, body io.Reader) *http.Request {

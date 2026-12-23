@@ -1,9 +1,10 @@
 package main
 
 import (
+	"context"
 	"time"
 
-	"github.com/jackc/pgx/v5"
+	"Potpissers-web/db"
 )
 
 type ingameMessage struct {
@@ -14,16 +15,22 @@ type ingameMessage struct {
 	Timestamp    time.Time `json:"timestamp"`
 }
 
-var messages = getIngameMessagesQuerySlice("SELECT * FROM get_14_newest_network_messages()")
+var messages = func() []ingameMessage {
+	rows, err := queries.GetNetworkMessages(context.Background())
+	handleFatalErr(err)
+	return toIngameMessages(rows)
+}()
 
-func getIngameMessagesQuerySlice(query string, params ...any) []ingameMessage {
-	var events = []ingameMessage{}
-	getRowsBlocking(query, func(rows pgx.Rows) {
-		var drop ingameMessage
-		handleFatalPgx(pgx.ForEachRow(rows, []any{&drop.Uuid, &drop.Message, &drop.GameModeName, &drop.ServerName, &drop.Timestamp}, func() error {
-			events = append(events, drop)
-			return nil
-		}))
-	}, params...)
-	return events
+func toIngameMessages(rows []db.WebChatHistory) []ingameMessage {
+	var messages = []ingameMessage{}
+	for _, row := range rows {
+		messages = append(messages, ingameMessage{
+			Uuid:         required(row.UserUuid, "chat message user_uuid"),
+			Message:      required(row.Message, "chat message message"),
+			GameModeName: required(row.GameModeName, "chat message game_mode_name"),
+			ServerName:   required(row.ServerName, "chat message server_name"),
+			Timestamp:    required(row.Timestamp, "chat message timestamp"),
+		})
+	}
+	return messages
 }

@@ -1,18 +1,18 @@
 package main
 
 import (
+	"context"
 	"time"
 
-	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgtype"
+	"Potpissers-web/db"
 )
 
 type death struct {
-	GameModeName      string      `json:"game_mode_name"`
-	ServerName        string      `json:"server_name"`
-	VictimUserFightId pgtype.Int4 `json:"victim_user_fight_id"`
-	Timestamp         time.Time   `json:"timestamp"`
-	VictimUuid        string      `json:"victim_uuid"`
+	GameModeName      string    `json:"game_mode_name"`
+	ServerName        string    `json:"server_name"`
+	VictimUserFightId *int32    `json:"victim_user_fight_id"`
+	Timestamp         time.Time `json:"timestamp"`
+	VictimUuid        string    `json:"victim_uuid"`
 	// TODO victim inventory
 	DeathWorldName string  `json:"death_world_name"`
 	DeathX         int     `json:"death_x"`
@@ -24,16 +24,28 @@ type death struct {
 	// TODO killer inventory
 }
 
-var deaths = getDeathsQuerySlice("SELECT * FROM get_12_latest_network_deaths()")
+var deaths = func() []death {
+	rows, err := queries.GetNetworkDeaths(context.Background())
+	handleFatalErr(err)
+	return toDeaths(rows)
+}()
 
-func getDeathsQuerySlice(query string, params ...any) []death {
+func toDeaths(rows []db.GetNetworkDeathsRow) []death {
 	var deaths = []death{}
-	getRowsBlocking(query, func(rows pgx.Rows) {
-		var death death
-		handleFatalPgx(pgx.ForEachRow(rows, []any{&death.GameModeName, &death.ServerName, &death.VictimUserFightId, &death.Timestamp, &death.VictimUuid, nil, &death.DeathWorldName, &death.DeathX, &death.DeathY, &death.DeathZ, &death.DeathMessage, &death.KillerUuid, nil, nil}, func() error {
-			deaths = append(deaths, death)
-			return nil
-		}))
-	}, params...)
+	for _, row := range rows {
+		deaths = append(deaths, death{
+			GameModeName:      required(row.GameModeName, "death game_mode_name"),
+			ServerName:        required(row.Name, "death server name"),
+			VictimUserFightId: row.VictimUserFightID,
+			Timestamp:         required(row.Timestamp, "death timestamp"),
+			VictimUuid:        required(row.VictimUuid, "death victim_uuid"),
+			DeathWorldName:    required(row.DeathWorld, "death death_world"),
+			DeathX:            int(required(row.DeathX, "death death_x")),
+			DeathY:            int(required(row.DeathY, "death death_y")),
+			DeathZ:            int(required(row.DeathZ, "death death_z")),
+			DeathMessage:      required(row.DeathMessage, "death death_message"),
+			KillerUuid:        row.KillerUuid,
+		})
+	}
 	return deaths
 }
