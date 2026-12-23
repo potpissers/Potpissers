@@ -14,7 +14,6 @@ import javax.annotation.Nullable;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.ScoreboardData.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KNOCKBACK_CD;
 import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
@@ -34,12 +33,7 @@ import static com.memeasaur.potpissersdefault.mode.ModeConstants.OPPLE_CD;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.TICK_OPPLE_CD;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.TOTEM_CD;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.TICK_TOTEM_CD;
-import static com.memeasaur.potpissersdefault.Listeners.PlayerItemConsumeListener.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
-
-
-
-
 
 public class CombatMethods {
     // Combat tag start

@@ -5,19 +5,15 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.entity.*;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.messaging.Messenger;
 import org.bukkit.scheduler.BukkitScheduler;
-import java.sql.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.List;
 import java.util.WeakHashMap;
 import com.memeasaur.potpissersdefault.mode.ModeConstants;
 import com.memeasaur.potpissersdefault.mode.ModeInfo;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-
 
 // Server-wide handles, settings and database pools. PotpissersDefault assigns the ones without a value here.
 public class ServerState {

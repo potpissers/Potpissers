@@ -13,8 +13,6 @@ import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Sounds.CLA
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.getBardActiveMaterialMessage;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
 
-
-
 public class Constants {
     public static final BiConsumer<LivingEntity, LivingEntity> BARD_ACTIVE_MELON = (livingEntity, source) -> {
         int currentHealthBoost = livingEntity.getPotionEffect(PotionEffectType.HEALTH_BOOST) instanceof PotionEffect potionEffect ? potionEffect.getAmplifier() + 1 : 0;

@@ -17,7 +17,6 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatTag;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
-
 public class PotionSplashListener implements Listener {
     @EventHandler
     void onSplashPotion (PotionSplashEvent e) {

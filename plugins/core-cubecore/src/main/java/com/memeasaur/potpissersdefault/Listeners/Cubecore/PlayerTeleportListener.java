@@ -6,7 +6,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerTeleportEvent;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.PROTECTED_WARZONE_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
@@ -25,7 +24,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.world.WorldState.privateWarps;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-
 
 public class PlayerTeleportListener implements Listener {
     @EventHandler

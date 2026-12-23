@@ -3,19 +3,14 @@ package com.memeasaur.potpissersdefault.Commands;
 import com.memeasaur.potpissersdefault.chat.ChatPrefix;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
 import java.sql.Types;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.*;
@@ -25,8 +20,6 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Me
 import static com.memeasaur.potpissersdefault.server.ServerState.IS_KIT_SERVER;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.player.LogoutMethods.handleLogoutTeleport;
-
-
 
 public class PotpissersCommands implements CommandExecutor {
     @Override
@@ -122,7 +115,6 @@ public class PotpissersCommands implements CommandExecutor {
             }
         return false;
     }
-
 
     private void handleAbstractRevive(String gameModeName, Player p, UUID revivedOfflinePlayerUuid, int serverId, String commandName, String revivedPlayerName) {
         fetchPgCallOptionalT("{? = CALL handle_insert_revive_return_result_in_cents_if_successful(?, ?, ?, ?, ?)}", Types.INTEGER, new Object[]{gameModeName, p.getUniqueId(), revivedOfflinePlayerUuid, serverId, commandName}, Integer.class)

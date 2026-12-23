@@ -15,7 +15,6 @@ import java.sql.Types;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_PUNISHMENTS_IP_HMAC_KEY;
 import static com.memeasaur.potpissersdefault.Util.Crypto.getHmacBytes;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
@@ -35,8 +34,6 @@ import static com.memeasaur.potpissersdefault.world.WorldState.hubKit;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerLoggerCache;
-
-
 
 public class PlayerJoinListener implements Listener {
     @EventHandler

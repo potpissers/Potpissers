@@ -1,7 +1,6 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
 import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
-import net.kyori.adventure.util.TriState;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -25,7 +24,6 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import static com.memeasaur.potpissersdefault.world.WorldState.grappleHooks;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-
 
 public class PlayerFishListener implements Listener {
     @EventHandler

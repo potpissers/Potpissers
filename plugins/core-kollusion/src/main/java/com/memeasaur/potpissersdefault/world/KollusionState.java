@@ -7,11 +7,8 @@ import org.bukkit.inventory.ItemStack;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import java.sql.*;
 import java.util.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.server.ServerState.MODE_JOIN_MESSAGES;
-
-
 
 // State only kollusion and minez have. PotpissersDefault has what every mode shares.
 public class KollusionState {

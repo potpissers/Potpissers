@@ -3,7 +3,6 @@ package com.memeasaur.potpissersdefault.Commands.Support;
 import java.util.List;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.getOnlinePlayerNamesList;
 
-
 // The parts of /party tab completion that ModeHooks also uses.
 public class PartyCompletes {
     public List<String> handlePartyCompletes(String[] strings) {

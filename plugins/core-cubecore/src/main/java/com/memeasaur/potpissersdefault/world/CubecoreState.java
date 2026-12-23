@@ -7,12 +7,9 @@ import org.bukkit.entity.ThrownPotion;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import java.sql.Types;
 import java.util.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgCallNonnullT;
 import static com.memeasaur.potpissersdefault.server.ServerState.MODE_JOIN_MESSAGES;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
-
-
 
 // State only cubecore and hcf have. PotpissersDefault has what every mode shares.
 public class CubecoreState {

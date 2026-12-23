@@ -6,16 +6,8 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
-import org.bukkit.Server;
-import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.Location;
-import org.bukkit.entity.*;
-import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.plugin.messaging.Messenger;
-import org.bukkit.scheduler.BukkitScheduler;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -23,8 +15,6 @@ import java.sql.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.List;
-import java.util.UUID;
-import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
@@ -57,12 +47,7 @@ import static com.memeasaur.potpissersdefault.world.WorldState.serverWarps;
 import static com.memeasaur.potpissersdefault.world.WorldState.locationWarps;
 import static com.memeasaur.potpissersdefault.world.WorldState.hubKit;
 
-
-
 public final class PotpissersDefault extends JavaPlugin {
-
-
-
     static {
         HikariConfig sqliteConfig = new HikariConfig();
         sqliteConfig.setJdbcUrl("jdbc:sqlite:" + DATA_SQLITE);
@@ -129,35 +114,6 @@ public final class PotpissersDefault extends JavaPlugin {
         }
     }
 
-
-
-
-    // Potion start
-    // Potion end
-
-    // Claims start
-
-
-
-
-
-
-    // Claims end
-    // LootChests start
-
-    // LootChests end
-    // Grapple start
-    // Grapple end
-    // FightTracker start
-    // FightTracker end
-    // SpawnCannon start
-    // SpawnCannon end
-    // Strength/weakness start
-    // Strength/weakness end
-    // Sharpness/mace/trident start
-    // Sharpness/mace/trident end
-    // Spawn kit start
-    // Spawn kit end
     @Override
     public void onEnable() {
         // Default start

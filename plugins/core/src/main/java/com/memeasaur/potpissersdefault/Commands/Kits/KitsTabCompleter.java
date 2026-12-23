@@ -10,8 +10,6 @@ import java.util.List;
 import static com.memeasaur.potpissersdefault.world.WorldState.immutableDefaultKitNamesCache;
 import static com.memeasaur.potpissersdefault.world.WorldState.consumableKitNamesCache;
 
-
-
 public class KitsTabCompleter implements TabCompleter {
     //                        fetchDictList(postgresqlConnection, RETURN_KITS, null)
 //                                .thenAccept(list -> {

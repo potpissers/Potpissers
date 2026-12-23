@@ -3,7 +3,6 @@ package com.memeasaur.potpissersdefault.world;
 import org.bukkit.Location;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
-import java.sql.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.List;
@@ -12,7 +11,6 @@ import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
-
 
 // Claims, warps, loot chests and other world state every mode has.
 public class WorldState {

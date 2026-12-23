@@ -10,8 +10,6 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
-
-
 public class PartyTabCompleter extends PartyCompletes implements TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {

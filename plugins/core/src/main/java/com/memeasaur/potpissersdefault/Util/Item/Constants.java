@@ -12,8 +12,6 @@ import java.util.List;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_UNCLICKABLE_ITEM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 
-
-
 public class Constants {
     public static final NamespacedKey KEY_SERVER_COMPASS = new NamespacedKey("servercompasskey", "servercompasskey");
     public static final NamespacedKey KEY_SERVER_COMPASS_ITEM = new NamespacedKey("servercompassitemkey", "servercompassitemkey");

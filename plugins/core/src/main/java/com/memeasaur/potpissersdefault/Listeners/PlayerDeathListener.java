@@ -28,7 +28,6 @@ import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.world.WorldState.fightTrackerItemStacks;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
 import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_DEATHBANS_IP_HMAC_KEY;
@@ -52,9 +51,6 @@ import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerUpdateDe
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.duelEntities;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.duelDeathItemStacks;
 import static com.memeasaur.potpissersdefault.loot.LootTables.getLootTableLoot;
-
-
-
 
 public class PlayerDeathListener implements Listener {
     @EventHandler

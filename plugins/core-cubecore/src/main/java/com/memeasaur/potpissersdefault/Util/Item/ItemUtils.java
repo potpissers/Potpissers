@@ -18,8 +18,6 @@ import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Lore.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_OPPLE_TOTEM;
 
-
-
 public class ItemUtils {
     public static ItemStack getRevertedOpple() {
         ItemStack revertedOpple = new ItemStack(Material.ENCHANTED_GOLDEN_APPLE);

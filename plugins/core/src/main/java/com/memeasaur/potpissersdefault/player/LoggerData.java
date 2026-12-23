@@ -11,8 +11,6 @@ import java.util.List;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
 
-
-
 public class LoggerData {
     public static final NamespacedKey KEY_PIGLIN_LOGGER = new NamespacedKey("piglinlogger", "piglinlogger");
     static final int CONSUME_TIME = 32; // verify this TODO

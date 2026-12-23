@@ -9,7 +9,6 @@ import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCach
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
-
 public class EntityExhaustionListener implements Listener {
     @EventHandler
     void onPlayerHunger(EntityExhaustionEvent e) {

@@ -25,8 +25,6 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;
 
-
-
 public class KollusionCommands implements CommandExecutor {
 
     @Override

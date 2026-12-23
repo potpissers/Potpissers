@@ -5,12 +5,8 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.data.BlockData;
 import java.util.EnumSet;
-import java.util.HashSet;
-import java.util.List;
 import static org.bukkit.Material.*;
 import static org.bukkit.Material.COBWEB;
-
-
 
 public class Constants {
     public static final String WILDERNESS_CLAIM = "wilderness";
@@ -18,7 +14,6 @@ public class Constants {
     public static final NamespacedKey KEY_CUBECORE_CHEST = new NamespacedKey("cubecorechest", "cubecorechest");
     public static final NamespacedKey KEY_SUPPLY_DROP_CHEST = new NamespacedKey("supplychest", "supplychest");
     public static final NamespacedKey KEY_SUPPLY_DROP_LOCKED_CHEST = new NamespacedKey("supplylockedchest", "supplylockedchest");
-
 
     public static final EnumSet<Material> EVENT_BREAKABLE_BLOCKS = EnumSet.of(LILY_PAD, COBWEB, SHORT_GRASS, TALL_GRASS, ROSE_BUSH, TRIPWIRE, FIRE, SOUL_FIRE, TWISTING_VINES, TWISTING_VINES_PLANT, Material.TNT, RAIL, POWERED_RAIL, DETECTOR_RAIL, ACTIVATOR_RAIL, LADDER, VINE, SCAFFOLDING, CAKE); // TODO BONE MEAL
     public static final EnumSet<Material> EVENT_NON_COMBAT_PLACEABLE_BLOCKS = EnumSet.of(COBWEB, ROSE_BUSH, LADDER, VINE, RAIL, POWERED_RAIL, DETECTOR_RAIL, ACTIVATOR_RAIL, TRIPWIRE); // TODO  water and lava, maybe no spread

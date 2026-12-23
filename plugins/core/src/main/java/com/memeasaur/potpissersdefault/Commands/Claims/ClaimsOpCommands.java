@@ -9,7 +9,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import java.sql.Types;
 import java.util.ArrayList;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.DATA_ARENAS;
@@ -20,8 +19,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERV
 import static com.memeasaur.potpissersdefault.world.WorldState.claims;
 import static com.memeasaur.potpissersdefault.world.WorldState.arenaWarps;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-
-
 
 public class ClaimsOpCommands implements CommandExecutor {
     @Override

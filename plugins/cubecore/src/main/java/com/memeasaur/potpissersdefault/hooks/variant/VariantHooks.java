@@ -7,12 +7,8 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
-import java.util.HashMap;
-import java.util.List;
 import org.bukkit.command.CommandExecutor;
-
 
 public class VariantHooks {
     public static void onEnableVariantExtras(JavaPlugin plugin, CommandExecutor cubecoreCommands, CommandExecutor cubecoreOpCommands) {

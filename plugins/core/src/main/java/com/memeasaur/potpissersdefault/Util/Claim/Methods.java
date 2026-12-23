@@ -8,7 +8,6 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.DATA_CLAIMS;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.writeBinaryFile;
@@ -18,7 +17,6 @@ import static com.memeasaur.potpissersdefault.world.WorldState.claims;
 import static com.memeasaur.potpissersdefault.world.WorldState.saveClaimsTask;
 import static com.memeasaur.potpissersdefault.world.WorldState.queueSaveClaimsTaskTask;
 import static com.memeasaur.potpissersdefault.world.WorldState.claimsBlocks;
-
 
 public class Methods {
     public static Object getClaim(ClaimCoordinate claimCoordinate) {

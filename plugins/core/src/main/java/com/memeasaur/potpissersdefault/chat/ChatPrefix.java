@@ -6,7 +6,6 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-
 public enum ChatPrefix {
     OWNER(0, Component.text("Owner", NamedTextColor.DARK_RED)),
     DEV(1, Component.text("Dev", NamedTextColor.DARK_PURPLE)),

@@ -3,7 +3,6 @@ package com.memeasaur.potpissersdefault.Listeners;
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -24,8 +23,6 @@ import static com.memeasaur.potpissersdefault.mode.ModeConstants.TICK_TOTEM_CD;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleTotemCdReturnValid;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.doAbstractTotemConsume;
-
-
 
 public class PlayerItemConsumeListener implements Listener {
     @EventHandler

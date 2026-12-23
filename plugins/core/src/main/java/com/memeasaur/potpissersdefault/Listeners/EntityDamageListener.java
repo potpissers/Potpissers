@@ -24,7 +24,6 @@ import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonn
 import static com.memeasaur.potpissersdefault.player.LoggerData.GAPPLE_EFFECT;
 import static com.memeasaur.potpissersdefault.player.LoggerData.OPPLE_EFFECT;
 import static com.memeasaur.potpissersdefault.Listeners.PlayerInteractListener.doEnchantmentUpdate;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.isMobDamageImmunityToggled;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
@@ -38,8 +37,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.protectionLimit;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
-
-
 
 public class EntityDamageListener implements Listener {
     @EventHandler

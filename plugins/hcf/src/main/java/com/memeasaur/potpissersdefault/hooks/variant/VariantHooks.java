@@ -7,21 +7,15 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.PROTECTED_WARZONE_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Constants.CombatConstants.PVP_PROTECTION_TIMER;
 import static com.memeasaur.potpissersdefault.player.PvpProtection.*;
 import org.bukkit.Bukkit;
-import java.util.HashMap;
-import java.util.List;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.world.WorldState.fightTrackerItemStacks;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import org.bukkit.command.CommandExecutor;
-
-
 
 public class VariantHooks {
     public static void onEnableVariantExtras(JavaPlugin plugin, CommandExecutor cubecoreCommands, CommandExecutor cubecoreOpCommands) {

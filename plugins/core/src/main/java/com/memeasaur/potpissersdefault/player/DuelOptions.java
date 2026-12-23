@@ -1,6 +1,5 @@
 package com.memeasaur.potpissersdefault.player;
 
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.ATTACK_SPEED_VALUES;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.executeArenaNamesCacheUpdate;

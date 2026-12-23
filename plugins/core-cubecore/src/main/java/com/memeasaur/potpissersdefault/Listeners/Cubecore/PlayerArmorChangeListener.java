@@ -11,13 +11,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.Damageable;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.*;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.doElytraDisable;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.server.ServerState.protectionLimit;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-
 
 public class PlayerArmorChangeListener implements Listener {
     @EventHandler

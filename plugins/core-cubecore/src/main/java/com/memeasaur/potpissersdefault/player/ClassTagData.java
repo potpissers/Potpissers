@@ -9,8 +9,6 @@ import static com.memeasaur.potpissersdefault.player.TeamType.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.CLASS_HIT_TIMER;
 
-
-
 public class ClassTagData {
     public int tagLevel;
     public int taskTimer;

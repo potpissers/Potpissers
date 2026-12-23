@@ -7,14 +7,11 @@ import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.TAG_LOGOUT_TIMER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgCallNonnullT;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
-
-
 
 public class PlayerFightTracker {
     public final UUID uuid;

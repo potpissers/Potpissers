@@ -5,7 +5,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -19,7 +18,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNetworkPartyMessage;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_PUNISHMENTS_IP_HMAC_KEY;
 import static com.memeasaur.potpissersdefault.Util.Crypto.getHmacBytes;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
@@ -38,8 +36,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-
-
 
 public class AsyncChatListener implements Listener {
     @EventHandler

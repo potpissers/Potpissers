@@ -2,7 +2,6 @@ package com.memeasaur.potpissersdefault.player;
 
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 
-
 // The mode hooks that player data calls, kept below it. Same hiding rule as ModeHooks.
 public class PlayerModeHooks extends PlayerModeHookDefaults {
     public static boolean isUnbreakableClaim(Object blockClaim) {

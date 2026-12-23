@@ -16,8 +16,6 @@ import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCach
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.ATTACK_SPEED_VALUES;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.getOnlinePlayerNamesList;
 
-
-
 public class DuelsTabCompleter implements TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {

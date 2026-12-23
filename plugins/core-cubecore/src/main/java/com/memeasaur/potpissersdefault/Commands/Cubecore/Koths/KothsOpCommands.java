@@ -14,7 +14,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.doObjectUnclaim;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.handleOpClaimArea;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
@@ -28,8 +27,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.config;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-
-
 
 public class KothsOpCommands implements CommandExecutor {
     @Override

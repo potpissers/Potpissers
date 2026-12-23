@@ -28,7 +28,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.LogoutMethods.getShulkerTimer;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Item.Constants.KEY_SERVER_COMPASS;
@@ -47,8 +46,6 @@ import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.loot.LootChestState.lootChestsCache;
-
-
 
 public class PlayerInteractListener implements Listener {
     @EventHandler

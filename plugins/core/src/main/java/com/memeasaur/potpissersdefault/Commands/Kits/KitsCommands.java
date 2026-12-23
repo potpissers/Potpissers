@@ -12,7 +12,6 @@ import java.sql.Timestamp;
 import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleGivePlayerItem;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.EST;
@@ -29,8 +28,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.defaultKitName;
 import static com.memeasaur.potpissersdefault.server.ServerState.IS_KIT_SERVER;
 import static com.memeasaur.potpissersdefault.world.WorldState.immutableDefaultKitNamesCache;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-
-
 
 public class KitsCommands implements CommandExecutor {
     @Override

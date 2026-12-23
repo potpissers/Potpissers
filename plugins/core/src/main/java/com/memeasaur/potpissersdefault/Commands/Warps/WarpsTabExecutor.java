@@ -10,8 +10,6 @@ import java.util.List;
 import static com.memeasaur.potpissersdefault.world.WorldState.publicWarps;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.getOnlinePlayerNamesList;
 
-
-
 public class WarpsTabExecutor implements TabCompleter {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {

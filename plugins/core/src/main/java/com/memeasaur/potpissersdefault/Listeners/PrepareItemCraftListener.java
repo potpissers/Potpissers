@@ -10,7 +10,6 @@ import org.bukkit.persistence.PersistentDataType;
 import static com.memeasaur.potpissersdefault.Util.Item.Constants.KEY_GRAPPLE;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
-
 public class PrepareItemCraftListener implements Listener {
     // Grapple repair start
     @EventHandler

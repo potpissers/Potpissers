@@ -4,11 +4,9 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Constants.DEFAULT_EVENT
 import java.util.*;
 import org.bukkit.potion.PotionType;
 import java.util.EnumSet;
-import static org.bukkit.potion.PotionType.*;
 import org.bukkit.Material;
 import java.util.HashSet;
 import java.util.List;
-import static org.bukkit.Material.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 
 public class ModeConstants {

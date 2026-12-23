@@ -13,7 +13,6 @@ import static com.memeasaur.potpissersdefault.player.PlayerModeHooks.isUnbreakab
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
-
 public class PlayerOpenSignListener implements Listener {
     @EventHandler
     void onSignInteract(PlayerOpenSignEvent e) {

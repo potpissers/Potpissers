@@ -2,12 +2,10 @@ package com.memeasaur.potpissersdefault.loot;
 
 import org.bukkit.entity.*;
 import org.bukkit.inventory.BlockInventoryHolder;
-import java.sql.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.WeakHashMap;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
-
 
 // Loot chests and the items they drop.
 public class LootChestState {

@@ -6,14 +6,11 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Item.ItemUtils.getEventItem;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getEnchantedDamageableItemStack;
 import static com.memeasaur.potpissersdefault.server.ServerState.sharpnessLimit;
 import static com.memeasaur.potpissersdefault.server.ServerState.powerLimit;
 import static com.memeasaur.potpissersdefault.server.ServerState.protectionLimit;
-
-
 
 public enum LootTableType {
     KILL_STREAK_REWARDS(List.of(

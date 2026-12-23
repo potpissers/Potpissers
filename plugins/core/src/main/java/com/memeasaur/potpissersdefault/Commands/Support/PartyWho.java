@@ -11,8 +11,6 @@ import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.NetworkPartyData.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import com.memeasaur.potpissersdefault.player.AbstractPartyData;
-import static com.memeasaur.potpissersdefault.Commands.Party.PartyCommands.*;
-
 
 // The parts of /party that ModeHooks also uses.
 public class PartyWho {

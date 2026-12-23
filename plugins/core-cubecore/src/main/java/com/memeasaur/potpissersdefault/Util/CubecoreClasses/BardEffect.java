@@ -11,8 +11,6 @@ import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
 import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
 import com.memeasaur.potpissersdefault.player.ScoreboardData;
 
-
-
 public enum BardEffect {
     ACTIVE_FEATHER(bardActiveJump, Material.FEATHER, ScoreboardData.BARD_FEATHER),
     ACTIVE_MEMBRANE(bardActiveMembrane, Material.PHANTOM_MEMBRANE, ScoreboardData.BARD_MEMBRANE),

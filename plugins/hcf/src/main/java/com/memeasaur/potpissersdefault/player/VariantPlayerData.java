@@ -6,8 +6,6 @@ import java.util.HashMap;
 import java.util.UUID;
 import static com.memeasaur.potpissersdefault.Util.Constants.CombatConstants.PVP_PROTECTION_TIMER;
 import static com.memeasaur.potpissersdefault.player.PvpProtection.*;
-import static com.memeasaur.potpissersdefault.hooks.variant.VariantHooks.*;
-
 
 public abstract class VariantPlayerData extends BasePlayerData {
     public int pvpProtectionTimer;

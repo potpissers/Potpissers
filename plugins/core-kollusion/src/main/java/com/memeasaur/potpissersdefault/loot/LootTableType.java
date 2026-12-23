@@ -12,8 +12,6 @@ import static com.memeasaur.potpissersdefault.Util.Item.Methods.doEventSword;
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.MIL_EPIC_MAP;
 
-
-
 public enum LootTableType {
 
     // Kollusion start

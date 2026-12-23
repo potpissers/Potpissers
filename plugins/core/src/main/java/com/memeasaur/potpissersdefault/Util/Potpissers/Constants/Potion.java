@@ -7,8 +7,6 @@ import org.bukkit.event.entity.EntityPotionEffectEvent;
 import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
 import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.POTION_SPLASH;
 
-
-
 public class Potion {
 
     // Combat tag start

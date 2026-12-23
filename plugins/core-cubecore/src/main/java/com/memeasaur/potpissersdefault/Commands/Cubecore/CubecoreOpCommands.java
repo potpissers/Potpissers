@@ -21,7 +21,6 @@ import org.jetbrains.annotations.NotNull;
 import java.sql.Types;
 import java.time.OffsetDateTime;
 import static com.memeasaur.potpissersdefault.player.FactionData.fetchExistingFactionUUID;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CUBECORE_VILLAGER;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getCustomPotion;
 import static com.memeasaur.potpissersdefault.player.ActiveKothData.handleKothCapture;
@@ -37,8 +36,6 @@ import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-
-
 
 public class CubecoreOpCommands implements CommandExecutor {
     @Override

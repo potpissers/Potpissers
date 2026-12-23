@@ -16,7 +16,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.IS_KIT_SERVER;
 import static com.memeasaur.potpissersdefault.world.WorldState.publicWarps;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
-
 public class WarpsCommands implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {

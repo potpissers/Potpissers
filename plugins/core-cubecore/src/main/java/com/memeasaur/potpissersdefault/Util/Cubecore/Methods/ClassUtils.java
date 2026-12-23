@@ -13,7 +13,6 @@ import java.util.Collection;
 import java.util.Objects;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.BardEffect.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Collections.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffects.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Constants.*;
@@ -25,8 +24,6 @@ import com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass;
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
-
-
 
 public class ClassUtils {
     public static void handleBardEffectHold(Player p, PlayerData data, Material isType) {

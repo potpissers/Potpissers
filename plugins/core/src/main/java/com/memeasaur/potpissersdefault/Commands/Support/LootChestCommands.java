@@ -1,28 +1,19 @@
 package com.memeasaur.potpissersdefault.Commands.Support;
 
-import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.BlockInventoryHolder;
 import java.util.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import com.memeasaur.potpissersdefault.loot.LootChestData;
 import com.memeasaur.potpissersdefault.loot.LootTableType;
 import org.bukkit.block.data.Directional;
-import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
-import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
-import org.bukkit.event.entity.*;
-import static org.bukkit.potion.PotionEffectType.*;
 import org.bukkit.entity.*;
-import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
-import static com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.loot.LootChestState.lootChestsCache;
 import static com.memeasaur.potpissersdefault.Util.LootChest.Methods.handleLootChestLoot;
-
 
 // The loot chest op commands, which ModeHooks also uses.
 public class LootChestCommands {

@@ -26,10 +26,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.persistence.PersistentDataType;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SHULKER_BOXES;
-import static org.bukkit.potion.PotionEffectType.*;
-import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.*;
-
-
 
 public class Constants {
     public static final NamespacedKey KEY_KOLLUSION_SMALL_BAG = new NamespacedKey("smallbag", "smallbag");

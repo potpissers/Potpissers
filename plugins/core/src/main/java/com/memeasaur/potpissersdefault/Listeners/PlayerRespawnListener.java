@@ -14,7 +14,6 @@ import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import static com.memeasaur.potpissersdefault.world.WorldState.hubKit;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
-
 public class PlayerRespawnListener implements Listener {
     @EventHandler
     void onPlayerRespawn(PlayerRespawnEvent e) {

@@ -3,8 +3,6 @@ package com.memeasaur.potpissersdefault.Commands.Party;
 import com.memeasaur.potpissersdefault.Commands.Support.PartyWho;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
@@ -22,7 +20,6 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.DuelOptions.getNullableDuelOptionsOfArgs;
 import static com.memeasaur.potpissersdefault.player.NetworkPartyData.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.getLocationString;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
@@ -42,8 +39,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.IS_KIT_SERVER;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDuelQueue;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.partyDuelQueue;
-
-
 
 public class PartyCommands extends PartyWho implements CommandExecutor {
     @Override

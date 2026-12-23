@@ -12,7 +12,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 import static com.memeasaur.potpissersdefault.player.NetworkPartyData.fetchExistingNetworkPartyUUID;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.sendPotpissersPluginMessage;
@@ -20,8 +19,6 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.partyDuelQueue;
-
-
 
 public abstract class AbstractPartyData extends AbstractData { // TODO -> implements commandExecutor (?)
     public static Stream<? extends AbstractPartyData> getOnlinePartyStream() {

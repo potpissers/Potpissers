@@ -9,7 +9,6 @@ import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
 
-
 public class Crypto {
     public static final SecretKey IP_REFERRAL_REFERRER_KEY = new SecretKeySpec(System.getenv("JAVA_AES_IP_REFERRAL_REFERRER_KEY").getBytes(StandardCharsets.UTF_8), "AES");
 

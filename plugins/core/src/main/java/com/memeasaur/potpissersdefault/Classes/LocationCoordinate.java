@@ -7,7 +7,6 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 
-
 public record LocationCoordinate(String worldName, int x, int y, int z, float yaw, float pitch) implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;

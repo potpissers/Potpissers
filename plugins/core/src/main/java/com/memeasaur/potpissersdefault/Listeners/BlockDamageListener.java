@@ -9,7 +9,6 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SHULKER_BOXES
 import static com.memeasaur.potpissersdefault.world.WorldState.claimsBlocks;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
-
 public class BlockDamageListener implements Listener {
     @EventHandler
     void onBlockDamage(BlockDamageEvent e) {

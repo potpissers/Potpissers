@@ -14,15 +14,12 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 import java.util.Map;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleTotemCdReturnValid;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.loot.LootChestState.lootChestsCache;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_SUPPLY_DROP_CHEST;
 import static com.memeasaur.potpissersdefault.Util.LootChest.Methods.handleLootChestBreak;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.loot.LootChestState.openedLootChests;
-
-
 
 public class PotpissersListeners implements Listener {
     @EventHandler

@@ -16,7 +16,6 @@ import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCach
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import static com.memeasaur.potpissersdefault.world.WorldState.claimsBlocks;
 
-
 public class BlockBreakListener implements Listener {
     @EventHandler
     void onBlockBreak(BlockBreakEvent e) {

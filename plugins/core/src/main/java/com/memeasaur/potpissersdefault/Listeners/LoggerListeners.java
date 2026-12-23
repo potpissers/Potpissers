@@ -9,7 +9,6 @@ import static com.memeasaur.potpissersdefault.player.LoggerData.KEY_PIGLIN_LOGGE
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
-
 public class LoggerListeners implements Listener {
     @EventHandler
     void onEntityLoad(EntitiesLoadEvent e) {

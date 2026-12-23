@@ -25,8 +25,6 @@ import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.KEY_
 import static com.memeasaur.potpissersdefault.Util.Item.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_UNCLICKABLE_ITEM;
 
-
-
 public class Methods {
     public static ItemStack getPotion(Material potionMaterial, PotionType potionType) {
         ItemStack potion = new ItemStack(potionMaterial);

@@ -30,8 +30,6 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
-
-
 // Inside a faction's claim its members may only use what a subclaim sign protects if the sign names them,
 // or if they are officer or above. Non-members are left to the claim checks. A raidable faction has no subclaims.
 public class SubclaimSigns {

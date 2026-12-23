@@ -2,11 +2,9 @@ package com.memeasaur.potpissersdefault.player;
 
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
-import java.sql.*;
 import java.util.*;
 import java.util.UUID;
 import java.util.WeakHashMap;
-
 
 // Online players, loggers and duel queues.
 public class PlayerCaches {

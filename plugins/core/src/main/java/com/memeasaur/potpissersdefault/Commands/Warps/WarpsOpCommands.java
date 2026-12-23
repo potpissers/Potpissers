@@ -12,7 +12,6 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.writ
 import static com.memeasaur.potpissersdefault.world.WorldState.publicWarps;
 import static com.memeasaur.potpissersdefault.world.WorldState.privateWarps;
 
-
 public class WarpsOpCommands implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {

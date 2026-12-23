@@ -9,7 +9,6 @@ import static com.memeasaur.potpissersdefault.mode.ModeConstants.MOBLESS_CLAIMS;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
-
 public class CreatureSpawnListener implements Listener {
     @EventHandler
     void onCreatureSpawn(CreatureSpawnEvent e) {

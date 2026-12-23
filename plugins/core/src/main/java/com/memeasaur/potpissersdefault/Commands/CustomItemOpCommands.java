@@ -17,7 +17,6 @@ import static com.memeasaur.potpissersdefault.Util.Item.Constants.KEY_SERVER_COM
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 
-
 public class CustomItemOpCommands implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {

@@ -4,7 +4,6 @@ import org.bukkit.inventory.ItemStack;
 import java.util.*;
 import java.util.function.Supplier;
 
-
 public class LootTables {
     public static List<ItemStack> getLootTableLoot(int minLoot, int lootVariance, LootTableType lootTableType)  {
         var lootTable = lootTableType.lootTable;

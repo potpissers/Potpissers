@@ -22,7 +22,6 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fet
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.getKollusionGlassBottle;
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.getKollusionSmallBag;
 
-
 public class KollusionOpCommands implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {

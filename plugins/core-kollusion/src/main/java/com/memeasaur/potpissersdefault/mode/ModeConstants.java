@@ -5,7 +5,6 @@ import java.util.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.SPEED_POT_CD;
 import org.bukkit.potion.PotionType;
 import java.util.EnumSet;
-import static org.bukkit.potion.PotionType.*;
 import org.bukkit.Material;
 import java.util.HashSet;
 import java.util.List;

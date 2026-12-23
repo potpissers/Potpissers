@@ -1,29 +1,16 @@
 package com.memeasaur.potpissersdefault.Util.Cubecore.Methods;
 
-import net.kyori.adventure.text.Component;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Piglin;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
-import static org.bukkit.enchantments.Enchantment.PROTECTION;
 import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
 
-
-
 public class CombatUtils {
-
     public static void doElytraDisable(PlayerInventory pi, Player p) {
         ItemStack elytra = pi.getChestplate();
         pi.setChestplate(null);

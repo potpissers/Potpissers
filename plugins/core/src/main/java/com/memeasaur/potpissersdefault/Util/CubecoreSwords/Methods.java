@@ -13,7 +13,6 @@ import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.DIAM
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.IRON_BLOCK_DATA;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.spawnEntityParticles;
 
-
 public class Methods {
     public static double getDiamondSwordDamageDifference(ItemStack weapon) {
         double currentWeaponTypeDamage = weapon.getType().getDefaultAttributeModifiers().get(Attribute.ATTACK_DAMAGE).stream().mapToDouble(AttributeModifier::getAmount).sum();

@@ -8,32 +8,17 @@ import java.sql.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.FactionData.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import javax.annotation.Nullable;
 import java.util.UUID;
 import java.util.Optional;
-import static com.memeasaur.potpissersdefault.player.AbstractPartyData.*;
 import java.util.function.Supplier;
 import java.util.List;
-import org.bukkit.entity.*;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.PLACEABLE_CLAIMS;
-import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
-import static org.bukkit.potion.PotionEffectType.*;
-import org.bukkit.event.entity.*;
-import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
-import org.bukkit.block.*;
-import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
 import java.util.stream.Stream;
 import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
-import static com.memeasaur.potpissersdefault.hooks.ModeHooks.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.POTPISSERS_JOIN_MESSAGES;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
-import static com.memeasaur.potpissersdefault.player.PlayerModeHookDefaults.handleModeScoreboardTimerTick;
-import static com.memeasaur.potpissersdefault.player.PlayerModeHookDefaults.getModeJoinMessages;
-import static com.memeasaur.potpissersdefault.player.PlayerModeHookDefaults.handleModeMainPartyUUID;
-import static com.memeasaur.potpissersdefault.player.PlayerModeHookDefaults.handleModePartyName;
-
 
 // The mode hooks that player data calls, kept below it. Same hiding rule as ModeHooks.
 public class PlayerModeHooks extends PlayerModeHookDefaults {

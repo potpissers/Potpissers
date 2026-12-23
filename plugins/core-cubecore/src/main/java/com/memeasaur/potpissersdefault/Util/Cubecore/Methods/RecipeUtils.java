@@ -11,7 +11,6 @@ import static com.memeasaur.potpissersdefault.Util.Item.Constants.KEY_GRAPPLE;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getGrapple;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_OPPLE_TOTEM;
 
-
 public class RecipeUtils {
     public static void doCubecoreRecipes() {
         doGrappleRecipe();

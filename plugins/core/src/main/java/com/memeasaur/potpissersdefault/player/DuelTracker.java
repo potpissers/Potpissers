@@ -7,19 +7,13 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import java.util.*;
 import java.util.stream.Collectors;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.ATTACK_SPEED_VALUES;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchDefaultKitContents;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
-import static com.memeasaur.potpissersdefault.server.ServerState.sharpnessLimit;
-import static com.memeasaur.potpissersdefault.server.ServerState.powerLimit;
-import static com.memeasaur.potpissersdefault.server.ServerState.protectionLimit;
 import static com.memeasaur.potpissersdefault.world.WorldState.arenaWarps;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-
-
 
 public class DuelTracker extends StatTracker {
     public final DuelOptions duelOptions;

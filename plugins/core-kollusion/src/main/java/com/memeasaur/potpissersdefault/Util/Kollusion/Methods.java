@@ -2,7 +2,6 @@ package com.memeasaur.potpissersdefault.Util.Kollusion;
 
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
@@ -11,7 +10,6 @@ import org.bukkit.entity.Zombie;
 import org.bukkit.event.Cancellable;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -22,7 +20,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import static com.memeasaur.potpissersdefault.player.LogoutMethods.getShulkerTimer;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SHULKER_BOXES;
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_UNCLICKABLE_ITEM;
@@ -35,8 +32,6 @@ import static com.memeasaur.potpissersdefault.world.KollusionState.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-
-
 
 public class Methods {
     public static boolean isKollusionShulkerLocked(PlayerData data, boolean isSmallBag) {

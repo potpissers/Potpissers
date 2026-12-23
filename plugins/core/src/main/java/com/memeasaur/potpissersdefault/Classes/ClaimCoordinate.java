@@ -4,7 +4,6 @@ import org.bukkit.Location;
 import org.bukkit.block.Block;
 import java.io.Serializable;
 
-
 public record ClaimCoordinate(String worldName, int x, int z) implements Serializable {
     public ClaimCoordinate(Block block) {
         this(block.getWorld().getName(), block.getX(), block.getZ());

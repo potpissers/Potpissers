@@ -14,8 +14,6 @@ import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCach
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.handleBardEffectHold;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 
-
-
 public class PlayerItemHeldListener implements Listener {
     @EventHandler
     void doPlayerItemHeld(PlayerItemHeldEvent e) {

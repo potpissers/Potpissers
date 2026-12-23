@@ -9,8 +9,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 
-
-
 public abstract class AbstractData {
     protected abstract void executeNetworkMessage(Component msg);
     public abstract boolean isInSpawn();

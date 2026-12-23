@@ -16,8 +16,6 @@ import java.util.HashSet;
 import java.util.List;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.getDiamondSwordDamageDifference;
 
-
-
 public class Constants {
     // Cubecore swords start
     public static final NamespacedKey KEY_EVENT_SWORD = new NamespacedKey("eventswordkey", "eventswordkey");

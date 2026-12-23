@@ -3,7 +3,6 @@ package com.memeasaur.potpissersdefault.player;
 import java.util.UUID;
 import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
 
-
 public class ScoreboardTimer {
     public final ScoreboardData scoreboardData;
     public int timer;

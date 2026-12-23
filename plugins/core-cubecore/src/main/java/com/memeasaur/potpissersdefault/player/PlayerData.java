@@ -17,7 +17,6 @@ import java.util.stream.Stream;
 import static com.memeasaur.potpissersdefault.player.FactionData.fetchExistingFaction;
 import static com.memeasaur.potpissersdefault.player.FactionData.handleNameplateReset;
 import static com.memeasaur.potpissersdefault.player.TeamType.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.CLASS_HIT_TIMER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
@@ -25,10 +24,6 @@ import static com.memeasaur.potpissersdefault.mode.ModeConstants.UPDATE_ADD_CURR
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass;
-
-
-
-
 
 public class PlayerData extends VariantPlayerData {
     // Reverted opple start
@@ -215,7 +210,6 @@ public class PlayerData extends VariantPlayerData {
                 p1.getScoreboard().getTeam(SOLO.taggedTeamName).addPlayer(p);
             else
                 p1.getScoreboard().getTeam(SOLO.name()).addPlayer(p);
-
 
             if (data1.getActiveMutableParty()[0] instanceof FactionData factionData && factionData.getIsAbsolutelyRiskingRaidable()) {
                 if (data1.getIsArgTaggingMe(this))

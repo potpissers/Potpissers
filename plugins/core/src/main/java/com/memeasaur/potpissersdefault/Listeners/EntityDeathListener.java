@@ -22,8 +22,6 @@ import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
 
-
-
 public class EntityDeathListener implements Listener {
     @EventHandler
     void onEntityDeath(EntityDeathEvent e) {

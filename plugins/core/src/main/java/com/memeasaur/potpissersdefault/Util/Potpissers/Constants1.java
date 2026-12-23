@@ -13,8 +13,6 @@ import org.bukkit.potion.PotionEffectType;
 import org.json.simple.parser.JSONParser;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.GRAPPLE_CD;
 
-
-
 public class Constants1 {
     public static final NamespacedKey KILL_LORE_COUNT_KEY = new NamespacedKey("killlorecount", "killlorecount");
     public static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("yy-MM-dd HH:mm:ss");
@@ -114,9 +112,6 @@ public class Constants1 {
     // Combat tag start
     public static final int COMBAT_TAG = 120; // TODO make command
     // Combat tag end
-
-    // Grapple start
-    // Grapple end
 
     // Movement cd start
     public static PotionEffect getCombatGlow(int duration) {

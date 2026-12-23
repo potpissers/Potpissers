@@ -9,14 +9,9 @@ import org.bukkit.scoreboard.*;
 import java.util.UUID;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchChatRankName;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchNullableChatPrefix;
 import com.memeasaur.potpissersdefault.chat.ChatPrefix;
-
-
-
-
 
 public class PlayerData extends BasePlayerData {
     // Reverted opple start

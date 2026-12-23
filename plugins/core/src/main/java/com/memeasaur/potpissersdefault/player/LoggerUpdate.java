@@ -6,7 +6,6 @@ import org.bukkit.entity.Piglin;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import java.util.concurrent.CompletableFuture;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.player.Timer.handleTimerCancel;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.serializeBukkitBinary;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
@@ -16,8 +15,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.SQLITE_POOL;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerLoggerCache;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerUpdateCache;
-
-
 
 public record LoggerUpdate(Double health, Location location, ItemStack[] inventory) {
     public CompletableFuture<Void> handleLoggerUpdateData(PlayerData data, Piglin piglin) {

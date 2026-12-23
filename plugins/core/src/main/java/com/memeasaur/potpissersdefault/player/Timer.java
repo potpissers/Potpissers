@@ -15,11 +15,6 @@ import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_TAG;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
 
-
-
-
-
-
 public class Timer {
     public static void handleTimerCancel(PlayerData data, LivingEntity playerEntity) {
         data.logoutTeleportTimer = 0;

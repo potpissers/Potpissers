@@ -5,7 +5,6 @@ import java.util.*;
 import org.bukkit.NamespacedKey;
 import org.bukkit.potion.PotionType;
 import java.util.EnumSet;
-import static org.bukkit.potion.PotionType.*;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
 import java.util.HashSet;

@@ -5,8 +5,6 @@ import org.bukkit.potion.PotionEffectType;
 import java.util.List;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.*;
 
-
-
 public class PotionEffects {
     public static PotionEffect cubecoreRogueSlow = new PotionEffect(PotionEffectType.SLOWNESS, 10, 3);
     public static PotionEffect cubecoreRogueSlowfalling = new PotionEffect(PotionEffectType.SLOW_FALLING, 10, 0);

@@ -12,8 +12,6 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.PARTY_R
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 
-
-
 public class NetworkPartyData extends AbstractPartyData {
     private NetworkPartyData(UUID partyUuid, HashSet<UUID> allyCache, HashSet<UUID> enemyCache) {
         super(partyUuid, allyCache, enemyCache);

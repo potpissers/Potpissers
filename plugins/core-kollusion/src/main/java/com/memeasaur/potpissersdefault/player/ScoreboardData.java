@@ -3,7 +3,6 @@ package com.memeasaur.potpissersdefault.player;
 import net.kyori.adventure.text.format.NamedTextColor;
 import static com.memeasaur.potpissersdefault.server.ServerState.GAMEMODE_NAME;
 
-
 public enum ScoreboardData {
 
     // Kollusion start

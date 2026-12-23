@@ -32,7 +32,6 @@ import java.util.*;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNetworkPartyMessage;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleTotemCdReturnValid;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.PROTECTED_WARZONE_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
@@ -61,8 +60,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.worldBorderRadius;
 import static com.memeasaur.potpissersdefault.world.WorldState.privateWarps;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-
-
 
 public class CubecoreListeners implements Listener {
     @EventHandler

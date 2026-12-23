@@ -21,7 +21,6 @@ import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNe
 import static com.memeasaur.potpissersdefault.player.NetworkPartyData.fetchExistingNetworkParty;
 import static com.memeasaur.potpissersdefault.player.ScoreboardData.SCOREBOARD_STRING;
 import static com.memeasaur.potpissersdefault.player.LogoutMethods.handleLogoutTeleport;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatTag;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.STRING_TPA;
@@ -46,10 +45,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerUpdateDeadPlayers;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDuelQueue;
-
-
-
-
 
 // The player data every mode has. Each mode's PlayerData extends this with its own fields.
 public abstract class BasePlayerData extends AbstractData {
@@ -192,7 +187,6 @@ public abstract class BasePlayerData extends AbstractData {
         this.combatTag = (int) resultDict.get("combat_tag");
         this.logoutTeleportTimer = (int) resultDict.get("logout_teleport_timer");
         // Tag + logout end
-
 
         // Claims start
         this.claimPos1 = new Location(p.getWorld(), 0, 64, 0);

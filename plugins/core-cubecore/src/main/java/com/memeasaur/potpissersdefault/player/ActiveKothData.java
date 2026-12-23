@@ -12,7 +12,6 @@ import java.util.UUID;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNetworkPartyMessage;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
 import static com.memeasaur.potpissersdefault.player.ScoreboardData.SCOREBOARD_STRING;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerLoggerCache;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
@@ -35,25 +34,17 @@ import org.bukkit.entity.*;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
-import static org.bukkit.potion.PotionEffectType.*;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleGivePlayerItem;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
-import org.bukkit.event.entity.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
-import org.bukkit.block.*;
-import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
 import static com.memeasaur.potpissersdefault.loot.LootTableType.SUPPLY_DROP;
-import static com.memeasaur.potpissersdefault.hooks.ModeHooks.*;
 import com.memeasaur.potpissersdefault.loot.LootTableType;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
 import static com.memeasaur.potpissersdefault.loot.LootTables.getLootTableLoot;
-
-
 
 public class ActiveKothData {
     private final UUID playerUUID;

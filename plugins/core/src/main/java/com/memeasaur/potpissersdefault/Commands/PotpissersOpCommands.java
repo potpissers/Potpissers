@@ -19,7 +19,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Piglin;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -37,7 +36,6 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
 import static com.memeasaur.potpissersdefault.player.ScoreboardData.SCOREBOARD_STRING;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.isMobDamageImmunityToggled;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_SUPPLY_DROP_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_SUPPLY_DROP_LOCKED_CHEST;
@@ -78,9 +76,6 @@ import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCach
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerLoggerCache;
 import static com.memeasaur.potpissersdefault.loot.LootChestState.currentSupplyDropChestQueries;
 import static com.memeasaur.potpissersdefault.Util.LootChest.Methods.handleLootChestLoot;
-
-
-
 
 public class PotpissersOpCommands extends LootChestCommands implements CommandExecutor {
     @Override

@@ -10,7 +10,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 import java.util.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.loot.LootTables.getLootTableLoot;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
@@ -21,8 +20,6 @@ import com.memeasaur.potpissersdefault.player.PlayerData;
 import com.memeasaur.potpissersdefault.loot.LootTableType;
 import org.bukkit.Material;
 import org.bukkit.Location;
-import org.bukkit.entity.*;
-import java.sql.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
@@ -30,7 +27,6 @@ import static com.memeasaur.potpissersdefault.loot.LootChestState.lootChestsCach
 import static com.memeasaur.potpissersdefault.loot.LootChestState.lootChestItems;
 import static com.memeasaur.potpissersdefault.loot.LootChestState.openedLootChests;
 import static com.memeasaur.potpissersdefault.loot.LootChestState.currentSupplyDropChestQueries;
-
 
 public class Methods {
     public static void handleLootChestLoot(BlockInventoryHolder chest, int minAmount, int lootVariance, LootTableType lootTable) {

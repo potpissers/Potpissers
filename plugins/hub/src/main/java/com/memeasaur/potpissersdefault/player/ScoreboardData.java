@@ -3,7 +3,6 @@ package com.memeasaur.potpissersdefault.player;
 import net.kyori.adventure.text.format.NamedTextColor;
 import static com.memeasaur.potpissersdefault.server.ServerState.GAMEMODE_NAME;
 
-
 public enum ScoreboardData {
     COMBAT(0, "§lcombat§r: ", NamedTextColor.YELLOW, "combat_tag"),
     MOVEMENT(1, "§lmovement§r: ", NamedTextColor.LIGHT_PURPLE, "movement_cd"),

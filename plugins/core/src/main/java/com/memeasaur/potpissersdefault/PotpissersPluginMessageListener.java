@@ -19,8 +19,6 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.hand
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
-
-
 public class PotpissersPluginMessageListener implements PluginMessageListener {
     @Override
     public void onPluginMessageReceived(@NotNull String s, @NotNull Player player, @NotNull byte[] bytes) {

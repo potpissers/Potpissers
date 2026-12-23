@@ -10,7 +10,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.*;
-import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -21,7 +20,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import java.util.HashMap;
 import static com.memeasaur.potpissersdefault.Listeners.PlayerInteractListener.doEnchantmentUpdate;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Combat.Constants.HARMING_DAMAGE_CD;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
@@ -55,8 +53,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.IS_REVERTED_STR
 import static com.memeasaur.potpissersdefault.server.ServerState.IS_NETHERITE_SWORD_NERFED;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
-
-
 
 public class EntityDamageByEntityListener implements Listener {
     @EventHandler

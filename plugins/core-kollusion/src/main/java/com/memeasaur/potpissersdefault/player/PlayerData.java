@@ -17,24 +17,13 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.hand
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchChatRankName;
 import java.sql.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Crypto.*;
 import java.util.HashMap;
 import java.util.Map;
-import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
-import org.bukkit.event.entity.*;
 import org.bukkit.*;
-import static org.bukkit.potion.PotionEffectType.*;
 import org.bukkit.entity.*;
-import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
 import org.bukkit.scoreboard.Scoreboard;
-import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.*;
-import static com.memeasaur.potpissersdefault.hooks.ModeHooks.*;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
-
-
-
-
 
 public class PlayerData extends BasePlayerData {
     // Reverted opple start

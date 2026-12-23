@@ -10,7 +10,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
@@ -18,8 +17,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.isExceptionShutdownable;
 import static com.memeasaur.potpissersdefault.server.ServerState.blockingTasks;
 import static com.memeasaur.potpissersdefault.server.ServerState.serializationTasks;
-
-
 
 public class Methods {
     public static void handlePotpissersExceptions(CompletableFuture<?> future, Exception e) {

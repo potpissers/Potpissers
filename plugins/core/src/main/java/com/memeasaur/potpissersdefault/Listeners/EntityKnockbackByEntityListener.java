@@ -11,7 +11,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
 
-
 public class EntityKnockbackByEntityListener implements Listener {
     @EventHandler
     void onKnockedBack(EntityKnockbackByEntityEvent e) {

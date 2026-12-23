@@ -14,7 +14,6 @@ import static com.memeasaur.potpissersdefault.server.ServerState.powerLimit;
 import static org.bukkit.enchantments.Enchantment.POWER;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
-
 public class EntityShootBowListener implements Listener {
     @EventHandler
     void onShootBowCubecore(EntityShootBowEvent e) {

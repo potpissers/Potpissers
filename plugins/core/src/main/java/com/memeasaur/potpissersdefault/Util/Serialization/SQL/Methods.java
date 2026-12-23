@@ -5,14 +5,11 @@ import javax.annotation.Nullable;
 import java.sql.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
 import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.server.ServerState.SQLITE_POOL;
 import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
-
-
 
 public class Methods {
     public static CompletableFuture<Void> fetchQueryVoid(HikariDataSource hikariDataSource, String query, @Nullable Object[] orderedMap) {
