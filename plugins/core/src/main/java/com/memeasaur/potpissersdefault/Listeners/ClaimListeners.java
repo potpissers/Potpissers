@@ -87,14 +87,16 @@ public class ClaimListeners implements Listener {
     @EventHandler
     void onFireMove(BlockIgniteEvent e) {
         Block block = e.getBlock();
-        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), null) // Cubecore
+        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), e.getPlayer() != null ? playerDataCache.get(e.getPlayer()) : null) // Cubecore
                 && !claimsBlocks.containsKey(new LocationCoordinate(block)))
             e.setCancelled(true);
     }
     @EventHandler
     void onMobChangeBlock(EntityChangeBlockEvent e) {
         Block block = e.getBlock();
-        if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), e.getEntity() instanceof Player player ? playerDataCache.get(player) : e.getEntity() instanceof Piglin piglin && loggerDataCache.get(piglin) instanceof LoggerData loggerData ? loggerData.playerData : null)) { // Cubecore
+        Object blockClaim = getClaim(new ClaimCoordinate(block));
+        if (!ModeHooks.isModeEntityChangeAllowed(e.getEntity(), blockClaim)
+                && isUnbreakableClaim(blockClaim, e.getEntity() instanceof Player player ? playerDataCache.get(player) : e.getEntity() instanceof Piglin piglin && loggerDataCache.get(piglin) instanceof LoggerData loggerData ? loggerData.playerData : null)) { // Cubecore
             LocationCoordinate blockCoordinate = new LocationCoordinate(block);
             if (claimsBlocks.containsKey(blockCoordinate))
                 claimsBlocks.get(blockCoordinate)[0] = CLAIM_BLOCK_TIMER;

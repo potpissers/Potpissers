@@ -59,7 +59,7 @@ public class SubclaimSigns {
         if (p.equals(approvedPlayer) && block.equals(approvedBlock))
             return false;
         PlayerData data = playerDataCache.get(p);
-        return data.getNullableFaction() instanceof FactionData factionData && factionData.uuid.equals(claimFaction)
+        return data != null && data.getNullableFaction() instanceof FactionData factionData && factionData.uuid.equals(claimFaction)
                 && isUnnamed(p.getName(), block, claimFaction)
                 && !raidableFactionsCacheContains(claimFaction); // asked last, it queries the database
     }
