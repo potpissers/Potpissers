@@ -1,7 +1,7 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
-import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
+import com.memeasaur.potpissersdefault.player.PlayerData;
+import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
@@ -11,21 +11,21 @@ import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-
 import java.util.List;
 import java.util.UUID;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
 import static org.bukkit.potion.PotionEffectType.*;
 import static org.bukkit.potion.PotionEffectType.SLOW_FALLING;
-import static com.memeasaur.potpissersdefault.ModeConstants.OPPLE_CD;
-import static com.memeasaur.potpissersdefault.ModeConstants.TICK_OPPLE_CD;
-import static com.memeasaur.potpissersdefault.ModeConstants.TOTEM_CD;
-import static com.memeasaur.potpissersdefault.ModeConstants.TICK_TOTEM_CD;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.OPPLE_CD;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.TICK_OPPLE_CD;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.TOTEM_CD;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.TICK_TOTEM_CD;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+
+
 
 public class PlayerItemConsumeListener implements Listener {
     @EventHandler

@@ -1,8 +1,8 @@
 package com.memeasaur.potpissersdefault.Util.Cubecore.Methods;
 
-import com.memeasaur.potpissersdefault.VariantHooks;
-import com.memeasaur.potpissersdefault.Classes.AbstractPartyData;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.hooks.variant.VariantHooks;
+import com.memeasaur.potpissersdefault.player.AbstractPartyData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -15,19 +15,19 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-
-import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
-import static com.memeasaur.potpissersdefault.Classes.LootTableType.SUPPLY_DROP;
+import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
+import static com.memeasaur.potpissersdefault.loot.LootTableType.SUPPLY_DROP;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static org.bukkit.enchantments.Enchantment.PROTECTION;
-import static com.memeasaur.potpissersdefault.ModeHooks.handleGivePiglinLoggerItem;
-import static com.memeasaur.potpissersdefault.CubecoreState.*;
+import static com.memeasaur.potpissersdefault.hooks.ModeHooks.handleGivePiglinLoggerItem;
+import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
+
+
 
 public class CombatUtils {
 

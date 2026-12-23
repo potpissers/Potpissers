@@ -1,7 +1,7 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.Location;
 import org.bukkit.block.Chest;
 import org.bukkit.entity.Player;
@@ -12,14 +12,14 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
-
 import java.util.Map;
-
 import static com.memeasaur.potpissersdefault.Listeners.PlayerItemConsumeListener.handleTotemCdReturnValid;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.lootChestsCache;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_SUPPLY_DROP_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.handleLootChestBreak;
+
+
 
 public class PotpissersListeners implements Listener {
     @EventHandler

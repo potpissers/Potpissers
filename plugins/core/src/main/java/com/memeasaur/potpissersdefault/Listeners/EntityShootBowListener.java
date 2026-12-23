@@ -8,12 +8,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
-
 import static com.memeasaur.potpissersdefault.Listeners.PlayerInteractListener.doEnchantmentUpdate;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.plugin;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.powerLimit;
 import static org.bukkit.enchantments.Enchantment.POWER;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+
 
 public class EntityShootBowListener implements Listener {
     @EventHandler

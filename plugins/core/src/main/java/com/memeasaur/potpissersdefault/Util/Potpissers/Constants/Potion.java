@@ -1,10 +1,10 @@
 package com.memeasaur.potpissersdefault.Util.Potpissers.Constants;
 
 import org.bukkit.potion.PotionType;
-
 import java.util.EnumSet;
-
 import static org.bukkit.potion.PotionType.*;
+
+
 
 public class Potion {
 

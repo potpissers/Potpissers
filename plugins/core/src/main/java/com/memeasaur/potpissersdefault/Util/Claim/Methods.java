@@ -8,11 +8,11 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.DATA_CLAIMS;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.writeBinaryFile;
+
 
 public class Methods {
     public static Object getClaim(ClaimCoordinate claimCoordinate) {

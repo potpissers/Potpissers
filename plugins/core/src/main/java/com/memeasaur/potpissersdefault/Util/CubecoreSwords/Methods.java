@@ -9,10 +9,10 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.BoundingBox;
-
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.DIAMOND_SWORD_ATTRIBUTE_DAMAGE;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.IRON_BLOCK_DATA;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.spawnEntityParticles;
+
 
 public class Methods {
     public static double getDiamondSwordDamageDifference(ItemStack weapon) {

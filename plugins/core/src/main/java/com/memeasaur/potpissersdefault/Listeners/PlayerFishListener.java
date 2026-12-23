@@ -1,6 +1,6 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
-import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
+import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
 import net.kyori.adventure.util.TriState;
 import org.bukkit.Sound;
 import org.bukkit.World;
@@ -16,15 +16,15 @@ import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Item.Constants.KEY_GRAPPLE;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_TAG;
-import static com.memeasaur.potpissersdefault.ModeConstants.GRAPPLE_CD;
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleAirborneSpammableMovementCd;
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.GRAPPLE_CD;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.handleAirborneSpammableMovementCd;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatTag;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+
 
 public class PlayerFishListener implements Listener {
     @EventHandler

@@ -2,8 +2,8 @@ package com.memeasaur.potpissersdefault.Listeners;
 
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
-import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
+import com.memeasaur.potpissersdefault.player.PlayerData;
+import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -23,12 +23,10 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
-
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-
 import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
@@ -40,12 +38,14 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.doLoneSwordEffects;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.doPluviasStormEffects;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.handleLootChestBreak;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_CUBECORE_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+
+
 
 public class PlayerInteractListener implements Listener {
     @EventHandler

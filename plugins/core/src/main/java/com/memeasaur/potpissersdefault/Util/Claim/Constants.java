@@ -4,13 +4,13 @@ import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.data.BlockData;
-
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
-
 import static org.bukkit.Material.*;
 import static org.bukkit.Material.COBWEB;
+
+
 
 public class Constants {
     public static final String WILDERNESS_CLAIM = "wilderness";

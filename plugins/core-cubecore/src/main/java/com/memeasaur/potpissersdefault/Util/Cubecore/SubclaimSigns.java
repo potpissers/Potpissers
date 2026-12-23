@@ -1,8 +1,8 @@
 package com.memeasaur.potpissersdefault.Util.Cubecore;
 
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
-import com.memeasaur.potpissersdefault.Classes.FactionData;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.FactionData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -22,15 +22,15 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.Nullable;
-
 import java.util.*;
 import java.util.stream.Stream;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_SUBCLAIM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
-import static com.memeasaur.potpissersdefault.CubecoreState.*;
+import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
+
+
 
 // Inside a faction's claim its members may only use what a subclaim sign protects if the sign names them,
 // or if they are officer or above. Non-members are left to the claim checks. A raidable faction has no subclaims.

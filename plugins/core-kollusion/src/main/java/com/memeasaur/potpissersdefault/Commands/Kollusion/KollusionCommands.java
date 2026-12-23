@@ -12,20 +12,20 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.jetbrains.annotations.NotNull;
-
 import java.util.Map;
 import java.util.function.Supplier;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.POSTGRES_POOL;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleGivePlayerItem;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.handleGivePlayerItem;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getEnchantedDamageableItemStack;
-import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KOLLUSION_SPAWN_KIT;
+import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.KOLLUSION_SPAWN_KIT;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;
+
+
 
 public class KollusionCommands implements CommandExecutor {
 

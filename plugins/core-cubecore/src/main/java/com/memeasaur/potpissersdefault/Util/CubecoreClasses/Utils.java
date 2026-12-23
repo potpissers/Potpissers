@@ -1,7 +1,6 @@
 package com.memeasaur.potpissersdefault.Util.CubecoreClasses;
 
-import com.memeasaur.potpissersdefault.Classes.*;
-import com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer;
+import com.memeasaur.potpissersdefault.player.Timer;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -13,21 +12,28 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitRunnable;
-
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatTag;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Sounds.CLASS_ACTIVE_SOUND;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
+import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
+import com.memeasaur.potpissersdefault.player.LoggerData;
+import com.memeasaur.potpissersdefault.player.BardEffect;
+import com.memeasaur.potpissersdefault.player.CubecoreClass;
+import com.memeasaur.potpissersdefault.player.FactionData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
+import com.memeasaur.potpissersdefault.player.ScoreboardClassItemTimer;
+
+
 
 public class Utils {
     public static PotionEffect getStackingPotionEffect(LivingEntity livingEntity, PotionEffect potionEffect) {

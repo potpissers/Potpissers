@@ -7,12 +7,12 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.getPotpissersCommandReason;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchInsertReviveVoid;
+
 
 public class DeathbanOpCommands implements CommandExecutor {
     @Override

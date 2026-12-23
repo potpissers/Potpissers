@@ -3,10 +3,10 @@ package com.memeasaur.potpissersdefault.Classes;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
-
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
+
 
 public record LocationCoordinate(String worldName, int x, int y, int z, float yaw, float pitch) implements Serializable {
     @Serial

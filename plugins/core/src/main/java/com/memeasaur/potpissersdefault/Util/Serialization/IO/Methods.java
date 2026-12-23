@@ -3,7 +3,6 @@ package com.memeasaur.potpissersdefault.Util.Serialization.IO;
 import org.bukkit.Bukkit;
 import org.bukkit.util.io.BukkitObjectInputStream;
 import org.bukkit.util.io.BukkitObjectOutputStream;
-
 import javax.annotation.Nonnull;
 import java.io.*;
 import java.nio.file.Files;
@@ -11,10 +10,11 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
+
+
 
 public class Methods {
     public static void handlePotpissersExceptions(CompletableFuture<?> future, Exception e) {

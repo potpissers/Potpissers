@@ -8,15 +8,15 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.potion.PotionType;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.headSplashPotions;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.duelEntities;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.DEBUFF_EFFECTS;
-import static com.memeasaur.potpissersdefault.ModeConstants.NOT_NERFED_SPLASH_EFFECTS;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.NOT_NERFED_SPLASH_EFFECTS;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_TAG;
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatTag;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+
 
 public class PotionSplashListener implements Listener {
     @EventHandler

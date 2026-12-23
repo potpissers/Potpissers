@@ -1,15 +1,13 @@
 package com.memeasaur.potpissersdefault.Util.Constants.Cubecore;
 
-import com.memeasaur.potpissersdefault.Classes.CubecoreClass;
+import com.memeasaur.potpissersdefault.player.CubecoreClass;
 import org.bukkit.Material;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
-
 import java.util.*;
-
-import static com.memeasaur.potpissersdefault.Classes.CubecoreClass.*;
+import static com.memeasaur.potpissersdefault.player.CubecoreClass.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffects.*;
 import static org.bukkit.Material.*;
 import static org.bukkit.Material.TRIDENT;
@@ -27,6 +25,8 @@ import static org.bukkit.potion.PotionType.SLOW_FALLING;
 import static org.bukkit.potion.PotionType.STRENGTH;
 import static org.bukkit.potion.PotionType.WATER_BREATHING;
 import static org.bukkit.potion.PotionType.WEAKNESS;
+
+
 
 public class Collections {
     public static final EnumSet<PotionType> ARROW_BUFF_EFFECTS = EnumSet.of(STRONG_HEALING, LONG_SWIFTNESS, LONG_FIRE_RESISTANCE, LONG_INVISIBILITY, LONG_STRENGTH, HEALING, INVISIBILITY, FIRE_RESISTANCE, STRONG_SWIFTNESS, STRONG_STRENGTH, STRONG_REGENERATION, LONG_REGENERATION, SWIFTNESS, REGENERATION, STRENGTH, STRONG_LEAPING, LONG_TURTLE_MASTER, STRONG_TURTLE_MASTER, TURTLE_MASTER);

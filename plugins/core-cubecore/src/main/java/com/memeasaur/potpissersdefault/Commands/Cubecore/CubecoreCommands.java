@@ -1,7 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands.Cubecore;
 
-import com.memeasaur.potpissersdefault.VariantHooks;
-import com.memeasaur.potpissersdefault.Classes.*;
+import com.memeasaur.potpissersdefault.hooks.variant.VariantHooks;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -10,10 +9,8 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-
 import java.math.BigInteger;
 import java.util.HashMap;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Constants.CLASS_ITEMS_LORE_COMPONENT;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
@@ -21,9 +18,12 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.executeNetworkPlayerMessage;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
-import static com.memeasaur.potpissersdefault.ModeConstants.RETURN_CURRENT_BALANCE;
-import static com.memeasaur.potpissersdefault.ModeConstants.UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE;
-import static com.memeasaur.potpissersdefault.ModeConstants.UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.RETURN_CURRENT_BALANCE;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
+import com.memeasaur.potpissersdefault.player.PlayerData;
+
+
 
 public class CubecoreCommands implements CommandExecutor {
     @Override

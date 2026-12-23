@@ -1,8 +1,8 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
-import com.memeasaur.potpissersdefault.Classes.LoggerData;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.LoggerData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.Material;
 import org.bukkit.damage.DamageType;
 import org.bukkit.enchantments.Enchantment;
@@ -17,24 +17,24 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
 import org.bukkit.util.Vector;
-
 import java.util.Arrays;
 import java.util.Objects;
-
-import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.executeNetworkPartyMessage;
-import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
-import static com.memeasaur.potpissersdefault.Classes.LoggerData.GAPPLE_EFFECT;
-import static com.memeasaur.potpissersdefault.Classes.LoggerData.OPPLE_EFFECT;
+import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNetworkPartyMessage;
+import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
+import static com.memeasaur.potpissersdefault.player.LoggerData.GAPPLE_EFFECT;
+import static com.memeasaur.potpissersdefault.player.LoggerData.OPPLE_EFFECT;
 import static com.memeasaur.potpissersdefault.Listeners.PlayerInteractListener.doEnchantmentUpdate;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.isMobDamageImmunityToggled;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.getLocationString;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.getLocationString;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleTimerCancel;
+import static com.memeasaur.potpissersdefault.player.Timer.handleTimerCancel;
 import static org.bukkit.enchantments.Enchantment.PROTECTION;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+
+
 
 public class EntityDamageListener implements Listener {
     @EventHandler

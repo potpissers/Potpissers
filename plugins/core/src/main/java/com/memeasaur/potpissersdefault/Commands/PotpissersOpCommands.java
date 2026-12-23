@@ -1,7 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands;
 
-import com.memeasaur.potpissersdefault.ModeHooks;
-import com.memeasaur.potpissersdefault.Classes.*;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -30,18 +29,15 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.jetbrains.annotations.NotNull;
-
 import java.sql.Types;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-
-import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
-import static com.memeasaur.potpissersdefault.Classes.ScoreboardData.SCOREBOARD_STRING;
+import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
+import static com.memeasaur.potpissersdefault.player.ScoreboardData.SCOREBOARD_STRING;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.isMobDamageImmunityToggled;
-
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_SUPPLY_DROP_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_SUPPLY_DROP_LOCKED_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_PUNISHMENTS_IP_HMAC_KEY;
@@ -56,6 +52,14 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Cons
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getSpawnCannonElytra;
+import com.memeasaur.potpissersdefault.chat.ChatPrefix;
+import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
+import com.memeasaur.potpissersdefault.loot.LootChestData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
+import com.memeasaur.potpissersdefault.loot.LootTableType;
+
+
+
 
 public class PotpissersOpCommands implements CommandExecutor {
     @Override

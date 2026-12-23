@@ -1,8 +1,8 @@
 package com.memeasaur.potpissersdefault.Commands;
 
-import com.memeasaur.potpissersdefault.Classes.ChatPrefix;
+import com.memeasaur.potpissersdefault.chat.ChatPrefix;
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -15,18 +15,16 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.jetbrains.annotations.NotNull;
-
 import java.sql.Types;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.plugin;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleTimerCancel;
+import static com.memeasaur.potpissersdefault.player.Timer.handleTimerCancel;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchInsertUserReferralVoid;
@@ -34,6 +32,8 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.seri
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.handleUserReferralDataFetchExists;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataVoid;
+
+
 
 public class PotpissersCommands implements CommandExecutor {
     @Override

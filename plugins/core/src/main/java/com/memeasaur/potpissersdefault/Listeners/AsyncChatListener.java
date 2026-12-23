@@ -1,6 +1,5 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
-import com.memeasaur.potpissersdefault.Classes.*;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -10,7 +9,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-
 import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.Duration;
@@ -19,9 +17,8 @@ import java.util.HashMap;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-
-import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.executeNetworkPartyMessage;
-import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
+import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNetworkPartyMessage;
+import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_PUNISHMENTS_IP_HMAC_KEY;
 import static com.memeasaur.potpissersdefault.Util.Crypto.getHmacBytes;
@@ -30,7 +27,12 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import com.memeasaur.potpissersdefault.chat.ChatPrefix;
+import com.memeasaur.potpissersdefault.player.AbstractPartyData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
+
+
 
 public class AsyncChatListener implements Listener {
     @EventHandler

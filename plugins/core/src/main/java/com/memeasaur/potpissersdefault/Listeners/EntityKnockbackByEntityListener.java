@@ -8,9 +8,9 @@ import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.plugin;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
+
 
 public class EntityKnockbackByEntityListener implements Listener {
     @EventHandler

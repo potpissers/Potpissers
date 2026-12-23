@@ -1,23 +1,23 @@
 package com.memeasaur.potpissersdefault.Commands.Claims;
 
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-
 import java.sql.Types;
 import java.util.ArrayList;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.DATA_ARENAS;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+
+
 
 public class ClaimsOpCommands implements CommandExecutor {
     @Override

@@ -1,7 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands.Party;
 
-import com.memeasaur.potpissersdefault.ModeHooks;
-import com.memeasaur.potpissersdefault.Classes.*;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -16,23 +15,28 @@ import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.json.simple.JSONObject;
-
 import java.nio.charset.StandardCharsets;
 import java.sql.Types;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-
-import static com.memeasaur.potpissersdefault.Classes.DuelOptions.getNullableDuelOptionsOfArgs;
-import static com.memeasaur.potpissersdefault.Classes.NetworkPartyData.*;
+import static com.memeasaur.potpissersdefault.player.DuelOptions.getNullableDuelOptionsOfArgs;
+import static com.memeasaur.potpissersdefault.player.NetworkPartyData.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.getLocationString;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.getLocationString;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.executeNetworkPlayerMessage;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.sendPotpissersPluginMessage;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import com.memeasaur.potpissersdefault.player.AbstractData;
+import com.memeasaur.potpissersdefault.player.AbstractPartyData;
+import com.memeasaur.potpissersdefault.player.DuelOptions;
+import com.memeasaur.potpissersdefault.player.NetworkPartyData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
+
+
 
 public class PartyCommands implements CommandExecutor {
     @Override

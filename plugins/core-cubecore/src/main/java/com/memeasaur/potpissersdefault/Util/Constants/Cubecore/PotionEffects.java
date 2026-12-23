@@ -2,10 +2,10 @@ package com.memeasaur.potpissersdefault.Util.Constants.Cubecore;
 
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-
 import java.util.List;
-
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.*;
+
+
 
 public class PotionEffects {
     public static PotionEffect cubecoreRogueSlow = new PotionEffect(PotionEffectType.SLOWNESS, 10, 3);

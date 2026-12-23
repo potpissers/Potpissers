@@ -1,6 +1,5 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
-import com.memeasaur.potpissersdefault.Classes.*;
 import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -16,17 +15,23 @@ import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
-
 import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
-import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.hooks.ModeHooks.isUnbreakableClaim;
 import org.bukkit.entity.Piglin;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
+import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
+import com.memeasaur.potpissersdefault.player.DuelTracker;
+import com.memeasaur.potpissersdefault.player.LoggerData;
+import com.memeasaur.potpissersdefault.player.PlayerFightTracker;
+import com.memeasaur.potpissersdefault.player.PlayerData;
+
+
 
 public class ClaimListeners implements Listener {
     @EventHandler

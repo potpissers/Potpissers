@@ -1,6 +1,5 @@
 package com.memeasaur.potpissersdefault.Util.Potpissers;
 
-import com.memeasaur.potpissersdefault.Classes.*;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.json.JSONComponentSerializer;
 import org.bukkit.*;
@@ -16,23 +15,28 @@ import org.bukkit.plugin.messaging.PluginMessageRecipient;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 import org.json.simple.JSONObject;
-
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.getLootTableLoot;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.getLootTableLoot;
 import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_DEATHBANS_IP_HMAC_KEY;
 import static com.memeasaur.potpissersdefault.Util.Crypto.getHmacBytes;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchOptionalDict;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
+import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
+import com.memeasaur.potpissersdefault.loot.LootChestData;
+import com.memeasaur.potpissersdefault.player.AbstractPartyData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
+import com.memeasaur.potpissersdefault.loot.LootTableType;
+
+
+
 
 public class Methods1 {
     private static PluginMessageRecipient getPluginMessageRecipient() {

@@ -1,6 +1,6 @@
 package com.memeasaur.potpissersdefault.Util.Kollusion;
 
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Location;
@@ -17,23 +17,23 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
 import org.bukkit.scheduler.BukkitRunnable;
-
 import javax.annotation.Nullable;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
-
 import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SHULKER_BOXES;
-import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_UNCLICKABLE_ITEM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
 import static org.bukkit.potion.PotionEffectType.*;
-import static com.memeasaur.potpissersdefault.KollusionState.*;
+import static com.memeasaur.potpissersdefault.world.KollusionState.*;
+
+
 
 public class Methods {
     public static boolean isKollusionShulkerLocked(PlayerData data, boolean isSmallBag) {

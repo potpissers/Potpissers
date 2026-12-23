@@ -1,11 +1,8 @@
 package com.memeasaur.potpissersdefault;
 
-import com.memeasaur.potpissersdefault.Classes.LoggerData;
-import com.memeasaur.potpissersdefault.Classes.LoggerUpdate;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
-import com.memeasaur.potpissersdefault.Classes.*;
-import com.memeasaur.potpissersdefault.Commands.*;
-import com.memeasaur.potpissersdefault.Listeners.*;
+import com.memeasaur.potpissersdefault.player.LoggerData;
+import com.memeasaur.potpissersdefault.player.LoggerUpdate;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import net.kyori.adventure.text.Component;
@@ -22,7 +19,6 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.plugin.messaging.Messenger;
 import org.bukkit.scheduler.BukkitScheduler;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -33,13 +29,21 @@ import java.util.List;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
-
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
+import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
+import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
+import com.memeasaur.potpissersdefault.loot.LootChestData;
+import com.memeasaur.potpissersdefault.player.AbstractPartyData;
+import com.memeasaur.potpissersdefault.player.DuelOptions;
+import com.memeasaur.potpissersdefault.player.DuelTracker;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import com.memeasaur.potpissersdefault.mode.ModeConstants;
+import com.memeasaur.potpissersdefault.mode.ModeInfo;
+
+
 
 public final class PotpissersDefault extends JavaPlugin {
     public static final String GAMEMODE_NAME = ModeInfo.GAMEMODE_NAME;

@@ -1,8 +1,7 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
-import com.memeasaur.potpissersdefault.Classes.*;
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
-import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -20,10 +19,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
-
 import java.util.HashMap;
-
-import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.Listeners.PlayerInteractListener.doEnchantmentUpdate;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
@@ -32,20 +28,27 @@ import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.TAG_LOGOUT_TIMER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
-import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
-import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
+import static com.memeasaur.potpissersdefault.hooks.ModeHooks.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatTag;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.doHarmingDamageCd;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.player.Timer.doHarmingDamageCd;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.spawnEntityParticles;
 import static org.bukkit.enchantments.Enchantment.FIRE_ASPECT;
 import static org.bukkit.enchantments.Enchantment.SHARPNESS;
 import static org.bukkit.potion.PotionEffectType.STRENGTH;
 import static org.bukkit.potion.PotionEffectType.WEAKNESS;
-import static com.memeasaur.potpissersdefault.ModeConstants.KNOCKBACK_CD;
-import com.memeasaur.potpissersdefault.ModeHooks;
+import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import com.memeasaur.potpissersdefault.player.AbstractPartyData;
+import com.memeasaur.potpissersdefault.player.DuelTracker;
+import com.memeasaur.potpissersdefault.player.FightTracker;
+import com.memeasaur.potpissersdefault.player.LoggerData;
+import com.memeasaur.potpissersdefault.player.PlayerFightTracker;
+import com.memeasaur.potpissersdefault.player.PvpStats;
+import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
+
+
 
 public class EntityDamageByEntityListener implements Listener {
     @EventHandler
