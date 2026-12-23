@@ -1,3 +1,4 @@
+-- Load on an empty database from this folder: psql -v ON_ERROR_STOP=1 -f main.sql (it includes other.sql and users.sql at the end).
 SET client_min_messages TO WARNING;
 
 -- DO $$
@@ -86,7 +87,7 @@ LIMIT 10
 $$
     LANGUAGE sql;
 
-DROP TABLE chat_ranks;
+DROP TABLE IF EXISTS chat_ranks;
 CREATE UNLOGGED TABLE chat_ranks
 (
     id   INTEGER PRIMARY KEY,
@@ -105,7 +106,7 @@ VALUES (0, 'admin'),
        (8, 'ruby'),
        (9, 'big dog');
 
-DROP TABLE line_items;
+DROP TABLE IF EXISTS line_items;
 CREATE UNLOGGED TABLE line_items
 (
     id             INTEGER PRIMARY KEY,
@@ -230,7 +231,7 @@ $$
 
 --TODO -> users id table (?)
 
-DROP TABLE attack_speeds;
+DROP TABLE IF EXISTS attack_speeds;
 CREATE UNLOGGED TABLE attack_speeds
 (
     id   INTEGER PRIMARY KEY,
@@ -243,7 +244,7 @@ VALUES (0, 'vanilla'),
        (3, '12cps'),
        (4, 'uncapped');
 
-DROP TABLE party_ranks;
+DROP TABLE IF EXISTS party_ranks;
 CREATE UNLOGGED TABLE party_ranks
 (
     id   INTEGER PRIMARY KEY,
@@ -262,6 +263,32 @@ CREATE TABLE IF NOT EXISTS servers -- the current servers table is altered to ma
     name           TEXT,
     timestamp      TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE (game_mode_name, name)
+);
+
+CREATE TABLE IF NOT EXISTS server_data
+(
+    server_id                         INTEGER PRIMARY KEY,
+    is_initially_whitelisted          BOOLEAN DEFAULT TRUE,
+    attack_speed_id                   INTEGER DEFAULT 2, -- default 7cps
+    death_ban_minutes                 INTEGER DEFAULT 0,
+    is_ip_deathban_else_full          BOOLEAN DEFAULT TRUE,
+    world_border_radius               INTEGER DEFAULT 1250,
+    default_kit_name                  TEXT    DEFAULT NULL,
+    default_koth_loot_factor          INTEGER DEFAULT 1,
+    sharpness_limit                   INTEGER DEFAULT 0,
+    power_limit                       INTEGER DEFAULT 0,
+    protection_limit                  INTEGER DEFAULT 0,
+    bard_regen_level                  INTEGER DEFAULT 0,
+    bard_strength_level               INTEGER DEFAULT 0,
+    is_weakness_enabled               BOOLEAN DEFAULT FALSE,
+    is_bard_passive_debuffing_enabled BOOLEAN DEFAULT FALSE,
+    dtr_freeze_timer                  INTEGER DEFAULT 0,
+    dtr_max                           REAL    DEFAULT 5.5,
+    dtr_max_time                      INTEGER DEFAULT 480,
+    dtr_off_peak_freeze_time          INTEGER DEFAULT 480,
+    dtr_peak_freeze_time              INTEGER DEFAULT 960,
+    off_peak_lives_needed_as_cents    INTEGER DEFAULT 100,
+    FOREIGN KEY (server_id) REFERENCES servers (id) ON DELETE CASCADE
 );
 CREATE OR REPLACE FUNCTION get_nullable_game_mode_name_current_server_id(game_mode_name TEXT)
     RETURNS INTEGER
@@ -389,32 +416,6 @@ SELECT pg_notify('offline', (SELECT json_build_object('uuid', cte.user_uuid, 'na
                              FROM cte))
 $$
     LANGUAGE sql;
-
-CREATE TABLE IF NOT EXISTS server_data
-(
-    server_id                         INTEGER PRIMARY KEY,
-    is_initially_whitelisted          BOOLEAN DEFAULT TRUE,
-    attack_speed_id                   INTEGER DEFAULT 2, -- default 7cps
-    death_ban_minutes                 INTEGER DEFAULT 0,
-    is_ip_deathban_else_full          BOOLEAN DEFAULT TRUE,
-    world_border_radius               INTEGER DEFAULT 1250,
-    default_kit_name                  TEXT    DEFAULT NULL,
-    default_koth_loot_factor          INTEGER DEFAULT 1,
-    sharpness_limit                   INTEGER DEFAULT 0,
-    power_limit                       INTEGER DEFAULT 0,
-    protection_limit                  INTEGER DEFAULT 0,
-    bard_regen_level                  INTEGER DEFAULT 0,
-    bard_strength_level               INTEGER DEFAULT 0,
-    is_weakness_enabled               BOOLEAN DEFAULT FALSE,
-    is_bard_passive_debuffing_enabled BOOLEAN DEFAULT FALSE,
-    dtr_freeze_timer                  INTEGER DEFAULT 0,
-    dtr_max                           REAL    DEFAULT 5.5,
-    dtr_max_time                      INTEGER DEFAULT 480,
-    dtr_off_peak_freeze_time          INTEGER DEFAULT 480,
-    dtr_peak_freeze_time              INTEGER DEFAULT 960,
-    off_peak_lives_needed_as_cents    INTEGER DEFAULT 100,
-    FOREIGN KEY (server_id) REFERENCES servers (id) ON DELETE CASCADE
-);
 CREATE OR REPLACE FUNCTION upsert_server_return_data(game_mode_name TEXT, server_name TEXT)
     RETURNS TABLE
             (
@@ -917,7 +918,7 @@ VALUES (upsert_user_staff_rank.user_uuid, upsert_user_staff_rank.server_id,
 ON CONFLICT (user_uuid, server_id) DO UPDATE SET chat_rank_id = EXCLUDED.chat_rank_id
 $$ LANGUAGE sql;
 
-DROP TABLE punishment_types;
+DROP TABLE IF EXISTS punishment_types;
 CREATE UNLOGGED TABLE IF NOT EXISTS punishment_types
 (
     id   INTEGER PRIMARY KEY,
@@ -1143,18 +1144,6 @@ INSERT INTO current_parties_relations (party_uuid, party_arg_uuid, is_ally_else_
 VALUES (insert_party_relation.party_uuid, insert_party_relation.party_arg_uuid,
         insert_party_relation.is_ally_else_enemy)
 $$ LANGUAGE sql;
-CREATE OR REPLACE FUNCTION get_party_relations(party_uuid UUID)
-    RETURNS TABLE
-            (
-                party_arg_uuid     UUID,
-                is_ally_else_enemy BOOLEAN
-            )
-AS
-$$
-SELECT party_arg_uuid, is_ally_else_enemy
-FROM current_parties_relations
-WHERE current_parties_relations.party_uuid = get_party_relations.party_uuid
-$$ LANGUAGE sql;
 
 CREATE TABLE IF NOT EXISTS current_parties_members
 (
@@ -1316,6 +1305,14 @@ EXCEPTION
     WHEN OTHERS THEN RETURN FALSE;
 END;
 $$ LANGUAGE plpgsql;
+
+CREATE TABLE IF NOT EXISTS current_factions_members
+(
+    user_uuid  UUID PRIMARY KEY,
+    faction_id INTEGER NOT NULL,
+    rank_id    INTEGER NOT NULL,
+    FOREIGN KEY (faction_id) REFERENCES factions (id)
+);
 CREATE OR REPLACE FUNCTION get_user_faction_uuid(user_uuid UUID, server_id INTEGER)
     RETURNS UUID
 AS
@@ -1326,14 +1323,6 @@ FROM current_factions_members
 WHERE current_factions_members.user_uuid = get_user_faction_uuid.user_uuid
   AND factions.server_id = get_user_faction_uuid.server_id
 $$ LANGUAGE sql;
-
-CREATE TABLE IF NOT EXISTS current_factions_members
-(
-    user_uuid  UUID PRIMARY KEY,
-    faction_id INTEGER NOT NULL,
-    rank_id    INTEGER NOT NULL,
-    FOREIGN KEY (faction_id) REFERENCES factions (id)
-);
 CREATE UNIQUE INDEX IF NOT EXISTS one_leader_per_faction ON current_factions_members (faction_id) WHERE rank_id = 4;
 -- party_ranks -> leader
 CREATE OR REPLACE FUNCTION get_faction_members(party_uuid UUID)
@@ -1361,6 +1350,14 @@ FROM current_factions_members
 WHERE current_factions_members.user_uuid = get_user_faction_rank_name.user_uuid
   AND party_uuid = faction_uuid
 $$ LANGUAGE sql;
+
+CREATE TABLE IF NOT EXISTS faction_current_dtr_regen_players
+(
+    faction_id INTEGER,
+    user_uuid  UUID,
+    FOREIGN KEY (faction_id) REFERENCES factions (id),
+    PRIMARY KEY (faction_id, user_uuid)
+);
 CREATE OR REPLACE PROCEDURE delete_user_current_faction(user_uuid UUID, faction_uuid UUID)
 AS
 $$
@@ -1426,6 +1423,53 @@ FROM current_factions_members
          JOIN factions ON current_factions_members.faction_id = factions.id
 WHERE party_uuid = faction_uuid
 $$ LANGUAGE sql;
+
+CREATE TABLE IF NOT EXISTS faction_data
+(
+    faction_id          INTEGER PRIMARY KEY,
+    current_minimum_dtr REAL        DEFAULT 0,
+    frozen_until        TIMESTAMPTZ DEFAULT NOW(),
+    balance             INTEGER     DEFAULT 0,
+    home_world_name     TEXT,
+    home_x              DOUBLE PRECISION,
+    home_y              DOUBLE PRECISION,
+    home_z              DOUBLE PRECISION,
+    home_pitch          REAL,
+    home_yaw            REAL,
+    FOREIGN KEY (faction_id) REFERENCES factions (id) ON DELETE CASCADE
+);
+CREATE OR REPLACE FUNCTION get_dtr_data(server_id INTEGER, party_uuid UUID)
+    RETURNS TABLE
+            (
+                frozen_until               TIMESTAMPTZ,
+                current_max_dtr            REAL,
+                current_regen_adjusted_dtr REAL
+            )
+AS
+$$
+WITH cte AS (SELECT GREATEST(LEAST(EXTRACT(EPOCH FROM (NOW() - frozen_until)) /
+                                   (SELECT dtr_max_time
+                                    FROM server_data
+                                    WHERE server_data.server_id = get_dtr_data.server_id),
+                                   1.0),
+                             0.0)                                                                          AS regen_percentage,
+                    LEAST(COUNT(user_uuid) + 0.01, (SELECT dtr_max
+                                                    FROM server_data
+                                                    WHERE server_data.server_id = get_dtr_data.server_id)) AS current_max_dtr,
+                    current_minimum_dtr,
+                    frozen_until
+             FROM faction_data
+                      LEFT JOIN faction_current_dtr_regen_players
+                                ON faction_data.faction_id = faction_current_dtr_regen_players.faction_id
+                      JOIN factions ON factions.id = faction_data.faction_id
+             WHERE factions.party_uuid = get_dtr_data.party_uuid
+             GROUP BY frozen_until, current_minimum_dtr)
+SELECT frozen_until,
+       current_max_dtr,
+       current_minimum_dtr +
+       ((current_max_dtr - current_minimum_dtr) * regen_percentage) AS current_regen_adjusted_dtr -- minimum + (amount to be regen'd * regen percentage)
+FROM cte
+$$ LANGUAGE sql;
 CREATE OR REPLACE FUNCTION get_7_factions(game_mode_name TEXT, server_name TEXT)
     RETURNS TABLE
             (
@@ -1447,21 +1491,6 @@ WHERE servers.game_mode_name = get_7_factions.game_mode_name
 LIMIT 7
 $$
     LANGUAGE sql;
-
-CREATE TABLE IF NOT EXISTS faction_data
-(
-    faction_id          INTEGER PRIMARY KEY,
-    current_minimum_dtr REAL        DEFAULT 0,
-    frozen_until        TIMESTAMPTZ DEFAULT NOW(),
-    balance             INTEGER     DEFAULT 0,
-    home_world_name     TEXT,
-    home_x              DOUBLE PRECISION,
-    home_y              DOUBLE PRECISION,
-    home_z              DOUBLE PRECISION,
-    home_pitch          REAL,
-    home_yaw            REAL,
-    FOREIGN KEY (faction_id) REFERENCES factions (id) ON DELETE CASCADE
-);
 CREATE OR REPLACE FUNCTION get_faction_data(party_uuid UUID)
     RETURNS TABLE
             (
@@ -1517,38 +1546,6 @@ BEGIN
 END;
 $$
     LANGUAGE plpgsql;
-CREATE OR REPLACE FUNCTION get_dtr_data(server_id INTEGER, party_uuid UUID)
-    RETURNS TABLE
-            (
-                frozen_until               TIMESTAMPTZ,
-                current_max_dtr            REAL,
-                current_regen_adjusted_dtr REAL
-            )
-AS
-$$
-WITH cte AS (SELECT GREATEST(LEAST(EXTRACT(EPOCH FROM (NOW() - frozen_until)) /
-                                   (SELECT dtr_max_time
-                                    FROM server_data
-                                    WHERE server_data.server_id = get_dtr_data.server_id),
-                                   1.0),
-                             0.0)                                                                          AS regen_percentage,
-                    LEAST(COUNT(user_uuid) + 0.01, (SELECT dtr_max
-                                                    FROM server_data
-                                                    WHERE server_data.server_id = get_dtr_data.server_id)) AS current_max_dtr,
-                    current_minimum_dtr,
-                    frozen_until
-             FROM faction_data
-                      LEFT JOIN faction_current_dtr_regen_players
-                                ON faction_data.faction_id = faction_current_dtr_regen_players.faction_id
-                      JOIN factions ON factions.id = faction_data.faction_id
-             WHERE factions.party_uuid = get_dtr_data.party_uuid
-             GROUP BY frozen_until, current_minimum_dtr)
-SELECT frozen_until,
-       current_max_dtr,
-       current_minimum_dtr +
-       ((current_max_dtr - current_minimum_dtr) * regen_percentage) AS current_regen_adjusted_dtr -- minimum + (amount to be regen'd * regen percentage)
-FROM cte
-$$ LANGUAGE sql;
 CREATE OR REPLACE FUNCTION get_dtr(server_id INTEGER, party_uuid UUID)
     RETURNS REAL
 AS
@@ -1705,14 +1702,6 @@ SET frozen_until = update_set_faction_frozen_until_return_name.frozen_until
 WHERE faction_id = (SELECT id FROM cte)
 RETURNING (SELECT name FROM cte)
 $$ LANGUAGE sql;
-
-CREATE TABLE IF NOT EXISTS faction_current_dtr_regen_players
-(
-    faction_id INTEGER,
-    user_uuid  UUID,
-    FOREIGN KEY (faction_id) REFERENCES factions (id),
-    PRIMARY KEY (faction_id, user_uuid)
-);
 CREATE OR REPLACE PROCEDURE insert_dtr_regen_player(user_uuid UUID, party_uuid UUID)
 AS
 $$
@@ -2032,6 +2021,17 @@ CREATE TABLE IF NOT EXISTS deathbans
     is_ip_only BOOLEAN     NOT NULL,
     FOREIGN KEY (death_id) REFERENCES user_deaths (id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS revives
+(
+    id                 INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    revived_user_uuid  UUID    NOT NULL,
+    timestamp          TIMESTAMPTZ DEFAULT NOW(),
+    server_id          INTEGER NOT NULL,
+    reason             TEXT    NOT NULL,
+    reviver_user_uuid  UUID    NOT NULL,
+    life_cost_in_cents INTEGER NOT NULL
+);
 CREATE OR REPLACE FUNCTION get_farthest_user_death_ban(victim_uuid UUID, server_id INTEGER)
     RETURNS TABLE
             (
@@ -2146,17 +2146,6 @@ WHERE victim_uuid != user_uuid
 ORDER BY expiration DESC
 LIMIT 1
 $$ LANGUAGE sql;
-
-CREATE TABLE IF NOT EXISTS revives
-(
-    id                 INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    revived_user_uuid  UUID    NOT NULL,
-    timestamp          TIMESTAMPTZ DEFAULT NOW(),
-    server_id          INTEGER NOT NULL,
-    reason             TEXT    NOT NULL,
-    reviver_user_uuid  UUID    NOT NULL,
-    life_cost_in_cents INTEGER NOT NULL
-);
 CREATE OR REPLACE PROCEDURE insert_revive(revived_uuid UUID, server_id INTEGER, reason TEXT, reviver_uuid UUID)
 AS
 $$
@@ -2179,6 +2168,53 @@ FROM revives
 WHERE revives.reviver_user_uuid = get_user_game_mode_lives_as_cents.user_uuid
   AND server_id IN
       (SELECT id FROM servers WHERE servers.game_mode_name = get_user_game_mode_lives_as_cents.game_mode_name)
+$$ LANGUAGE sql;
+
+CREATE SEQUENCE IF NOT EXISTS server_arenas_sequence START WITH 1 INCREMENT BY 1;
+
+CREATE TABLE IF NOT EXISTS arena_data
+(
+    id      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name    TEXT UNIQUE NOT NULL,
+    creator TEXT        NOT NULL
+);
+CREATE TABLE IF NOT EXISTS server_koths
+(
+    id        INTEGER DEFAULT nextval('server_arenas_sequence') UNIQUE NOT NULL,
+    arena_id  INTEGER,
+    server_id INTEGER,
+    world     TEXT                                                     NOT NULL,
+    x         INTEGER                                                  NOT NULL,
+    y         INTEGER                                                  NOT NULL,
+    z         INTEGER                                                  NOT NULL,
+    FOREIGN KEY (arena_id) REFERENCES arena_data (id) ON DELETE CASCADE,
+    FOREIGN KEY (server_id) REFERENCES servers (id) ON DELETE CASCADE,
+    PRIMARY KEY (arena_id, server_id)
+);
+
+CREATE TABLE IF NOT EXISTS koths
+(
+    id                        INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    server_koths_id           INTEGER NOT NULL,
+    start_timestamp           TIMESTAMPTZ DEFAULT NOW(),
+
+    loot_factor               INTEGER NOT NULL,
+    max_timer                 INTEGER NOT NULL,
+    is_movement_restricted    BOOLEAN NOT NULL,
+
+    capping_user_uuid         UUID,
+    started_capping_timestamp TIMESTAMPTZ,
+
+    end_timestamp             TIMESTAMPTZ,
+    capping_party_uuid        UUID,
+    cap_message               TEXT,
+    FOREIGN KEY (server_koths_id) REFERENCES server_koths (id)
+);
+CREATE OR REPLACE FUNCTION get_is_koth_active(server_id INTEGER)
+    RETURNS BOOLEAN
+AS
+$$
+SELECT EXISTS (SELECT * FROM koths WHERE server_id = get_is_koth_active.server_id AND end_timestamp IS NULL)
 $$ LANGUAGE sql;
 CREATE OR REPLACE FUNCTION handle_insert_revive_return_result_in_cents_if_successful(game_mode_name TEXT,
                                                                                      reviver_uuid UUID,
@@ -2205,13 +2241,6 @@ SELECT revived_uuid,
 WHERE (SELECT current_lives_as_cents FROM cte) - (SELECT life_cost_in_cents FROM bar) > 0
 RETURNING (SELECT current_lives_as_cents FROM cte) - (SELECT life_cost_in_cents FROM bar);
 $$ LANGUAGE sql;
-
-CREATE TABLE IF NOT EXISTS arena_data
-(
-    id      INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name    TEXT UNIQUE NOT NULL,
-    creator TEXT        NOT NULL
-);
 
 CREATE TABLE IF NOT EXISTS user_duels_data
 (
@@ -2245,8 +2274,6 @@ CREATE TABLE IF NOT EXISTS faction_deaths
     FOREIGN KEY (victim_faction_id) REFERENCES factions (id) ON DELETE CASCADE,
     FOREIGN KEY (killer_faction_id) REFERENCES factions (id) ON DELETE CASCADE
 );
-
-CREATE SEQUENCE IF NOT EXISTS server_arenas_sequence START WITH 1 INCREMENT BY 1;
 CREATE TABLE IF NOT EXISTS server_arenas
 (
     id        INTEGER NOT NULL DEFAULT nextval('server_arenas_sequence'),
@@ -2297,19 +2324,6 @@ WHERE id = (SELECT server_arenas.id
               AND server_arenas.server_id = delete_server_arena_return_id.server_id)
 RETURNING id
 $$ LANGUAGE sql;
-CREATE TABLE IF NOT EXISTS server_koths
-(
-    id        INTEGER DEFAULT nextval('server_arenas_sequence') UNIQUE NOT NULL,
-    arena_id  INTEGER,
-    server_id INTEGER,
-    world     TEXT                                                     NOT NULL,
-    x         INTEGER                                                  NOT NULL,
-    y         INTEGER                                                  NOT NULL,
-    z         INTEGER                                                  NOT NULL,
-    FOREIGN KEY (arena_id) REFERENCES arena_data (id) ON DELETE CASCADE,
-    FOREIGN KEY (server_id) REFERENCES servers (id) ON DELETE CASCADE,
-    PRIMARY KEY (arena_id, server_id)
-);
 CREATE OR REPLACE FUNCTION get_arena_data(arena_id INTEGER)
     RETURNS TABLE
             (
@@ -2384,25 +2398,6 @@ FROM server_koths
 WHERE name = koth_name
   AND server_koths.server_id = get_server_koth_id.server_id
 $$ LANGUAGE sql;
-
-CREATE TABLE IF NOT EXISTS koths
-(
-    id                        INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    server_koths_id           INTEGER NOT NULL,
-    start_timestamp           TIMESTAMPTZ DEFAULT NOW(),
-
-    loot_factor               INTEGER NOT NULL,
-    max_timer                 INTEGER NOT NULL,
-    is_movement_restricted    BOOLEAN NOT NULL,
-
-    capping_user_uuid         UUID,
-    started_capping_timestamp TIMESTAMPTZ,
-
-    end_timestamp             TIMESTAMPTZ,
-    capping_party_uuid        UUID,
-    cap_message               TEXT,
-    FOREIGN KEY (server_koths_id) REFERENCES server_koths (id)
-);
 CREATE TABLE IF NOT EXISTS koths_timestamps
 (
     koth_id   INTEGER,
@@ -2490,12 +2485,6 @@ WHERE end_timestamp IS NULL
             WHERE name = koth_name
               AND server_koths.server_id = toggle_active_koth_is_movement_restricted_return_result.server_id)
 RETURNING is_movement_restricted
-$$ LANGUAGE sql;
-CREATE OR REPLACE FUNCTION get_is_koth_active(server_id INTEGER)
-    RETURNS BOOLEAN
-AS
-$$
-SELECT EXISTS (SELECT * FROM koths WHERE server_id = get_is_koth_active.server_id AND end_timestamp IS NULL)
 $$ LANGUAGE sql;
 CREATE OR REPLACE FUNCTION get_14_newest_network_koths()
     RETURNS TABLE
@@ -2925,6 +2914,13 @@ FROM user_diamond_ores_mined
 WHERE user_diamond_ores_mined.user_uuid = get_user_diamond_ores_mined.user_uuid
   AND user_diamond_ores_mined.server_id = get_user_diamond_ores_mined.server_id
 $$ LANGUAGE sql;
+
+CREATE TABLE IF NOT EXISTS faction_diamond_ores_mined
+(
+    faction_id INTEGER PRIMARY KEY,
+    amount     INTEGER NOT NULL,
+    FOREIGN KEY (faction_id) REFERENCES factions (id)
+);
 CREATE OR REPLACE FUNCTION handle_diamond_ores_mined_upsert_return_results(user_uuid UUID, server_id INTEGER, amount INTEGER, party_uuid UUID)
     RETURNS TABLE
             (
@@ -2993,13 +2989,6 @@ CREATE TABLE IF NOT EXISTS user_potions_brewed
     FOREIGN KEY (server_id) REFERENCES servers (id),
     PRIMARY KEY (user_uuid, server_id)
 ); --TODO set metadata from water bottle to potion i guess. probably too much overhead to be worth it
-
-CREATE TABLE IF NOT EXISTS faction_diamond_ores_mined
-(
-    faction_id INTEGER PRIMARY KEY,
-    amount     INTEGER NOT NULL,
-    FOREIGN KEY (faction_id) REFERENCES factions (id)
-);
 CREATE TABLE IF NOT EXISTS faction_netherite_mined
 (
     faction_id INTEGER PRIMARY KEY,

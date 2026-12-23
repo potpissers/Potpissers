@@ -1,4 +1,4 @@
-DROP TABLE chat_types;
+DROP TABLE IF EXISTS chat_types;
 CREATE UNLOGGED TABLE IF NOT EXISTS chat_types
 (
     id   INTEGER PRIMARY KEY,
