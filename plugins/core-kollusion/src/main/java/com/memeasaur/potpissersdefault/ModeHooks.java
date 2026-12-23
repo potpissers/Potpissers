@@ -952,11 +952,11 @@ public class ModeHooks {
                 e.setCancelled(true);
                 if (!data1.currentHealKitBuffs.isEmpty()) {
                     if (data1.shearTimer.timer != 0)
-                        p.sendMessage(getDangerComponent("cancelled (cooldown): " + data.shearTimer.timer));
+                        p.sendMessage(getDangerComponent("cancelled (cooldown): " + data1.shearTimer.timer));
                     else {
                         for (Material material : data1.currentHealKitBuffs)
                             handleKollusionHealKitDyeEffect(material, p1, data1);
-                        handleScoreboardTimer(data1.shearTimer, LONG_LOGOUT_TIMER, data, data.uuid, data.sqliteId);
+                        handleScoreboardTimer(data1.shearTimer, LONG_LOGOUT_TIMER, data1, data1.uuid, data1.sqliteId);
                         data1.currentHealKitBuffs.add(weapon.getType());
                         data1.currentHealKitBuffsTimer = 4;
                     }
