@@ -35,7 +35,6 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
 import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
-import org.bukkit.block.data.Directional;
 import static com.memeasaur.potpissersdefault.ModeConstants.RETURN_CURRENT_BALANCE;
 import static com.memeasaur.potpissersdefault.ModeConstants.UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE;
 import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
@@ -76,7 +75,6 @@ import org.bukkit.Material;
 import org.bukkit.event.block.BlockDamageEvent;
 import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CROWBAR_ITEM;
-import org.bukkit.inventory.CraftingInventory;
 import static com.memeasaur.potpissersdefault.ModeConstants.WARZONE_CLAIM;
 import static com.memeasaur.potpissersdefault.ModeConstants.PROTECTED_WARZONE_CLAIM;
 import static com.memeasaur.potpissersdefault.ModeConstants.PROTECTED_ROAD_CLAIM;
@@ -84,23 +82,17 @@ import static com.memeasaur.potpissersdefault.ModeConstants.OVERWORLD_ROAD_CLAIM
 import static com.memeasaur.potpissersdefault.ModeConstants.PLACEABLE_CLAIMS;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.event.entity.EntityShootBowEvent;
-import org.bukkit.event.entity.EntityExhaustionEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.bardRegenLevel;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.bardStrengthLevel;
+import static com.memeasaur.potpissersdefault.CubecoreState.bardRegenLevel;
+import static com.memeasaur.potpissersdefault.CubecoreState.bardStrengthLevel;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static org.bukkit.potion.PotionEffectType.*;
 import java.util.EnumSet;
 import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.POTION_SPLASH;
 import static com.memeasaur.potpissersdefault.Listeners.EntityPotionEffectListener.PLAYER_DEBUFF_EFFECT_CAUSES;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.Inventory;
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
-import org.bukkit.entity.HumanEntity;
 import io.papermc.paper.event.player.PlayerOpenSignEvent;
 import org.bukkit.block.Sign;
 import org.bukkit.persistence.PersistentDataType;
@@ -115,7 +107,6 @@ import static com.memeasaur.potpissersdefault.ModeConstants.KEY_SELL_SIGN_VALUE;
 import static com.memeasaur.potpissersdefault.ModeConstants.KEY_BUY_SIGN_ITEM_BYTE_ARRAY;
 import static com.memeasaur.potpissersdefault.ModeConstants.KEY_BUY_SIGN_VALUE;
 import org.bukkit.event.entity.*;
-import org.bukkit.event.player.PlayerDropItemEvent;
 import com.memeasaur.potpissersdefault.Classes.CubecoreClass;
 import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 import org.bukkit.potion.PotionType;
@@ -126,12 +117,10 @@ import static com.memeasaur.potpissersdefault.ModeConstants.PLACELESS_CLAIMS;
 import com.memeasaur.potpissersdefault.ModeHooks;
 import org.bukkit.event.block.BlockBreakEvent;
 import static com.memeasaur.potpissersdefault.ModeConstants.ROAD_CLAIMS;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ExperienceOrb;
-import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_SUBCLAIM;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.getCubecoreLootingModifier;
 import static com.memeasaur.potpissersdefault.ModeConstants.KEY_CUBECORE_SPAWNER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
@@ -157,7 +146,6 @@ import org.bukkit.event.Cancellable;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.getCombatGlow;
 import org.bukkit.event.entity.EntityDeathEvent;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.*;
-import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.attribute.Attribute;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.doClassRemove;
@@ -194,7 +182,6 @@ import org.bukkit.scheduler.BukkitTask;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.handleBardEffectHold;
 import static org.bukkit.enchantments.Enchantment.FIRE_ASPECT;
 import org.bukkit.GameMode;
-import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CUBECORE_VILLAGER;
 import com.memeasaur.potpissersdefault.Commands.*;
 import com.memeasaur.potpissersdefault.Commands.Claims.ClaimsOpCommands;
@@ -206,8 +193,13 @@ import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.RecipeUtils.doCubecoreRecipes;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.*;
+import static com.memeasaur.potpissersdefault.CubecoreState.*;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import static com.memeasaur.potpissersdefault.ModeConstants.DATA_CAPZONES;
+import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.fetchBinaryFileObject;
 
-public class ModeHooks {
+public class ModeHooks extends ModeHookDefaults {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
         if (commandName.equals("stuck"))
             handleStuckCommand(p, data);
@@ -554,12 +546,6 @@ public class ModeHooks {
             return false;
         return true;
     }
-    public static boolean handleModePlayerCommand(PotpissersOpCommands commands, String commandName, Player p, String[] args) {
-        return false;
-    }
-    public static BlockFace getLootChestDirection(Block block) {
-        return block.getBlockData() instanceof Directional directional ? directional.getFacing() : null;
-    }
     private record FocusConsumers(BiConsumer<FactionData, Player> factionConsumer1, BiConsumer<Player, OfflinePlayer> playerConsumer1, BiConsumer<FactionData, Player> factionConsumer2, BiConsumer<Player, OfflinePlayer> playerConsumer2) {}
 
     private static FocusConsumers getFocusConsumers(String commandName) {
@@ -737,9 +723,6 @@ public class ModeHooks {
                 });
         // Cubecore end
     }
-    public static String getModeKitName(Player p, String[] strings, String defaultKitName) {
-        return strings.length > 0 ? strings[0] : defaultKitName;
-    }
     public static boolean handleModeClaimCommand(String commandName, Player p) {
         switch (commandName) {
             // Cubecore start
@@ -824,8 +807,6 @@ public class ModeHooks {
         // Cubecore end
         return false;
     }
-    public static void handleModeEntityLoad(Entity entity) {
-    }
     public static void handleModeQuit(PlayerData data) {
         VariantHooks.handleVariantQuit(data);
     }
@@ -843,10 +824,6 @@ public class ModeHooks {
             e.quitMessage(null);
         }
         // Cubecore end
-    }
-    public static void handleModeJoinArmor(Player p) {
-    }
-    public static void handleModeJoined(Player p) {
     }
     public static void handleModeBlockDamage(BlockDamageEvent e, Block block) {
         switch (block.getType()) {
@@ -868,8 +845,6 @@ public class ModeHooks {
             }
             // Cubecore end
         }
-    }
-    public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
     }
     public static CompletableFuture<Component> fetchModeClaimComponent(Object claim) {
         return claim instanceof UUID factionUUID // Cubecore
@@ -898,17 +873,6 @@ public class ModeHooks {
         return fetchPgCallNonnullT("{? = call get_faction_name(?, ?)}", Types.VARCHAR, new Object[]{postgresUUID, POSTGRESQL_SERVER_ID}, String.class)
                 .thenCompose(factionName ->
                         CompletableFuture.completedFuture(getFocusComponent(factionName)));
-    }
-    public static void handleModeProjectile(EntityShootBowEvent e) {
-    }
-    public static void handleModeShootBow(EntityShootBowEvent e, Player p) {
-        // Cubecore start
-//            PlayerData data = playerDataMap.get(p);
-//            if (data.cubecoreClass != null && data.cubecoreClass.equals(CLASS_CUBECORE_ARCHER))
-//                archerDistanceArrows.put(aa, aa.getLocation());
-        // Cubecore end
-    }
-    public static void handleModeExhaustion(EntityExhaustionEvent e, Player p, PlayerData data) {
     }
     public static boolean handleModePotionEffect(EntityPotionEffectEvent e, Player p, PotionEffect potionEffect, PotionEffectType potionEffectType, EntityPotionEffectEvent.Cause cause) {
         // Cubecore start
@@ -950,17 +914,6 @@ public class ModeHooks {
     // Cubecore start
     private static final EnumSet<EntityPotionEffectEvent.Cause> PLAYER_POTION_EFFECT_CAUSES = EnumSet.of(ARROW, AREA_EFFECT_CLOUD, POTION_DRINK, POTION_SPLASH);
     // Cubecore end
-    public static void handleModePlayerInventoryClick(InventoryClickEvent e, ItemStack is) {
-    }
-    public static boolean isModeShulkerLocked(PlayerData data, Inventory clickInv) {
-        return data.shulkerCd < getShulkerTimer(data);
-    }
-    public static void handleModeInventoryType(InventoryClickEvent e, Inventory clickInv, ItemStack is) {
-    }
-    public static void handleModeClickedItem(InventoryClickEvent e, HumanEntity p) {
-    }
-    public static void handleModeCursorItem(InventoryClickEvent e, Inventory clickInv, HumanEntity p) {
-    }
     public static boolean handleModeSignInteract(PlayerOpenSignEvent e, Player p, Sign sign) {
         // Cubecore start
         if (sign.getPersistentDataContainer().get(KEY_SELL_SIGN_STRING, PersistentDataType.STRING) instanceof String string && sign.getPersistentDataContainer().get(KEY_SELL_SIGN_VALUE, PersistentDataType.INTEGER) instanceof Integer price) {
@@ -1000,10 +953,6 @@ public class ModeHooks {
         // gravity and ordinary farm life carry on inside faction claims; other mobs cannot change them
         return blockClaim instanceof UUID && (entity instanceof FallingBlock || entity instanceof Sheep || entity instanceof Villager
                 || entity instanceof Bee || entity instanceof Turtle || entity instanceof Frog);
-    }
-    public static void handleModeEntityUnload(Entity entity) {
-    }
-    public static void handleModeDropItem(PlayerDropItemEvent e) {
     }
     public static void handleModeLingering(AreaEffectCloudApplyEvent e, Player p) {
         // Cubecore start
@@ -1061,9 +1010,6 @@ public class ModeHooks {
         // Cubecore end
         return false;
     }
-    public static int getModeClaimTimer(Material blockType) {
-        return CLAIM_BLOCK_TIMER;
-    }
     public static boolean isModePlacelessClaim(Object blockClaim) {
         return blockClaim instanceof String && PLACELESS_CLAIMS.contains(blockClaim); // Cubecore
     }
@@ -1082,19 +1028,11 @@ public class ModeHooks {
             chatOres.add(block);
         // Cubecore end
     }
-    public static void handleModeBlockPlaced(BlockPlaceEvent e) {
-    }
     public static void handleModeRoadDrops(BlockBreakEvent e, Object blockClaim) {
         // Cubecore start
         if (blockClaim instanceof String string && ROAD_CLAIMS.contains(string))
             e.setDropItems(false);
         // Cubecore end
-    }
-    public static boolean handleModeClaimBreakDenied(BlockBreakEvent e, Player p, Block block, Material blockType) {
-        e.setCancelled(true);
-        return true;
-    }
-    public static void handleModeClaimRebreak(BlockBreakEvent e, Block block) {
     }
     public static void handleModeBlockBroken(BlockBreakEvent e, Player p, Block block, Object blockClaim) {
         // Cubecore start
@@ -1201,8 +1139,6 @@ public class ModeHooks {
         Bukkit.broadcast(getConsoleComponent(p.getName() + " has found " + oresFound + " " + blockType));
         return oresFound;
     }
-    public static void handleModeStomp(EntityDamageEvent e) {
-    }
     public static void handleModePlayerDamaged(EntityDamageEvent e, Player p, PlayerData data) {
         // Cubecore start
         if (data.isPlayerAttackAirborne && e.getCause().equals(EntityDamageEvent.DamageCause.FALL))
@@ -1226,8 +1162,6 @@ public class ModeHooks {
         // Cubecore start
         handleScoreboardTimer(data.oppleTimer, OPPLE_CD, data, data.uuid, data.sqliteId);
         // Cubecore end
-    }
-    public static void handleModeEntityDamage(EntityDamageEvent e) {
     }
     public static void sendModeServerChat(PlayerData data, Component prefixedColoredName, Component publicMessageBody) {
         // Cubecore start
@@ -1517,15 +1451,8 @@ public class ModeHooks {
     public static void handleModePickup(PlayerAttemptPickupItemEvent e) {
         VariantHooks.handleVariantPickup(e);
     }
-    public static boolean isModeWarpsDisabled() {
-        return false;
-    }
     public static boolean isModeLoggerTotemReady(LoggerData loggerData) {
         return loggerData.playerData.totemTimer.timer == 0; // Cubecore
-    }
-    public static void handleModeEntityDeath(EntityDeathEvent e) {
-    }
-    public static void handleModeCreatureSpawn(CreatureSpawnEvent e) {
     }
     public static void handleModeDeathStart(PlayerData data, LivingEntity playerEntity) {
         // Cubecore start
@@ -1536,8 +1463,6 @@ public class ModeHooks {
             activeKothData.doKnock(data, playerEntity.getKiller());
         data.movementTimer.timer = 0;
         // Cubecore end
-    }
-    public static void handleModeKillStreak(PlayerData data, LivingEntity playerEntity, Player p1, Integer killStreak, CompletableFuture<Integer> futureDeathId, Location deathLocation) {
     }
     public static void handleModeDtrDeath(PlayerData data, Player killer) {
         // Cubecore start
@@ -1566,8 +1491,6 @@ public class ModeHooks {
                     });
         }
         // Cubecore end
-    }
-    public static void handleModeDeathEnd(EntityDeathEvent e, PlayerData data, LivingEntity playerEntity, ItemStack[] playerInventory) {
     }
     public static void handleModePearlHit(ProjectileHitEvent e, Player p, EnderPearl enderPearl) {
         if (enderPearl.getShooter() instanceof Piglin piglin && loggerDataCache.containsKey(piglin))
@@ -1746,21 +1669,6 @@ public class ModeHooks {
         }
         // Cubecore end
         return false;
-    }
-    public static boolean isModeSmallBag(Block block) {
-        return false;
-    }
-    public static boolean isModeShulkerUseLocked(PlayerData data, boolean isSmallBag) {
-        return data.shulkerCd < getShulkerTimer(data);
-    }
-    public static String getModeShulkerCancelMessage(boolean isSmallBag) {
-        return "cancelled (shulker timer)";
-    }
-    public static void doModeShulkerActionBarMsg(Player p, boolean isSmallBag, PlayerData data) {
-        p.sendActionBar(Component.text("shulker (" + (int) p.getLocation().distance(data.shulkerLocation.toLocation()) + ") access in " + (getShulkerTimer(data) - data.shulkerCd)));
-    }
-    public static boolean isModeBowSpamBufferClear(Player p) {
-        return true;
     }
     public static boolean handleModeItemUse(PlayerInteractEvent e, Player p, ItemStack is, Block block) {
         switch (is.getType()) {
@@ -2065,8 +1973,6 @@ public class ModeHooks {
             }
         // Cubecore end
     }
-    public static void handleModeLootChestOpened(Block block) {
-    }
     public static void handleModePhysicalInteract(PlayerInteractEvent e, Block block) {
         // Cubecore start
         if (e.getAction().equals(Action.PHYSICAL)) {
@@ -2102,8 +2008,6 @@ public class ModeHooks {
         }
         // Cubecore end
         return false;
-    }
-    public static void handleModeAttackStart(EntityDamageByEntityEvent e) {
     }
     public static boolean handleModeKnockbackAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, ItemStack weapon) {
         if (weapon.getEnchantmentLevel(Enchantment.KNOCKBACK) > 0) {
@@ -2380,17 +2284,6 @@ public class ModeHooks {
             handleCombatTag(data, COMBAT_TAG);
         } // Cubecore
     }
-    public static void handleModePlayerHitEffects(Player p1) {
-    }
-    public static void handleModeEntityHit(EntityDamageByEntityEvent e, Player p, Entity hitEntity) {
-        if (e.getCause().equals(EntityDamageEvent.DamageCause.ENTITY_ATTACK)
-                && !hitEntity.getPersistentDataContainer().has(KEY_PIGLIN_LOGGER)) {
-            if (!ATTACK_SPEED_VANILLA_VALUES.contains(p.getAttribute(Attribute.ATTACK_SPEED).getBaseValue())) {
-                p.getAttribute(Attribute.ATTACK_SPEED).setBaseValue(ATTACK_SPEED_VALUES.get(REVERTED_VANILLA));
-                p.sendMessage(getFocusComponent("attack speed: vanilla"));
-            }
-        }
-    }
     public static boolean handleModePiglinHit(EntityDamageByEntityEvent e, Piglin piglin) {
         // Cubecore start
         if (e.getDamager() instanceof Player p1) {
@@ -2413,8 +2306,6 @@ public class ModeHooks {
         }
         // Cubecore end
         return false;
-    }
-    public static void handleModePlayerVictim(EntityDamageByEntityEvent e) {
     }
     public static void handleModeDamageEnd(EntityDamageByEntityEvent e) {
         switch (e.getEntity().getType()) {
@@ -2456,5 +2347,24 @@ public class ModeHooks {
         // Cubecore end
 
         VariantHooks.onEnableVariantExtras(plugin, cubecoreCommands, cubecoreOpCommands);
+    }
+    public static String getModeTipEndpoint(String tipModeName) {
+        return "cubecore".equals(tipModeName) || "cubecore_classes".equals(tipModeName) ? "hcf" : null;
+    }
+    public static void handleModeServerData(ResultSet serverData) throws SQLException {
+        bardRegenLevel = serverData.getInt("bard_regen_level");
+        bardStrengthLevel = serverData.getInt("bard_strength_level");
+        isWeaknessEnabled = serverData.getBoolean("is_weakness_enabled");
+        isBardPassiveDebuffingEnabled = serverData.getBoolean("is_bard_passive_debuffing_enabled");
+    }
+    public static CompletableFuture<?> fetchModeStartupData() {
+        serializationTasks.put("capZones", CompletableFuture.completedFuture(null));
+        return fetchBinaryFileObject(DATA_CAPZONES, Map.class)
+                .thenAccept(optionalCapZones -> capZones = optionalCapZones.orElse(Map.of()));
+    }
+    public static List<Component> getModeJoinMessages() {
+        return Stream.of(POTPISSERS_JOIN_MESSAGES, CUBECORE_JOIN_MESSAGES, CUBECORE_CLASSES_JOIN_MESSAGES)
+                .flatMap(List::stream) // TODO -> line items
+                .toList();
     }
 }

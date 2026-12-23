@@ -4,3 +4,6 @@ plugins {
 
 // Sources shared with other plugins, compiled into this jar.
 sourceSets.main.java.srcDir '../core-cubecore/src/main/java'
+
+pluginYml.from('../core-cubecore/src/main/plugin-yml/commands.yml')
+pluginYml.from('src/main/plugin-yml/commands.yml')

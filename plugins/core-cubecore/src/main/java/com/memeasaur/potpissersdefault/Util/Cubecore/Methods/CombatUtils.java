@@ -27,6 +27,7 @@ import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static org.bukkit.enchantments.Enchantment.PROTECTION;
 import static com.memeasaur.potpissersdefault.ModeHooks.handleGivePiglinLoggerItem;
+import static com.memeasaur.potpissersdefault.CubecoreState.*;
 
 public class CombatUtils {
 
