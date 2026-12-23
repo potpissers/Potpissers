@@ -69,6 +69,9 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import java.util.*;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
+import org.bukkit.entity.EnderPearl;
+import org.bukkit.entity.Piglin;
+import org.bukkit.event.entity.ProjectileHitEvent;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -263,5 +266,11 @@ public class ModeHooks {
     public static void handleModeDtrDeath(PlayerData data, Player killer) {
     }
     public static void handleModeDeathEnd(EntityDeathEvent e, PlayerData data, LivingEntity playerEntity, ItemStack[] playerInventory) {
+    }
+    public static void handleModePearlHit(ProjectileHitEvent e, Player p, EnderPearl enderPearl) {
+        if (enderPearl.getShooter() instanceof Piglin piglin && loggerDataCache.containsKey(piglin))
+            piglin.damage(5);
+    }
+    public static void handleModeProjectileHit(ProjectileHitEvent e, Player p) {
     }
 }

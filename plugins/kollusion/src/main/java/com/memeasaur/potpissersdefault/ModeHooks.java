@@ -113,6 +113,8 @@ import static com.memeasaur.potpissersdefault.Listeners.PlayerQuitListener.getPl
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_PLAYER_ZOMBIE_DAMAGE;
 import static com.memeasaur.potpissersdefault.ModeConstants.RETURN_PLAYER_IS_POTENTIAL_BANDIT;
 import java.time.OffsetDateTime;
+import org.bukkit.entity.EnderPearl;
+import org.bukkit.event.entity.ProjectileHitEvent;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -727,5 +729,23 @@ public class ModeHooks {
         Bukkit.getOnlinePlayers()
                 .forEach(player ->
                         player.getScoreboard().getTeam(nameTagTeam).addPlayer(p1));
+    }
+    public static void handleModePearlHit(ProjectileHitEvent e, Player p, EnderPearl enderPearl) {
+        // Kollusion start
+//                    if (enderPearl.getShooter() instanceof Piglin piglin && loggerDataCache.containsKey(piglin))
+//                        piglin.damage(5);
+        // Kollusion end
+
+        // Kollusion start
+        Location location = enderPearl.getLocation();
+        if (e.getHitEntity() instanceof LivingEntity entity)
+            location.setY(entity.getY());
+        enderPearl.remove();
+        grenadeExplosion = p;
+        location.getWorld().createExplosion(location, 2, true, true);
+        grenadeExplosion = null;
+        // Kollusion end
+    }
+    public static void handleModeProjectileHit(ProjectileHitEvent e, Player p) {
     }
 }
