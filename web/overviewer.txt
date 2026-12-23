@@ -1,0 +1,40 @@
+worlds["World"] = "/home/fedora/Potpissers-web/world"
+
+outputdir = "/home/fedora/Potpissers-web/go-frontend/overviewer-maps"
+
+rendermode: "smooth_lighting"
+dimension="overworld"
+texturepath="/home/fedora/Potpissers-web/1.21.4.jar"
+
+def playerIcons(poi):
+    if poi['id'] == 'Player':
+        poi['icon'] = "http://overviewer.org/avatar/%s" % poi['EntityId']
+        return "Last known location for %s" % poi['EntityId']
+
+renders['north'] = {
+    'world': 'World',
+    'title': 'North',
+    'markers': [dict(name="Players", filterFunction=playerIcons)]
+}
+
+renders['west'] = {
+    'world': 'World',
+    'northdirection': 'upper-right',
+    'title': 'West',
+    'markers': [dict(name="Players", filterFunction=playerIcons)]
+}
+
+renders['south'] = {
+    'world': 'World',
+    'northdirection': 'lower-right',
+    'title': 'South',
+    'markers': [dict(name="Players", filterFunction=playerIcons)]
+}
+
+renders['east'] = {
+    'world': 'World',
+    'northdirection': 'lower-left',
+    'title': 'East',
+    'markers': [dict(name="Players", filterFunction=playerIcons)]
+}
+

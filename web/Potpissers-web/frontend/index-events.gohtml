@@ -1,0 +1,46 @@
+{{define "eventsradiobutton"}}
+    <span class="ifc" onmousedown="handleSpanButtonClick(this, handleEventsButtonClick, 'events')">
+        <button style="font-size: 75%">{{.}}</button>
+        <input name="events-ticker" type="radio">
+    </span>
+{{end}}
+
+{{define "events"}}
+    <div class="bd" style="text-align: center; display: flex; flex-direction: column">
+        <div style="text-align: center">
+            {{template "eventsradiobutton" "koths"}}
+            <span class="ifc" onmousedown="handleSpanButtonClick(this, handleEventsButtonClick, 'events')">
+                <button>events</button>
+                <input name="events-ticker" type="radio" checked>
+            </span>
+            {{template "eventsradiobutton" "drops"}}
+        </div>
+        <ul id="koths" class="events" hidden>
+            {{range .Koths}}
+                <li>
+                    <p>
+                        {{.CapMessage}}
+                    </p>
+                </li>
+            {{end}}
+        </ul>
+        <ul id="events" class="events">
+            {{range .Events}}
+                <li>
+                    <p>
+                        {{.Message}}
+                    </p>
+                </li>
+            {{end}}
+        </ul>
+        <ul id="drops" class="events" hidden>
+            {{range .SupplyDrops}}
+                <li>
+                    <p>
+                        {{.WinMessage}}
+                    </p>
+                </li>
+            {{end}}
+        </ul>
+    </div>
+{{end}}
