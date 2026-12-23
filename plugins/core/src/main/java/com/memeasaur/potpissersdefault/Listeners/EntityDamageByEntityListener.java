@@ -75,6 +75,9 @@ public class EntityDamageByEntityListener implements Listener {
                     p.sendMessage(getDangerComponent("cancelled (frozen)"));
                     return;
                 }
+                if (ModeHooks.handleModeAttackProtected(e, p, data, data1))
+                    return;
+
                 // Combat-tag start
                 boolean isSelfInflicted = p == p1;
                 // Combat-tag end

@@ -15,3 +15,4 @@ dependencies {
 
 // Sources shared with other plugins, compiled into this jar.
 sourceSets.main.java.srcDir '../core/src/main/java'
+sourceSets.main.java.srcDir '../core-cubecore/src/main/java'
