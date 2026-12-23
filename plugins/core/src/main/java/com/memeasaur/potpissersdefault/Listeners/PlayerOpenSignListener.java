@@ -9,8 +9,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.persistence.PersistentDataType;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.KEY_CUBECORE_SIGN;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
-import static com.memeasaur.potpissersdefault.hooks.ModeHooks.isUnbreakableClaim;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerModeHooks.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
 

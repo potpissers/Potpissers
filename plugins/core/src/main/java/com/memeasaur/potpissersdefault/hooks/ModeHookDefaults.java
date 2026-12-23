@@ -1,7 +1,6 @@
 package com.memeasaur.potpissersdefault.hooks;
 
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
-import com.memeasaur.potpissersdefault.Commands.Party.PartyCommands;
 import com.memeasaur.potpissersdefault.player.AbstractPartyData;
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.OfflinePlayer;
@@ -12,7 +11,6 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
-import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Directional;
@@ -22,7 +20,6 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import java.util.function.Supplier;
 import java.util.List;
-import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.entity.FishHook;
 import org.bukkit.event.player.PlayerFishEvent;
@@ -41,7 +38,7 @@ import org.bukkit.potion.PotionEffectType;
 import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.Inventory;
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.getShulkerTimer;
 import org.bukkit.entity.HumanEntity;
 import io.papermc.paper.event.player.PlayerOpenSignEvent;
 import org.bukkit.block.Sign;
@@ -82,9 +79,16 @@ import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatT
 import org.bukkit.attribute.Attribute;
 import static com.memeasaur.potpissersdefault.player.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
-import com.memeasaur.potpissersdefault.Commands.Claims.ClaimsOpCommands;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.defaultKitName;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
+import com.memeasaur.potpissersdefault.Commands.Support.PartyWho;
+import com.memeasaur.potpissersdefault.Commands.Support.PartyCompletes;
+import com.memeasaur.potpissersdefault.Commands.Support.LootChestCommands;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.TabCompleter;
 
 // What a mode does unless its ModeHooks declares a method with the same signature, which then hides the one here.
 // Always call these through ModeHooks. A call from inside this class would skip the mode's version.
@@ -103,9 +107,9 @@ public class ModeHookDefaults {
     public static boolean handleModeJoinedParty(AbstractPartyData abstractPartyData, PlayerData data, Player p) {
         return false;
     }
-    public static void handleModeWhoCommand(PartyCommands commands, String[] args, PlayerData data, Player p) {
+    public static void handleModeWhoCommand(PartyWho commands, String[] args, PlayerData data, Player p) {
     }
-    public static boolean handleModeSubcommand(PartyCommands commands, Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
+    public static boolean handleModeSubcommand(PartyWho commands, Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
         return false;
     }
     public static void handleSoloFocus(OfflinePlayer offlinePlayerArg, Player p, String commandName) {
@@ -120,19 +124,8 @@ public class ModeHookDefaults {
     public static boolean createModePartyForInvite(AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p, CompletableFuture<AbstractPartyData> futureParty) {
         return false;
     }
-    public static boolean handleModePlayerCommand(PotpissersOpCommands commands, String commandName, Player p, String[] args) {
+    public static boolean handleModePlayerCommand(LootChestCommands commands, String commandName, Player p, String[] args) {
         return false;
-    }
-    public static BlockFace getLootChestDirection(Block block) {
-        return block.getBlockData() instanceof Directional directional ? directional.getFacing() : null;
-    }
-    public static void handleModeScoreboardTimerTick(ScoreboardTimer scoreboardTimer) {
-    }
-    public static CompletableFuture<Optional<UUID>> handleModeMainPartyUUID(UUID playerUUID, CompletableFuture<Optional<UUID>> futureOptionalNetworkPartyUUID) {
-        return futureOptionalNetworkPartyUUID;
-    }
-    public static CompletableFuture<String> handleModePartyName(UUID partyUuid, Supplier<CompletableFuture<String>> futureName) {
-        return futureName.get();
     }
     public static String getModeKitName(Player p, String[] strings, String defaultKitName) {
         return strings.length > 0 ? strings[0] : defaultKitName;
@@ -140,7 +133,7 @@ public class ModeHookDefaults {
     public static boolean handleModeClaimCommand(String commandName, Player p) {
         return false;
     }
-    public static List<String> handleModeTabComplete(PartyTabCompleter commands, String commandName, String[] strings) {
+    public static List<String> handleModeTabComplete(PartyCompletes commands, String commandName, String[] strings) {
         return null;
     }
     public static void handleModeUnallied(AbstractPartyData party, UUID uuid) {
@@ -387,7 +380,7 @@ public class ModeHookDefaults {
     }
     public static void handleModeDamageEnd(EntityDamageByEntityEvent e) {
     }
-    public static void onEnableModeExtras(JavaPlugin plugin, PluginManager pm, PotpissersOpCommands potpissersOpCommands, ClaimsOpCommands claimsOpCommands, PartyCommands partyCommands, PartyTabCompleter partyTabCompleter) {
+    public static void onEnableModeExtras(JavaPlugin plugin, PluginManager pm, CommandExecutor potpissersOpCommands, CommandExecutor claimsOpCommands, CommandExecutor partyCommands, TabCompleter partyTabCompleter) {
     }
     // The potpissers.com page a tip links to, or null if this mode does not show tips of that kind.
     public static String getModeTipEndpoint(String tipModeName) {
@@ -398,10 +391,5 @@ public class ModeHookDefaults {
     }
     public static CompletableFuture<?> fetchModeStartupData() {
         return CompletableFuture.completedFuture(null);
-    }
-    public static List<Component> getModeJoinMessages() {
-        return POTPISSERS_JOIN_MESSAGES;
-    }
-    public static void handleModeLoggedInAlive(Player p) {
     }
 }

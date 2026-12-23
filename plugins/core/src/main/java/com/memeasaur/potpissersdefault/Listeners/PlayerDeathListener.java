@@ -23,13 +23,13 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import static com.memeasaur.potpissersdefault.loot.LootTableType.KILL_STREAK_REWARDS;
 import static com.memeasaur.potpissersdefault.loot.LootTableType.SUPPLY_DROP;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.fightTrackerItemStacks;
+import static com.memeasaur.potpissersdefault.world.WorldState.fightTrackerItemStacks;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
 import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_DEATHBANS_IP_HMAC_KEY;
 import static com.memeasaur.potpissersdefault.Util.Crypto.getHmacBytes;
@@ -43,6 +43,15 @@ import com.memeasaur.potpissersdefault.player.DuelTracker;
 import com.memeasaur.potpissersdefault.player.FightTracker;
 import com.memeasaur.potpissersdefault.player.PlayerFightTracker;
 import com.memeasaur.potpissersdefault.player.PlayerData;
+import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
+import static com.memeasaur.potpissersdefault.server.ServerState.IS_KIT_SERVER;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerUpdateDeadPlayers;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.duelEntities;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.duelDeathItemStacks;
+import static com.memeasaur.potpissersdefault.loot.LootTables.getLootTableLoot;
 
 
 

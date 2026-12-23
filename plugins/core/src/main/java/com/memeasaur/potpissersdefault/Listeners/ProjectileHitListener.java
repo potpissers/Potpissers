@@ -10,6 +10,9 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.world.WorldState.grappleHooks;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
 
 public class ProjectileHitListener implements Listener {

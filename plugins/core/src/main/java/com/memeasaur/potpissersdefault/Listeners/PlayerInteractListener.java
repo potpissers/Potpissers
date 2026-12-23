@@ -27,7 +27,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.getShulkerTimer;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
@@ -39,11 +39,14 @@ import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.doLone
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.doPluviasStormEffects;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.handleLootChestBreak;
+import static com.memeasaur.potpissersdefault.Util.LootChest.Methods.handleLootChestBreak;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_CUBECORE_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import static com.memeasaur.potpissersdefault.loot.LootChestState.lootChestsCache;
 
 
 

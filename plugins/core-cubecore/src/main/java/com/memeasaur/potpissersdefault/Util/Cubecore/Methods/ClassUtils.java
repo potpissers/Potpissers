@@ -11,8 +11,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.sql.Types;
 import java.util.Collection;
 import java.util.Objects;
-import static com.memeasaur.potpissersdefault.player.BardEffect.*;
-import static com.memeasaur.potpissersdefault.player.CubecoreClass.*;
+import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.BardEffect.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Collections.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffects.*;
@@ -21,8 +21,10 @@ import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgCallOptionalT;
 import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
-import com.memeasaur.potpissersdefault.player.CubecoreClass;
+import com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass;
 import com.memeasaur.potpissersdefault.player.PlayerData;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
 
 
 

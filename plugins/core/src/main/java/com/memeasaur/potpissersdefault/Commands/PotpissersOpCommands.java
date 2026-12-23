@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands;
 
+import com.memeasaur.potpissersdefault.Commands.Support.LootChestCommands;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -37,7 +38,7 @@ import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
 import static com.memeasaur.potpissersdefault.player.ScoreboardData.SCOREBOARD_STRING;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.isMobDamageImmunityToggled;
+import static com.memeasaur.potpissersdefault.server.ServerState.isMobDamageImmunityToggled;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_SUPPLY_DROP_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_SUPPLY_DROP_LOCKED_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Crypto.CURRENT_PUNISHMENTS_IP_HMAC_KEY;
@@ -54,14 +55,34 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getSpawnCannonElytra;
 import com.memeasaur.potpissersdefault.chat.ChatPrefix;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
-import com.memeasaur.potpissersdefault.loot.LootChestData;
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import com.memeasaur.potpissersdefault.loot.LootTableType;
+import static com.memeasaur.potpissersdefault.server.ServerState.SERVER;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.SQLITE_POOL;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
+import static com.memeasaur.potpissersdefault.server.ServerState.worldBorderRadius;
+import static com.memeasaur.potpissersdefault.server.ServerState.defaultKitName;
+import static com.memeasaur.potpissersdefault.server.ServerState.defaultAttackSpeedName;
+import static com.memeasaur.potpissersdefault.server.ServerState.sharpnessLimit;
+import static com.memeasaur.potpissersdefault.server.ServerState.powerLimit;
+import static com.memeasaur.potpissersdefault.server.ServerState.protectionLimit;
+import static com.memeasaur.potpissersdefault.world.WorldState.privateWarps;
+import static com.memeasaur.potpissersdefault.world.WorldState.serverWarps;
+import static com.memeasaur.potpissersdefault.world.WorldState.locationWarps;
+import static com.memeasaur.potpissersdefault.world.WorldState.spawnCannonChestplates;
+import static com.memeasaur.potpissersdefault.world.WorldState.hubKit;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerLoggerCache;
+import static com.memeasaur.potpissersdefault.loot.LootChestState.currentSupplyDropChestQueries;
+import static com.memeasaur.potpissersdefault.Util.LootChest.Methods.handleLootChestLoot;
 
 
 
 
-public class PotpissersOpCommands implements CommandExecutor {
+public class PotpissersOpCommands extends LootChestCommands implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         String commandName = command.getName().toLowerCase();
@@ -672,42 +693,6 @@ public class PotpissersOpCommands implements CommandExecutor {
             fetchUpdatePlayerDataVoid(new String[]{"frozen"}, new Object[]{dataArg.frozen, dataArg.sqliteId})
                     .thenRun(() ->
                             sender.sendMessage("done"));
-        }
-    }
-    public void handleUpsertLootTableChestCommand(Player p, String argLootTableName, int serverId) {
-        if (!(p.getTargetBlockExact(4) instanceof Block block) || (!(block.getState() instanceof BlockInventoryHolder blockInventoryHolder)))
-            p.sendMessage("?");
-        else if (Arrays.stream(LootTableType.values()).noneMatch(enumValue -> enumValue.name().equals(argLootTableName)))
-            p.sendMessage("?");
-        else {
-            LootChestData data = new LootChestData(LootTableType.valueOf(argLootTableName), 1, 2, 600, ModeHooks.getLootChestDirection(block), block.getType());
-            LocationCoordinate locationCoordinate = new LocationCoordinate(block);
-            fetchQueryVoid(POSTGRES_POOL, "call upsert_loot_table_chest(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", new Object[]{serverId, argLootTableName, locationCoordinate.worldName(), locationCoordinate.x(), locationCoordinate.y(), locationCoordinate.z(), data.minAmount(), data.lootVariance(), data.restockTime(), data.enumChestDirection() instanceof BlockFace blockFace ? blockFace.name() : null, data.blockMaterial().name()})
-                    .thenRun(() -> {
-                        lootChestsCache.put(locationCoordinate, data);
-                        handleLootChestLoot(blockInventoryHolder, data.minAmount(), data.lootVariance(), LootTableType.valueOf(argLootTableName));
-                        p.sendMessage("done + filled");
-                    });
-//                                .thenAccept(lootTableId ->
-//                                        CompletableFuture.allOf(lootTableType.lootTable.stream()
-//                                                .map(entry -> fetchQueryVoid(POSTGRES_POOL, "call insert_loot_table_entry(?, ?, ?)", new Object[]{lootTableId, PlainTextComponentSerializer.plainText().serialize(entry.getKey().get().displayName()), entry.getValue()}))
-//                                                .toArray(CompletableFuture[]::new))
-//                                                .thenRun(() -> { // TODO fuck doing this shit br
-//                                                }));
-        }
-    }
-    public void handleDeleteLootTableChestCommand(Player p, int serverId) {
-        if (!(p.getTargetBlockExact(4) instanceof Block block) || (!(block.getState() instanceof BlockInventoryHolder)))
-            p.sendMessage("?");
-        else if (!lootChestsCache.containsKey(new LocationCoordinate(block)))
-            p.sendMessage("?");
-        else {
-            LocationCoordinate locationCoordinate = new LocationCoordinate(block);
-            fetchQueryVoid(POSTGRES_POOL, "call delete_server_loot_chest(?, ?, ?, ?, ?)", new Object[]{serverId, locationCoordinate.worldName(), locationCoordinate.x(), locationCoordinate.y(), locationCoordinate.z()})
-                    .thenRun(() -> {
-                        lootChestsCache.remove(locationCoordinate);
-                        p.sendMessage("done");
-                    });
         }
     }
     void handleSupplyDropLockedChest(ArrayList<LocationCoordinate> lootChests, Block chestBlock) {

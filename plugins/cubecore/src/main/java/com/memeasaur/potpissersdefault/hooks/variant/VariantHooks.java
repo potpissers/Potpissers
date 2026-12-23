@@ -1,8 +1,6 @@
 package com.memeasaur.potpissersdefault.hooks.variant;
 
 import com.memeasaur.potpissersdefault.player.PlayerData;
-import com.memeasaur.potpissersdefault.Commands.Cubecore.CubecoreCommands;
-import com.memeasaur.potpissersdefault.Commands.Cubecore.CubecoreOpCommands;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -13,14 +11,11 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import java.util.HashMap;
 import java.util.List;
+import org.bukkit.command.CommandExecutor;
 
 
 public class VariantHooks {
-    public static void onEnableVariantExtras(JavaPlugin plugin, CubecoreCommands cubecoreCommands, CubecoreOpCommands cubecoreOpCommands) {
-    }
-    public static void handleVariantLogin(PlayerData data, HashMap<String, Object> resultDict, Player p) {
-    }
-    public static void addVariantKothLoot(List<ItemStack> kothLoot) {
+    public static void onEnableVariantExtras(JavaPlugin plugin, CommandExecutor cubecoreCommands, CommandExecutor cubecoreOpCommands) {
     }
     public static boolean handleVariantCommand(Command command, Player p, String[] strings) {
         return false;

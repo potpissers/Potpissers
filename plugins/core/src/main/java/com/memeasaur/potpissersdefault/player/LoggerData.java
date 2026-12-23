@@ -8,8 +8,8 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scoreboard.Scoreboard;
 import java.util.List;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.plugin;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.SCHEDULER;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
 
 
 

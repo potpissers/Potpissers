@@ -10,7 +10,7 @@ import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import java.util.Objects;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.handleBardEffectHold;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 

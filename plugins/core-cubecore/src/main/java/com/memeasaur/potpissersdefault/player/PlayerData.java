@@ -1,6 +1,5 @@
 package com.memeasaur.potpissersdefault.player;
 
-import com.memeasaur.potpissersdefault.hooks.variant.VariantHooks;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.WeatherType;
@@ -23,6 +22,9 @@ import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass;
 
 
 
@@ -148,7 +150,7 @@ public class PlayerData extends VariantPlayerData {
         this.fatigueTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_FATIGUE, (Integer) resultDict.get("fatigue_cd"), null, this, uuid, sqliteId, Material.CHARCOAL);
         this.fallTimer = new ScoreboardClassItemTimer(ScoreboardData.BARD_SLOW_FALLING, (Integer) resultDict.get("fall_cd"), null, this, uuid, sqliteId, Material.RABBIT_FOOT);
 
-        VariantHooks.handleVariantLogin(this, resultDict, p);
+        VariantPlayerData.handleVariantLogin(this, resultDict, p);
 
         sendDiscordLink(p);
         resumeCombatTag();

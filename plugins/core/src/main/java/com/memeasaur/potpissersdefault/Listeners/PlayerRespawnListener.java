@@ -8,10 +8,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerRespawnEvent;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.executeDeathbanCheck;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.world.WorldState.hubKit;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
 
 public class PlayerRespawnListener implements Listener {

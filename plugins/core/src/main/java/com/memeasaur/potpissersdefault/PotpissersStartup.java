@@ -28,11 +28,8 @@ import java.util.*;
 import java.util.List;
 import static com.memeasaur.potpissersdefault.player.PlayerData.JOIN_MESSAGES;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.handleLootChestTask;
-import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import com.memeasaur.potpissersdefault.Commands.DeathbanOpCommands;
 import com.memeasaur.potpissersdefault.Commands.PotpissersCommands;
 import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
@@ -64,9 +61,10 @@ import com.memeasaur.potpissersdefault.Listeners.PotionSplashListener;
 import com.memeasaur.potpissersdefault.Listeners.PotpissersListeners;
 import com.memeasaur.potpissersdefault.Listeners.PrepareItemCraftListener;
 import com.memeasaur.potpissersdefault.Listeners.ProjectileHitListener;
-import com.memeasaur.potpissersdefault.loot.LootChestData;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
-import com.memeasaur.potpissersdefault.loot.LootTableType;
+import static com.memeasaur.potpissersdefault.server.ServerState.MESSENGER;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
 public class PotpissersStartup {
     static void start(JavaPlugin plugin) {
@@ -255,21 +253,4 @@ public class PotpissersStartup {
         }.runTaskTimer(plugin, 0L, 2400L);
     }
 
-    public static void handleLootChestsDictList(ArrayList<HashMap<String, Object>> dictList) {
-        try {
-            for (HashMap<String, Object> dict : dictList) {
-                LocationCoordinate locationCoordinate = new LocationCoordinate((String) dict.get("world_name"), (Integer) dict.get("x"), (Integer) dict.get("y"), (Integer) dict.get("z"));
-                LootChestData lootChestData = new LootChestData(LootTableType.valueOf((String) dict.get("loot_table_name")), (Integer) dict.get("min_amount"), (Integer) dict.get("loot_variance"), (Integer) dict.get("restock_time"), dict.get("direction") instanceof String string ? BlockFace.valueOf(string) : null, Material.valueOf((String) dict.get("block_type")));
-                lootChestsCache.put(locationCoordinate, lootChestData);
-
-                Location location = locationCoordinate.toLocation();
-                Block block = location.getBlock();
-                if (!block.getType().equals(lootChestData.blockMaterial()))
-                    handleLootChestTask(location, block, lootChestData);
-            }
-        }
-        catch (Exception e) {
-            handlePotpissersExceptions(null, e);
-        }
-    }
 }

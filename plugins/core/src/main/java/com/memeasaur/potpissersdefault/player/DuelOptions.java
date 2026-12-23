@@ -5,6 +5,10 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.ATTACK_
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.executeArenaNamesCacheUpdate;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.executeDefaultKitNamesCacheUpdate;
+import static com.memeasaur.potpissersdefault.server.ServerState.defaultKitName;
+import static com.memeasaur.potpissersdefault.server.ServerState.defaultAttackSpeedName;
+import static com.memeasaur.potpissersdefault.world.WorldState.immutableDefaultKitNamesCache;
+import static com.memeasaur.potpissersdefault.world.WorldState.arenaNamesCache;
 
 public record DuelOptions(String kitName, String attackSpeedName, String arenaName) {
     public static DuelOptions getNullableDuelOptionsOfArgs(String[] args) {

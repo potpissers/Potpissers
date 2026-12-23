@@ -1,7 +1,6 @@
 package com.memeasaur.potpissersdefault.hooks;
 
 import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
-import com.memeasaur.potpissersdefault.Commands.Party.PartyCommands;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -24,7 +23,7 @@ import java.util.stream.Collectors;
 import static com.memeasaur.potpissersdefault.player.FactionData.*;
 import static com.memeasaur.potpissersdefault.player.NetworkPartyData.*;
 import static com.memeasaur.potpissersdefault.player.TeamType.*;
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.handleLogoutTeleport;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.handleLogoutTeleport;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.STRING_F_HOME;
@@ -32,7 +31,6 @@ import static com.memeasaur.potpissersdefault.mode.ModeConstants.STRING_F_STUCK;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
-import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.RETURN_CURRENT_BALANCE;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE;
 import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
@@ -52,7 +50,6 @@ import static com.memeasaur.potpissersdefault.player.AbstractPartyData.*;
 import java.util.function.Supplier;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
 import java.util.List;
-import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
 import java.util.ArrayList;
 import com.memeasaur.potpissersdefault.player.AbstractPartyData;
 import com.memeasaur.potpissersdefault.player.FactionData;
@@ -75,7 +72,6 @@ import static com.memeasaur.potpissersdefault.mode.ModeConstants.WARZONE_CLAIM;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.PROTECTED_WARZONE_CLAIM;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.PROTECTED_ROAD_CLAIM;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.OVERWORLD_ROAD_CLAIM;
-import static com.memeasaur.potpissersdefault.mode.ModeConstants.PLACEABLE_CLAIMS;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
@@ -88,11 +84,11 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static org.bukkit.potion.PotionEffectType.*;
 import java.util.EnumSet;
 import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.POTION_SPLASH;
-import static com.memeasaur.potpissersdefault.Listeners.EntityPotionEffectListener.PLAYER_DEBUFF_EFFECT_CAUSES;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.PLAYER_DEBUFF_EFFECT_CAUSES;
 import io.papermc.paper.event.player.PlayerOpenSignEvent;
 import org.bukkit.block.Sign;
 import org.bukkit.persistence.PersistentDataType;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleGivePlayerItem;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchSqliteNonnullT;
@@ -103,7 +99,7 @@ import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_SELL_SIGN_V
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_BUY_SIGN_ITEM_BYTE_ARRAY;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KEY_BUY_SIGN_VALUE;
 import org.bukkit.event.entity.*;
-import com.memeasaur.potpissersdefault.player.CubecoreClass;
+import com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass;
 import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 import org.bukkit.potion.PotionType;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.DEBUFF_EFFECTS;
@@ -146,12 +142,12 @@ import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.d
 import org.bukkit.entity.EnderPearl;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import java.util.Objects;
-import static com.memeasaur.potpissersdefault.player.CubecoreClass.WARRIOR;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass.WARRIOR;
 import org.bukkit.block.*;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.InventoryHolder;
-import static com.memeasaur.potpissersdefault.player.BardEffect.*;
-import static com.memeasaur.potpissersdefault.player.CubecoreClass.*;
+import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.BardEffect.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffects.*;
@@ -176,7 +172,6 @@ import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.h
 import static org.bukkit.enchantments.Enchantment.FIRE_ASPECT;
 import org.bukkit.GameMode;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CUBECORE_VILLAGER;
-import com.memeasaur.potpissersdefault.Commands.Claims.ClaimsOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Cubecore.CubecoreCommands;
 import com.memeasaur.potpissersdefault.Commands.Cubecore.CubecoreOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Cubecore.Koths.KothsOpCommands;
@@ -197,6 +192,18 @@ import com.memeasaur.potpissersdefault.Listeners.Cubecore.PlayerItemHeldListener
 import com.memeasaur.potpissersdefault.Listeners.Cubecore.PlayerTeleportListener;
 import com.memeasaur.potpissersdefault.player.ActiveKothData;
 import com.memeasaur.potpissersdefault.hooks.variant.VariantHooks;
+import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
+import static com.memeasaur.potpissersdefault.server.ServerState.sharpnessLimit;
+import static com.memeasaur.potpissersdefault.server.ServerState.serializationTasks;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerModeHooks.isUnbreakableClaim;
+import com.memeasaur.potpissersdefault.Commands.Support.PartyWho;
+import com.memeasaur.potpissersdefault.Commands.Support.PartyCompletes;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.TabCompleter;
 
 public class ModeHooks extends ModeHookDefaults {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -234,7 +241,7 @@ public class ModeHooks extends ModeHookDefaults {
             return false;
         return true;
     }
-    public static void handleModeWhoCommand(PartyCommands commands, String[] args, PlayerData data, Player p) {
+    public static void handleModeWhoCommand(PartyWho commands, String[] args, PlayerData data, Player p) {
         if (args.length > 2)
             p.sendMessage("?"); // TODO multi f who at once
         OfflinePlayer oPArg = args.length < 2
@@ -272,7 +279,7 @@ public class ModeHooks extends ModeHookDefaults {
                             }
                         }));
     }
-    public static boolean handleModeSubcommand(PartyCommands commands, Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
+    public static boolean handleModeSubcommand(PartyWho commands, Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
         if (command.getName().equalsIgnoreCase("faction")) {
             switch (args[0]) {
                 case "ff", "friendlyfire", "toggleff" -> {
@@ -656,71 +663,8 @@ public class ModeHooks extends ModeHookDefaults {
                     });
         }
     }
-    public static void handleModeScoreboardTimerTick(ScoreboardTimer scoreboardTimer) {
-        // Cubecore start
-        if (scoreboardTimer instanceof ScoreboardClassItemTimer classTimer && classTimer.booster > 0) {
-            classTimer.booster--;
-            if (scoreboardTimer.timer > 0)
-                scoreboardTimer.timer--;
-        }
-        // Cubecore end
-    }
-    // true when this actor may not change the claim. A null actor (not a player, or not loaded yet) is an outsider
-    public static boolean isUnbreakableClaim(Object blockClaim, @Nullable PlayerData optionalData) { // Cubecore
-        return (blockClaim instanceof String && !PLACEABLE_CLAIMS.contains(blockClaim))
-                || (blockClaim instanceof UUID factionUUID
-                && !(optionalData != null && optionalData.getNullableFaction() instanceof FactionData factionData && factionData.uuid.equals(factionUUID))
-                && !isRaidableThisTick(factionUUID))
-                || blockClaim instanceof Integer; // Cubecore
-    }
-    // each lookup queries the database, so an explosion asks once per faction rather than once per block
-    private static final Map<UUID, Boolean> raidableThisTick = new HashMap<>();
-    private static int raidableTick;
-    private static boolean isRaidableThisTick(UUID factionUUID) {
-        if (raidableTick != Bukkit.getCurrentTick()) {
-            raidableTick = Bukkit.getCurrentTick();
-            raidableThisTick.clear();
-        }
-        return raidableThisTick.computeIfAbsent(factionUUID, uuid -> raidableFactionsCacheContains(uuid));
-    }
-    public static void handleGivePiglinLoggerItem(LoggerData loggerData, ItemStack itemStack, Piglin piglin) {
-        ItemStack[] playerInventory = loggerData.playerInventory;
-        for (int i = 0; i < playerInventory.length; i++)
-            if (playerInventory[i] == null || playerInventory[i].getType().isAir()) {
-                playerInventory[i] = itemStack;
-                return;
-            }
-        // else
-        Item item = piglin.getWorld().dropItem(piglin.getEyeLocation(), itemStack);
-        item.setVelocity(piglin.getLocation().getDirection().multiply(0.3));
-    }
     public static boolean fightPartiesContains(FightTracker fightTracker, UUID uuid) {
         return fightTracker.players.keySet().stream().anyMatch(party -> party.uuid.equals(uuid));
-    }
-    public static CompletableFuture<Optional<UUID>> handleModeMainPartyUUID(UUID playerUUID, CompletableFuture<Optional<UUID>> futureOptionalNetworkPartyUUID) {
-        // Cubecore start
-        return fetchExistingFactionUUID(playerUUID).thenCompose(optional -> {
-            if (optional.isPresent())
-                return CompletableFuture.completedFuture(optional);
-            else
-        // Cubecore end
-        return futureOptionalNetworkPartyUUID; // !
-            // Cubecore start
-        });
-        // Cubecore end
-    }
-    public static CompletableFuture<String> handleModePartyName(UUID partyUuid, Supplier<CompletableFuture<String>> futureName) {
-        // Cubecore start
-        return fetchPgCallOptionalT("{? = call get_faction_name(?, ?)}", Types.VARCHAR, new Object[]{partyUuid, POSTGRESQL_SERVER_ID}, String.class)
-                .thenCompose(optional -> {
-                    if (optional.isPresent())
-                        return CompletableFuture.completedFuture(optional.get());
-                    else
-        // Cubecore end
-        return futureName.get();
-                    // Cubecore start
-                });
-        // Cubecore end
     }
     public static boolean handleModeClaimCommand(String commandName, Player p) {
         switch (commandName) {
@@ -749,7 +693,7 @@ public class ModeHooks extends ModeHookDefaults {
         }
         return false;
     }
-    public static List<String> handleModeTabComplete(PartyTabCompleter commands, String commandName, String[] strings) {
+    public static List<String> handleModeTabComplete(PartyCompletes commands, String commandName, String[] strings) {
         if (commandName.equals("faction")) {
             ArrayList<String> completes = new ArrayList<>(commands.handlePartyCompletes(strings));
             completes.addAll(handleFactionCompletes(strings));
@@ -2318,7 +2262,7 @@ public class ModeHooks extends ModeHookDefaults {
             // Cubecore end
         }
     }
-    public static void onEnableModeExtras(JavaPlugin plugin, PluginManager pm, PotpissersOpCommands potpissersOpCommands, ClaimsOpCommands claimsOpCommands, PartyCommands partyCommands, PartyTabCompleter partyTabCompleter) {
+    public static void onEnableModeExtras(JavaPlugin plugin, PluginManager pm, CommandExecutor potpissersOpCommands, CommandExecutor claimsOpCommands, CommandExecutor partyCommands, TabCompleter partyTabCompleter) {
         // Cubecore start
         pm.registerEvents(new CubecoreListeners(), plugin);
         pm.registerEvents(new EntityToggleGlideListener(), plugin);
@@ -2360,10 +2304,5 @@ public class ModeHooks extends ModeHookDefaults {
         serializationTasks.put("capZones", CompletableFuture.completedFuture(null));
         return fetchBinaryFileObject(DATA_CAPZONES, Map.class)
                 .thenAccept(optionalCapZones -> capZones = optionalCapZones.orElse(Map.of()));
-    }
-    public static List<Component> getModeJoinMessages() {
-        return Stream.of(POTPISSERS_JOIN_MESSAGES, CUBECORE_JOIN_MESSAGES, CUBECORE_CLASSES_JOIN_MESSAGES)
-                .flatMap(List::stream) // TODO -> line items
-                .toList();
     }
 }

@@ -1,4 +1,4 @@
-package com.memeasaur.potpissersdefault.Util.Cubecore.Methods;
+package com.memeasaur.potpissersdefault.Util.Item;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;

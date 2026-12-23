@@ -20,11 +20,14 @@ import java.util.Map;
 import java.util.function.Supplier;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.LEGENDARY_SWORD_AGNIS_RAGE;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.*;
-import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.getKollusionGlassBottle;
-import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.getKollusionSmallBag;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KNOCKBACK_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
-import com.memeasaur.potpissersdefault.Util.Kollusion.Methods;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.persistence.PersistentDataType;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SHULKER_BOXES;
+import static org.bukkit.potion.PotionEffectType.*;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.*;
 
 
 
@@ -133,7 +136,7 @@ public class Constants {
                     , 1.0 / 2),
             Map.entry(() -> new ItemStack(Material.NETHER_WART)
                     , 1.0 / 4),
-            Map.entry(Methods::getKollusionSmallBag
+            Map.entry(Constants::getKollusionSmallBag
                     , 1.0 / 4)
     );
 
@@ -472,4 +475,36 @@ public class Constants {
 
     public static final PotionEffect ROTTEN_FLESH_POISON = new PotionEffect(PotionEffectType.POISON, 100, 1);
     public static final double KOLLUSION_SICKNESS_CHANCE = .995;
+
+    public static ItemStack getKollusionSmallBag() {
+        Material material = SHULKER_BOXES.stream().skip(RANDOM.nextInt(SHULKER_BOXES.size())).findAny().get();
+        ItemStack is = new ItemStack(material);
+        ItemMeta im = is.getItemMeta();
+        StringBuilder nameBuilder = new StringBuilder();
+        {
+            String[] nameParts = material.name().replace("SHULKER_BOX", "SMALL_BAG").toLowerCase().split("_");
+            boolean flag = false;
+            for (String part : nameParts) {
+                if (flag)
+                    nameBuilder.append(" ");
+                flag = true;
+                nameBuilder.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+            }
+        }
+        im.displayName(Component.text(nameBuilder.toString()).decoration(TextDecoration.ITALIC, false));
+        im.getPersistentDataContainer().set(KEY_KOLLUSION_SMALL_BAG, PersistentDataType.BOOLEAN, Boolean.TRUE);
+        is.setItemMeta(im);
+        return is;
+    }
+    public static ItemStack getKollusionGlassBottle(Material material, String bottleTier) {
+        ItemStack is = new ItemStack(material);
+        ItemMeta im = is.getItemMeta();
+        im.displayName(Component.text((material == Material.GLASS_BOTTLE ? "Glass " : "Water ") + bottleTier).decoration(TextDecoration.ITALIC, false));
+        im.lore(null);
+        if (im instanceof PotionMeta potionMeta)
+            potionMeta.setBasePotionType(PotionType.WATER);
+        im.getPersistentDataContainer().set(KEY_KOLLUSION_BOTTLE, PersistentDataType.STRING, bottleTier);
+        is.setItemMeta(im);
+        return is;
+    }
 }

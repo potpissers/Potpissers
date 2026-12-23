@@ -1,6 +1,6 @@
 package com.memeasaur.potpissersdefault.loot;
 
-import com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ItemUtils;
+import com.memeasaur.potpissersdefault.Util.Item.ItemUtils;
 import com.memeasaur.potpissersdefault.Util.Item.Methods;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -9,10 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ItemUtils.getEventItem;
+import static com.memeasaur.potpissersdefault.Util.Item.ItemUtils.getEventItem;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getEnchantedDamageableItemStack;
-import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ItemUtils.*;
+import static com.memeasaur.potpissersdefault.Util.Item.ItemUtils.*;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getEnchantedBook;
+import static com.memeasaur.potpissersdefault.loot.LootTables.getLootTableLoot;
+import static com.memeasaur.potpissersdefault.server.ServerState.sharpnessLimit;
+import static com.memeasaur.potpissersdefault.server.ServerState.powerLimit;
+import static com.memeasaur.potpissersdefault.server.ServerState.protectionLimit;
 
 
 
@@ -105,5 +109,10 @@ public enum LootTableType {
     public final List<Map.Entry<Supplier<ItemStack>, Double>> lootTable;
     LootTableType(List<Map.Entry<Supplier<ItemStack>, Double>> lootTable) {
         this.lootTable = lootTable;
+    }
+
+    public static void addVariantKothLoot(List<ItemStack> kothLoot) {
+        kothLoot.addAll(getLootTableLoot(1, 1, COMBAT_KOTH_LOOT));
+        kothLoot.addAll(getLootTableLoot(1, 0, ECON_KOTH_LOOT));
     }
 }

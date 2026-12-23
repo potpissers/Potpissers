@@ -1,7 +1,7 @@
 package com.memeasaur.potpissersdefault.Listeners.Cubecore;
 
 import com.destroystokyo.paper.event.player.PlayerArmorChangeEvent;
-import com.memeasaur.potpissersdefault.player.CubecoreClass;
+import com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass;
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -15,6 +15,8 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.*;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.doElytraDisable;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
+import static com.memeasaur.potpissersdefault.server.ServerState.protectionLimit;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
 
 public class PlayerArmorChangeListener implements Listener {

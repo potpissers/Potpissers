@@ -1,7 +1,6 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
 import com.memeasaur.potpissersdefault.player.PlayerData;
-import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
@@ -13,17 +12,18 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import java.util.List;
 import java.util.UUID;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
 import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
 import static org.bukkit.potion.PotionEffectType.*;
 import static org.bukkit.potion.PotionEffectType.SLOW_FALLING;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.OPPLE_CD;
-import static com.memeasaur.potpissersdefault.mode.ModeConstants.TICK_OPPLE_CD;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.TOTEM_CD;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.TICK_TOTEM_CD;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.handleTotemCdReturnValid;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.doAbstractTotemConsume;
 
 
 
@@ -83,52 +83,5 @@ public class PlayerItemConsumeListener implements Listener {
             }
             default -> ModeHooks.handleModeConsume(e, p);
         }
-    }
-    public static boolean handleTotemCdReturnValid(Player p, Cancellable e, ItemStack is) {
-        PlayerData data = playerDataCache.get(p);
-        ScoreboardTimer totemTimer = data.totemTimer;
-        if (totemTimer.timer != 0) {
-            e.setCancelled(true);
-            p.sendMessage(getDangerComponent("cancelled (totem cd)"));
-            return false;
-        }
-        else if (is.getItemMeta().getPersistentDataContainer().has(KEY_OPPLE_TOTEM)) {
-            e.setCancelled(true);
-            if (data.oppleTimer.timer != 0)
-                p.sendMessage(getDangerComponent("cancelled (opple cd)"));
-            else {
-                if (e instanceof PlayerItemConsumeEvent)
-                    p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PLAYER_BURP, 1f, 1f);
-
-                doAbstractTotemConsume(p, 4, 9.6f, p.getWorld(), List.of(new PotionEffect(PotionEffectType.RESISTANCE, 0, 1000)));
-                p.removePotionEffect(POISON);
-                p.removePotionEffect(SLOWNESS);
-                p.removePotionEffect(WEAKNESS);
-                p.removePotionEffect(SLOW_FALLING);
-
-                handleScoreboardTimer(data.oppleTimer, OPPLE_CD, data, data.uuid, data.sqliteId);
-                p.setCooldown(Material.ENCHANTED_GOLDEN_APPLE, TICK_OPPLE_CD / 2);
-
-                handleScoreboardTimer(totemTimer, TOTEM_CD, data, data.uuid, data.sqliteId);
-                p.setCooldown(Material.TOTEM_OF_UNDYING, TICK_TOTEM_CD / 2);
-
-                is.setAmount(is.getAmount() - 1);
-            }
-            return false;
-        }
-        else {
-            handleScoreboardTimer(totemTimer, TOTEM_CD, data, data.uuid, data.sqliteId);
-            p.setCooldown(Material.TOTEM_OF_UNDYING, TICK_TOTEM_CD / 2);
-            return true;
-        }
-    }
-    static void doAbstractTotemConsume(Player p, int hungerGain, float saturationGain, World world, List<PotionEffect> potionEffects) {
-        p.setHealth(p.getHealth() + 1);
-        p.setFoodLevel(Math.min(p.getFoodLevel() + hungerGain, 20));
-        p.setSaturation(Math.min(p.getSaturation() + saturationGain, 20));
-        p.playEffect(EntityEffect.PROTECTED_FROM_DEATH);
-        world.playSound(p, Sound.ITEM_TOTEM_USE, 1L, 1L);
-        world.spawnParticle(Particle.TOTEM_OF_UNDYING, p.getLocation(), 1);
-        p.addPotionEffects(potionEffects);
     }
 }

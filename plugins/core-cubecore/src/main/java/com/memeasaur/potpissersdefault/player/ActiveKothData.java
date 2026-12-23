@@ -13,12 +13,45 @@ import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNe
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
 import static com.memeasaur.potpissersdefault.player.ScoreboardData.SCOREBOARD_STRING;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.playerLoggerCache;
-import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.handleKothCapture;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerLoggerCache;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgCallNonnullT;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
+import org.bukkit.*;
+import java.sql.*;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import static com.memeasaur.potpissersdefault.player.FactionData.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Piglin;
+import org.bukkit.inventory.ItemStack;
+import static com.memeasaur.potpissersdefault.player.AbstractPartyData.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
+import java.util.List;
+import java.util.ArrayList;
+import org.bukkit.entity.*;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import static org.bukkit.event.entity.EntityPotionEffectEvent.Cause.*;
+import static org.bukkit.potion.PotionEffectType.*;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.handleGivePlayerItem;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
+import org.bukkit.event.entity.*;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
+import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
+import org.bukkit.block.*;
+import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
+import static com.memeasaur.potpissersdefault.loot.LootTableType.SUPPLY_DROP;
+import static com.memeasaur.potpissersdefault.hooks.ModeHooks.*;
+import com.memeasaur.potpissersdefault.loot.LootTableType;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
+import static com.memeasaur.potpissersdefault.loot.LootTables.getLootTableLoot;
 
 
 
@@ -92,5 +125,53 @@ public class ActiveKothData {
             }
             scoreboard.getTeam(teamString).suffix(Component.text(visibleTimer));
         }
+    }
+
+    public static void handleGivePiglinLoggerItem(LoggerData loggerData, ItemStack itemStack, Piglin piglin) {
+        ItemStack[] playerInventory = loggerData.playerInventory;
+        for (int i = 0; i < playerInventory.length; i++)
+            if (playerInventory[i] == null || playerInventory[i].getType().isAir()) {
+                playerInventory[i] = itemStack;
+                return;
+            }
+        // else
+        Item item = piglin.getWorld().dropItem(piglin.getEyeLocation(), itemStack);
+        item.setVelocity(piglin.getLocation().getDirection().multiply(0.3));
+    }
+    public static void handleKothCapture(PlayerData data, int lootFactor, LivingEntity capper, String capName) {
+        data.activeKothData = null;
+        AbstractPartyData party = data.getActiveMutableParty()[0];
+        CompletableFuture<String> futurePartyName = party != null
+                ? fetchNonnullPartyName(party.uuid)
+                : CompletableFuture.completedFuture(null);
+
+        List<ItemStack> kothLoot = new ArrayList<>();
+        for (int i = lootFactor; i > 0; i--) {
+            kothLoot.addAll(getLootTableLoot(1, 1, SUPPLY_DROP));
+            LootTableType.addVariantKothLoot(kothLoot);
+        }
+
+        Component kothLootComponent = getFocusComponent("loot: ");
+        boolean isFirst = true;
+        for (ItemStack is : kothLoot) {
+            if (!isFirst)
+                kothLootComponent = kothLootComponent.append(Component.text(", "));
+            kothLootComponent = kothLootComponent.append(is.displayName());
+            if (capper instanceof Player player)
+                handleGivePlayerItem(player.getInventory(), player, is);
+            else {
+                Piglin piglin = (Piglin) capper;
+                handleGivePiglinLoggerItem(loggerDataCache.get(piglin), is, piglin);
+            }
+            isFirst = false;
+        }
+
+        final Component finalKothLootComponent = kothLootComponent;
+        futurePartyName
+                .thenAccept(partyName ->
+                        Bukkit.broadcast(getFocusComponent(capName + " has been captured by " + partyName + "'s " + capper.getName() + ". ").append(finalKothLootComponent)));
+        for (Player player : capper.getLocation().getNearbyPlayers(15))
+            player.sendActionBar(getFocusComponent(capper.getName() + " has captured " + capName));
+        capper.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 600, 0));
     }
 }

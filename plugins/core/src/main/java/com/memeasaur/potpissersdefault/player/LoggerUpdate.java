@@ -12,6 +12,10 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.seri
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.INSERT_NULL_LOGGER_UPDATE;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.INSERT_LOGGER_UPDATE;
+import static com.memeasaur.potpissersdefault.server.ServerState.SQLITE_POOL;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerLoggerCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerUpdateCache;
 
 
 

@@ -1,8 +1,6 @@
 package com.memeasaur.potpissersdefault.hooks.variant;
 
 import com.memeasaur.potpissersdefault.player.PlayerData;
-import com.memeasaur.potpissersdefault.Commands.Cubecore.CubecoreCommands;
-import com.memeasaur.potpissersdefault.Commands.Cubecore.CubecoreOpCommands;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -12,31 +10,23 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import static com.memeasaur.potpissersdefault.loot.LootTableType.*;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.PROTECTED_WARZONE_CLAIM;
-import static com.memeasaur.potpissersdefault.player.CombatMethods.getLootTableLoot;
 import static com.memeasaur.potpissersdefault.Util.Constants.CombatConstants.PVP_PROTECTION_TIMER;
 import static com.memeasaur.potpissersdefault.player.PvpProtection.*;
 import org.bukkit.Bukkit;
 import java.util.HashMap;
 import java.util.List;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.world.WorldState.fightTrackerItemStacks;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import org.bukkit.command.CommandExecutor;
 
 
 
 public class VariantHooks {
-    public static void onEnableVariantExtras(JavaPlugin plugin, CubecoreCommands cubecoreCommands, CubecoreOpCommands cubecoreOpCommands) {
+    public static void onEnableVariantExtras(JavaPlugin plugin, CommandExecutor cubecoreCommands, CommandExecutor cubecoreOpCommands) {
         plugin.getCommand("pvpenable").setExecutor(cubecoreCommands);
         plugin.getCommand("enablepvpprotection").setExecutor(cubecoreOpCommands);
-    }
-    public static void handleVariantLogin(PlayerData data, HashMap<String, Object> resultDict, Player p) {
-        int timer = PVP_TIMER_SAVES.recall(data.uuid, (int) resultDict.get("pvp_protection_timer"));
-        if (timer == 0 && !p.hasPlayedBefore())
-            timer = PVP_PROTECTION_TIMER;
-        if (!p.isConnected()) { // quit while loading
-            data.pvpProtectionTimer = timer;
-            savePvpProtectionTimer(data);
-        } else if (timer != 0)
-            handlePvpProtectionTimer(data, timer);
     }
     public static void handleVariantQuit(PlayerData data) {
         if (data == null)
@@ -57,10 +47,6 @@ public class VariantHooks {
         } catch (RuntimeException e) { // the other saves must still finish
             plugin.getLogger().log(java.util.logging.Level.SEVERE, "pvp timers were not all saved", e);
         }
-    }
-    public static void addVariantKothLoot(List<ItemStack> kothLoot) {
-        kothLoot.addAll(getLootTableLoot(1, 1, COMBAT_KOTH_LOOT));
-        kothLoot.addAll(getLootTableLoot(1, 0, ECON_KOTH_LOOT));
     }
     public static boolean handleVariantCommand(Command command, Player p, String[] strings) {
         switch (command.getName().toLowerCase()) {

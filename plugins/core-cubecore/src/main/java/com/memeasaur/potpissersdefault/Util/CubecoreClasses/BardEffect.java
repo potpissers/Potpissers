@@ -1,4 +1,4 @@
-package com.memeasaur.potpissersdefault.player;
+package com.memeasaur.potpissersdefault.Util.CubecoreClasses;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
@@ -9,6 +9,7 @@ import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffe
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
 import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
+import com.memeasaur.potpissersdefault.player.ScoreboardData;
 
 
 

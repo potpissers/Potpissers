@@ -1,4 +1,4 @@
-package com.memeasaur.potpissersdefault.player;
+package com.memeasaur.potpissersdefault.Util.Constants.Cubecore;
 
 public enum CubecoreClass {
     MINER,

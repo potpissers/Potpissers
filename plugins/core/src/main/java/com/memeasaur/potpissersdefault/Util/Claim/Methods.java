@@ -12,6 +12,12 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.DATA_CLAIMS;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.writeBinaryFile;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.blockingTasks;
+import static com.memeasaur.potpissersdefault.world.WorldState.claims;
+import static com.memeasaur.potpissersdefault.world.WorldState.saveClaimsTask;
+import static com.memeasaur.potpissersdefault.world.WorldState.queueSaveClaimsTaskTask;
+import static com.memeasaur.potpissersdefault.world.WorldState.claimsBlocks;
 
 
 public class Methods {

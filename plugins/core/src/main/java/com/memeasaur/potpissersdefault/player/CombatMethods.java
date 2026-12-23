@@ -1,6 +1,5 @@
 package com.memeasaur.potpissersdefault.player;
 
-import com.memeasaur.potpissersdefault.loot.LootTableType;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -16,10 +15,27 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.ScoreboardData.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
-import java.util.function.Supplier;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KNOCKBACK_CD;
 import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
+import org.bukkit.*;
+import org.bukkit.event.Cancellable;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import java.util.List;
+import java.util.UUID;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
+import static org.bukkit.potion.PotionEffectType.*;
+import static org.bukkit.potion.PotionEffectType.SLOW_FALLING;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.OPPLE_CD;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.TICK_OPPLE_CD;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.TOTEM_CD;
+import static com.memeasaur.potpissersdefault.mode.ModeConstants.TICK_TOTEM_CD;
+import static com.memeasaur.potpissersdefault.Listeners.PlayerItemConsumeListener.*;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 
 
 
@@ -85,20 +101,6 @@ public class CombatMethods {
     // Combat tag end
 
     // KillTracker start
-    public static List<ItemStack> getLootTableLoot(int minLoot, int lootVariance, LootTableType lootTableType)  {
-        var lootTable = lootTableType.lootTable;
-        if (lootTable.isEmpty())
-            return List.of();
-        else {
-            List<ItemStack> loot = new ArrayList<>();
-            while (loot.size() < minLoot + lootVariance) {
-                Map.Entry<Supplier<ItemStack>, Double> entry = lootTable.get(new Random().nextInt(lootTable.size()));
-                if (entry.getValue() > Math.random())
-                    loot.add(entry.getKey().get());
-            }
-            return loot;
-        }
-    }
     public static void handleGivePlayerItem(PlayerInventory pi, Player p, ItemStack is) {
         if (pi.getItemInMainHand().isEmpty())
             pi.setItemInMainHand(is);
@@ -134,4 +136,52 @@ public class CombatMethods {
         return location.getWorld().getEnvironment().name() + ", " + location.getBlockX() + ", " + location.getBlockY() + ", " + location.getBlockZ();
     }
     // Parties end
+
+    public static boolean handleTotemCdReturnValid(Player p, Cancellable e, ItemStack is) {
+        PlayerData data = playerDataCache.get(p);
+        ScoreboardTimer totemTimer = data.totemTimer;
+        if (totemTimer.timer != 0) {
+            e.setCancelled(true);
+            p.sendMessage(getDangerComponent("cancelled (totem cd)"));
+            return false;
+        }
+        else if (is.getItemMeta().getPersistentDataContainer().has(KEY_OPPLE_TOTEM)) {
+            e.setCancelled(true);
+            if (data.oppleTimer.timer != 0)
+                p.sendMessage(getDangerComponent("cancelled (opple cd)"));
+            else {
+                if (e instanceof PlayerItemConsumeEvent)
+                    p.getWorld().playSound(p.getLocation(), Sound.ENTITY_PLAYER_BURP, 1f, 1f);
+
+                doAbstractTotemConsume(p, 4, 9.6f, p.getWorld(), List.of(new PotionEffect(PotionEffectType.RESISTANCE, 0, 1000)));
+                p.removePotionEffect(POISON);
+                p.removePotionEffect(SLOWNESS);
+                p.removePotionEffect(WEAKNESS);
+                p.removePotionEffect(SLOW_FALLING);
+
+                handleScoreboardTimer(data.oppleTimer, OPPLE_CD, data, data.uuid, data.sqliteId);
+                p.setCooldown(Material.ENCHANTED_GOLDEN_APPLE, TICK_OPPLE_CD / 2);
+
+                handleScoreboardTimer(totemTimer, TOTEM_CD, data, data.uuid, data.sqliteId);
+                p.setCooldown(Material.TOTEM_OF_UNDYING, TICK_TOTEM_CD / 2);
+
+                is.setAmount(is.getAmount() - 1);
+            }
+            return false;
+        }
+        else {
+            handleScoreboardTimer(totemTimer, TOTEM_CD, data, data.uuid, data.sqliteId);
+            p.setCooldown(Material.TOTEM_OF_UNDYING, TICK_TOTEM_CD / 2);
+            return true;
+        }
+    }
+    public static void doAbstractTotemConsume(Player p, int hungerGain, float saturationGain, World world, List<PotionEffect> potionEffects) {
+        p.setHealth(p.getHealth() + 1);
+        p.setFoodLevel(Math.min(p.getFoodLevel() + hungerGain, 20));
+        p.setSaturation(Math.min(p.getSaturation() + saturationGain, 20));
+        p.playEffect(EntityEffect.PROTECTED_FROM_DEATH);
+        world.playSound(p, Sound.ITEM_TOTEM_USE, 1L, 1L);
+        world.spawnParticle(Particle.TOTEM_OF_UNDYING, p.getLocation(), 1);
+        p.addPotionEffects(potionEffects);
+    }
 }

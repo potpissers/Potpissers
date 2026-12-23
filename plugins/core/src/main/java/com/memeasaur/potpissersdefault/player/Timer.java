@@ -5,7 +5,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.entity.LivingEntity;
 import static com.memeasaur.potpissersdefault.player.ScoreboardData.SCOREBOARD_STRING;
 import static com.memeasaur.potpissersdefault.Util.Combat.Constants.HARMING_DAMAGE_CD;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Scoreboard;
@@ -14,7 +14,6 @@ import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_TAG;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
-import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 
 
 
@@ -67,7 +66,7 @@ public class Timer {
                         scoreboardTimer.timer--;
                     if (scoreboardTimer.optionalSpamBuffer != null && scoreboardTimer.optionalSpamBuffer > 0)
                         scoreboardTimer.optionalSpamBuffer--;
-                    ModeHooks.handleModeScoreboardTimerTick(scoreboardTimer);
+                    PlayerModeHooks.handleModeScoreboardTimerTick(scoreboardTimer);
                     Scoreboard scoreboard = getScoreboard(uuid);
                     if (scoreboard != null)
                         doScoreboardNumbers(scoreboard, scoreboardData, scoreboardTimer.timer);

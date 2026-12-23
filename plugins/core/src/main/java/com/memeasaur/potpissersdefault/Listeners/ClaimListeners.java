@@ -21,7 +21,7 @@ import java.util.UUID;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
-import static com.memeasaur.potpissersdefault.hooks.ModeHooks.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.player.PlayerModeHooks.isUnbreakableClaim;
 import org.bukkit.entity.Piglin;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
@@ -30,6 +30,14 @@ import com.memeasaur.potpissersdefault.player.DuelTracker;
 import com.memeasaur.potpissersdefault.player.LoggerData;
 import com.memeasaur.potpissersdefault.player.PlayerFightTracker;
 import com.memeasaur.potpissersdefault.player.PlayerData;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.IS_KIT_SERVER;
+import static com.memeasaur.potpissersdefault.world.WorldState.claimsBlocks;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.duelEntities;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.duelDeathItemStacks;
+import static com.memeasaur.potpissersdefault.loot.LootChestState.lootChestItems;
 
 
 

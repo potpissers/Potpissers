@@ -21,6 +21,10 @@ import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import com.memeasaur.potpissersdefault.player.AbstractData;
 import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
 import com.memeasaur.potpissersdefault.player.PlayerData;
+import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.world.WorldState.privateWarps;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
 
 public class PlayerTeleportListener implements Listener {

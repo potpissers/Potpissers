@@ -28,7 +28,7 @@ import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.TAG_LOGOUT_TIMER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
-import static com.memeasaur.potpissersdefault.hooks.ModeHooks.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.player.PlayerModeHooks.isUnbreakableClaim;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatTag;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
@@ -47,6 +47,14 @@ import com.memeasaur.potpissersdefault.player.LoggerData;
 import com.memeasaur.potpissersdefault.player.PlayerFightTracker;
 import com.memeasaur.potpissersdefault.player.PvpStats;
 import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
+import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.defaultAttackSpeedName;
+import static com.memeasaur.potpissersdefault.server.ServerState.sharpnessLimit;
+import static com.memeasaur.potpissersdefault.server.ServerState.IS_REVERTED_STRENGTH;
+import static com.memeasaur.potpissersdefault.server.ServerState.IS_NETHERITE_SWORD_NERFED;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
 
 
 

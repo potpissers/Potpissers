@@ -8,6 +8,8 @@ import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import java.sql.*;
 import java.util.*;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.server.ServerState.MODE_JOIN_MESSAGES;
 
 
 

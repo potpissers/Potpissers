@@ -6,7 +6,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scoreboard.Scoreboard;
 import java.util.UUID;
 import static com.memeasaur.potpissersdefault.player.TeamType.*;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Cooldowns.CLASS_HIT_TIMER;
 
 

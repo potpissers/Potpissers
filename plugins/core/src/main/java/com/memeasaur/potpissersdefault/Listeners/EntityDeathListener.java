@@ -15,12 +15,12 @@ import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNe
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
 import static com.memeasaur.potpissersdefault.player.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.Listeners.PlayerDeathListener.handlePlayerDeath;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.TOTEM_CD;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerDataCache;
 
 
 

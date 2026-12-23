@@ -1,12 +1,10 @@
 package com.memeasaur.potpissersdefault.hooks;
 
-import com.memeasaur.potpissersdefault.Commands.Party.PartyCommands;
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.entity.Player;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
-import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
 import org.bukkit.block.Block;
 import static com.memeasaur.potpissersdefault.world.KollusionState.MINEZ_SERVER_ID;
 import java.sql.*;
@@ -18,7 +16,6 @@ import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import java.util.List;
-import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionHydrationLevelTask;
 import org.bukkit.entity.Entity;
@@ -79,14 +76,14 @@ import org.bukkit.entity.*;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.damage.DamageType;
 import static com.memeasaur.potpissersdefault.loot.LootTableType.GIANT;
-import static com.memeasaur.potpissersdefault.player.CombatMethods.getLootTableLoot;
+import static com.memeasaur.potpissersdefault.loot.LootTables.getLootTableLoot;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.*;
 import org.bukkit.scoreboard.Scoreboard;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataVoid;
 import org.bukkit.inventory.MainHand;
-import static com.memeasaur.potpissersdefault.Listeners.PlayerQuitListener.getPlayerEntity;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.getPlayerEntity;
 import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.KEY_PLAYER_ZOMBIE_DAMAGE;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.RETURN_PLAYER_IS_POTENTIAL_BANDIT;
 import java.time.OffsetDateTime;
@@ -95,8 +92,8 @@ import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.*;
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getLogoutTeleportTimer;
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.getLogoutTeleportTimer;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.getShulkerTimer;
 import org.bukkit.Sound;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.inventory.meta.PotionMeta;
@@ -113,19 +110,29 @@ import static com.memeasaur.potpissersdefault.mode.ModeConstants.KNOCKBACK_CD;
 import org.bukkit.event.Cancellable;
 import org.bukkit.util.BoundingBox;
 import static com.memeasaur.potpissersdefault.player.LoggerData.KEY_PIGLIN_LOGGER;
-import com.memeasaur.potpissersdefault.Commands.Claims.ClaimsOpCommands;
 import com.memeasaur.potpissersdefault.Commands.Kollusion.KollusionCommands;
 import com.memeasaur.potpissersdefault.Commands.Kollusion.KollusionOpCommands;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 import static com.memeasaur.potpissersdefault.world.KollusionState.*;
 import java.util.stream.Stream;
-import com.memeasaur.potpissersdefault.PotpissersStartup;
 import com.memeasaur.potpissersdefault.Listeners.Kollusion.KollusionListeners;
 import com.memeasaur.potpissersdefault.hooks.variant.VariantHooks;
+import com.memeasaur.potpissersdefault.Util.LootChest.Methods;
+import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
+import static com.memeasaur.potpissersdefault.server.ServerState.defaultKitName;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerLoggerCache;
+import static com.memeasaur.potpissersdefault.player.PlayerData.fetchUserIsBandit;
+import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants.getKollusionGlassBottle;
+import com.memeasaur.potpissersdefault.Commands.Support.LootChestCommands;
+import org.bukkit.command.CommandExecutor;
+import org.bukkit.command.TabCompleter;
 
 public class ModeHooks extends ModeHookDefaults {
-    public static boolean handleModePlayerCommand(PotpissersOpCommands commands, String commandName, Player p, String[] args) {
+    public static boolean handleModePlayerCommand(LootChestCommands commands, String commandName, Player p, String[] args) {
         switch (commandName) {
             case "setmzchest" -> {
                 commands.handleUpsertLootTableChestCommand(p, args[0], MINEZ_SERVER_ID);
@@ -137,12 +144,6 @@ public class ModeHooks extends ModeHookDefaults {
             }
         }
         return false;
-    }
-    public static CompletableFuture<Boolean> fetchUserIsBandit(UUID uuid, String address) {
-        return fetchPgCallNonnullT("{? = CALL get_user_is_bandit(?, ?, ?)}", Types.BOOLEAN, new Object[]{uuid, POSTGRESQL_SERVER_ID, getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address)}, Boolean.class);
-    }
-    public static boolean isUnbreakableClaim(Object blockClaim) {
-        return true;// Kollusion !blockClaim.equals(WILDERNESS_CLAIM);
     }
     public static String getModeKitName(Player p, String[] strings, String defaultKitName) {
         // Kollusion start
@@ -256,9 +257,6 @@ public class ModeHooks extends ModeHookDefaults {
             }
         }
         // Kollusion end
-    }
-    public static boolean isUnbreakableClaim(Object blockClaim, PlayerData optionalData) {
-        return isUnbreakableClaim(blockClaim);
     }
     public static void handleModePlayerInventoryClick(InventoryClickEvent e, ItemStack is) {
         // Kollusion start
@@ -934,7 +932,7 @@ public class ModeHooks extends ModeHookDefaults {
         }
         // Kollusion end
     }
-    public static void onEnableModeExtras(JavaPlugin plugin, PluginManager pm, PotpissersOpCommands potpissersOpCommands, ClaimsOpCommands claimsOpCommands, PartyCommands partyCommands, PartyTabCompleter partyTabCompleter) {
+    public static void onEnableModeExtras(JavaPlugin plugin, PluginManager pm, CommandExecutor potpissersOpCommands, CommandExecutor claimsOpCommands, CommandExecutor partyCommands, TabCompleter partyTabCompleter) {
         // Kollusion start
         KollusionOpCommands kollusionOpCommands = new KollusionOpCommands();
         for (String commandName : List.of("getminezitems", "getminezgiant", "setmzrandomspawn", "setmzgiantspawner"))
@@ -960,16 +958,6 @@ public class ModeHooks extends ModeHookDefaults {
     }
     public static CompletableFuture<?> fetchModeStartupData() {
         return fetchDictList(POSTGRES_POOL, "SELECT * FROM get_server_loot_chests(?)", new Object[]{MINEZ_SERVER_ID})
-                .thenAccept(PotpissersStartup::handleLootChestsDictList);
-    }
-    public static List<Component> getModeJoinMessages() {
-        return Stream.concat(POTPISSERS_JOIN_MESSAGES.stream(), KOLLUSION_JOIN_MESSAGES.stream()).toList();
-    }
-    public static void handleModeLoggedInAlive(Player p) {
-        Component loginMessage = getDangerComponent("a player has appeared nearby");
-        for (Player playerIteration : p.getLocation().getNearbyPlayers(72)) {
-            Component localDistance = Component.text(" [" + Math.round(p.getLocation().distance(playerIteration.getLocation())) + "]").color(NamedTextColor.WHITE);
-            playerIteration.sendMessage(loginMessage.append(localDistance));
-        }
+                .thenAccept(Methods::handleLootChestsDictList);
     }
 }

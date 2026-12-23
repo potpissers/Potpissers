@@ -1,13 +1,12 @@
 package com.memeasaur.potpissersdefault.Util.Constants.Cubecore;
 
-import com.memeasaur.potpissersdefault.player.CubecoreClass;
 import org.bukkit.Material;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
 import java.util.*;
-import static com.memeasaur.potpissersdefault.player.CubecoreClass.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffects.*;
 import static org.bukkit.Material.*;
 import static org.bukkit.Material.TRIDENT;

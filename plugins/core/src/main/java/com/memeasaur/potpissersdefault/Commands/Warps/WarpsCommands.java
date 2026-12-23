@@ -9,10 +9,12 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.handleLogoutTeleport;
-import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.handleLogoutTeleport;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
+import static com.memeasaur.potpissersdefault.server.ServerState.IS_KIT_SERVER;
+import static com.memeasaur.potpissersdefault.world.WorldState.publicWarps;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
 
 public class WarpsCommands implements CommandExecutor {

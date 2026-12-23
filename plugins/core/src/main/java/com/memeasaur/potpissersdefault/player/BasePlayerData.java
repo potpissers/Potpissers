@@ -4,7 +4,6 @@ import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.TextDecoration;
-import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
@@ -21,7 +20,7 @@ import java.util.stream.Stream;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNetworkPartyMessage;
 import static com.memeasaur.potpissersdefault.player.NetworkPartyData.fetchExistingNetworkParty;
 import static com.memeasaur.potpissersdefault.player.ScoreboardData.SCOREBOARD_STRING;
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.handleLogoutTeleport;
+import static com.memeasaur.potpissersdefault.player.LogoutMethods.handleLogoutTeleport;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.player.CombatMethods.handleCombatTag;
@@ -38,6 +37,15 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.fetc
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
+import static com.memeasaur.potpissersdefault.server.ServerState.GAMEMODE_NAME;
+import static com.memeasaur.potpissersdefault.server.ServerState.GAMEMODE_NAME_SUFFIX;
+import static com.memeasaur.potpissersdefault.server.ServerState.SCHEDULER;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.SQLITE_POOL;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRES_POOL;
+import static com.memeasaur.potpissersdefault.server.ServerState.POSTGRESQL_SERVER_ID;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.loggerUpdateDeadPlayers;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDuelQueue;
 
 
 
@@ -48,7 +56,7 @@ public abstract class BasePlayerData extends AbstractData {
     public final Integer sqliteId; // TODO -> refactor ALL_CAPS
     public boolean frozen;
 
-    public static final List<Component> JOIN_MESSAGES = ModeHooks.getModeJoinMessages();
+    public static final List<Component> JOIN_MESSAGES = PlayerModeHooks.getModeJoinMessages();
     public transient final HashSet<Component> unViewedTipsCache = new HashSet<>(JOIN_MESSAGES);
 
     // Tag + logout start
@@ -239,7 +247,7 @@ public abstract class BasePlayerData extends AbstractData {
             if (health == 0)
                 loggerUpdateDeadPlayers.add(p);
             else
-                ModeHooks.handleModeLoggedInAlive(p);
+                PlayerModeHooks.handleModeLoggedInAlive(p);
             p.setHealth(health);
         }
         if (resultDict.get("bukkit_location") instanceof byte[] bytes) // TODO health != null && bukkit_location == null would be a problem, shouldn't be possible

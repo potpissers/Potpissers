@@ -12,6 +12,12 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.ATTACK_
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchDefaultKitContents;
+import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
+import static com.memeasaur.potpissersdefault.server.ServerState.sharpnessLimit;
+import static com.memeasaur.potpissersdefault.server.ServerState.powerLimit;
+import static com.memeasaur.potpissersdefault.server.ServerState.protectionLimit;
+import static com.memeasaur.potpissersdefault.world.WorldState.arenaWarps;
+import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
 
 
 

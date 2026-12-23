@@ -3,7 +3,6 @@ package com.memeasaur.potpissersdefault.hooks;
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.entity.Player;
 import com.memeasaur.potpissersdefault.player.ScoreboardTimer;
-import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.entity.AbstractArrow;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -14,12 +13,6 @@ import static com.memeasaur.potpissersdefault.mode.ModeConstants.KNOCKBACK_CD;
 import org.bukkit.event.Cancellable;
 
 public class ModeHooks extends ModeHookDefaults {
-    public static boolean isUnbreakableClaim(Object blockClaim) {
-        return !blockClaim.equals(WILDERNESS_CLAIM);
-    }
-    public static boolean isUnbreakableClaim(Object blockClaim, PlayerData optionalData) {
-        return isUnbreakableClaim(blockClaim);
-    }
     private static void handleKnockbackArrow(AbstractArrow aa, PlayerData data, Cancellable e, Player p) {
         ItemStack weapon = aa.getWeapon();
         if (weapon != null && weapon.getEnchantmentLevel(Enchantment.PUNCH) > 0) {
