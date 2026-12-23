@@ -1,42 +1,58 @@
-CREATE TABLE IF NOT EXISTS kollusion_spawns
-(
-    name       TEXT PRIMARY KEY,
-    world_name TEXT    NOT NULL,
-    x          INTEGER NOT NULL,
-    y          INTEGER NOT NULL,
-    z          INTEGER NOT NULL
-);
-CREATE OR REPLACE PROCEDURE upsert_kollusion_spawn(spawn_name TEXT, spawn_world_name TEXT, spawn_x INTEGER,
-                                                   spawn_y INTEGER,
-                                                   spawn_z INTEGER)
-AS
-$$
-INSERT INTO kollusion_spawns (name, world_name, x, y, z)
-VALUES (spawn_name, spawn_world_name, spawn_x, spawn_y, spawn_z)
-ON CONFLICT (name) DO UPDATE SET world_name = EXCLUDED.world_name,
-                                 x          = EXCLUDED.x,
-                                 y          = EXCLUDED.y,
-                                 z          = EXCLUDED.z
-$$
-    LANGUAGE sql;
-CREATE OR REPLACE FUNCTION get_random_kollusion_spawn()
-    RETURNS SETOF kollusion_spawns
-AS
-$$
-SELECT *
-FROM kollusion_spawns
-ORDER BY RANDOM()
-LIMIT 1
-$$
-    LANGUAGE sql;
+-- Runs again whenever this file changes. Never reuse an id: other tables refer to them.
+-- Taking a row out of this file does not delete it from the database (except tips).
 
-DROP TABLE IF EXISTS server_tips;
-CREATE UNLOGGED TABLE server_tips
-(
-    game_mode_name TEXT NOT NULL,
-    tip_title      TEXT PRIMARY KEY,
-    tip_message    TEXT NOT NULL
-);
+INSERT INTO chat_ranks (id, name)
+VALUES (0, 'admin'),
+       (1, 'mod'),
+       (2, 'watcher'),
+
+       (3, 'unverified'),
+       (4, 'default'),
+       (5, 'basic'),
+       (6, 'gold'),
+       (7, 'diamond'),
+       (8, 'ruby'),
+       (9, 'big dog')
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
+
+INSERT INTO line_items (id, game_mode_name, line_item_name, value_in_cents, description, is_plural, chat_rank_id)
+VALUES (0, 'hcf', 'life', 400,
+        '/revive (username). removes deathban (alts aren''t affected). current revive cost: /lives', true, NULL),
+       (1, 'hcf', 'basic rank', 800, 'green name, basic server slot, and revive cost + deathban reduced to 80%', false, 5),
+       (2, 'hcf', 'gold rank', 1600, 'yellow name, gold server slot, and revive cost + deathban reduced to 60%', false, 6),
+       (3, 'hcf', 'diamond rank', 2400, 'aqua name, diamond server slot, and revive cost + deathban reduced to 40%',
+        false, 7),
+       (4, 'hcf', 'ruby rank', 3200, 'red name, ruby server slot, and revive cost + deathban reduced to 20%', false, 8),
+       (5, 'mz', 'life', 400, '/revive (username). removes alt deathban', true, NULL),
+       (6, 'mz', 'basic rank', 600, 'green name, basic server slot', false, 5),
+       (7, 'mz', 'gold rank', 1200, 'yellow name, gold server slot', false, 6),
+       (8, 'mz', 'diamond rank', 1800, 'aqua name, diamond server slot', false, 7),
+       (9, 'mz', 'ruby rank', 2400, 'red name, ruby server slot', false, 8)
+ON CONFLICT (id) DO UPDATE SET game_mode_name = EXCLUDED.game_mode_name, line_item_name = EXCLUDED.line_item_name, value_in_cents = EXCLUDED.value_in_cents, description = EXCLUDED.description, is_plural = EXCLUDED.is_plural, chat_rank_id = EXCLUDED.chat_rank_id;
+
+INSERT INTO attack_speeds (id, name)
+VALUES (0, 'vanilla'),
+       (1, 'reverted vanilla'),
+       (2, '7cps'),
+       (3, '12cps'),
+       (4, 'uncapped')
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
+
+INSERT INTO party_ranks (id, name)
+VALUES (0, 'member'),
+       (1, 'officer'),
+       (2, 'co-leader'),
+       (3, 'leader')
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
+
+INSERT INTO punishment_types (id, name)
+VALUES (0, 'ban'),
+       (1, 'mute'),
+       (2, '7cps')
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
+
+-- Nothing refers to tips, so replace them all.
+DELETE FROM server_tips;
 INSERT INTO server_tips (game_mode_name, tip_title, tip_message)
 VALUES ('potpissers', 'piglin combat logger',
         'attacks with and consumes the player''s resources to survive. is constantly using /logout to escape'),
@@ -286,15 +302,15 @@ VALUES ('potpissers', 'piglin combat logger',
        ('kollusion-commands', '/mzspawn', 'when used from within spawn, teleports you into the world'),
        ('kollusion-commands', '/mzlives', 'checks your currently available mz-lives'),
        ('kollusion-commands', '/mzrevive', 'removes active alt-ban from player using your mz-lives, if available');
-CREATE OR REPLACE FUNCTION get_tips()
-    RETURNS TABLE
-            (
-                game_mode_name TEXT,
-                tip_title      TEXT,
-                tip_message    TEXT
-            )
-AS
-$$
-SELECT *
-FROM server_tips;
-$$ LANGUAGE sql;
+
+INSERT INTO chat_types (id, name)
+VALUES (0, 'local'),
+       (1, 'server'),
+       (2, 'network'),
+
+       (3, 'party'),
+       (4, 'faction'),
+       (5, 'ally'),
+       (6, 'enemy'),
+       (7, 'fight')
+ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name;
