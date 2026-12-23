@@ -30,7 +30,7 @@ LIMIT 1
 $$
     LANGUAGE sql;
 
-DROP TABLE server_tips;
+DROP TABLE IF EXISTS server_tips;
 CREATE UNLOGGED TABLE server_tips
 (
     game_mode_name TEXT NOT NULL,

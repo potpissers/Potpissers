@@ -28,7 +28,7 @@ public class ModeHooks {
                 if (e.getHand() != null) {
                     if (p.getHealth() == 20) {
                         if (p.getFoodLevel() <= 20)
-                            p.setFoodLevel(Math.max(p.getFoodLevel() + 6, 20));
+                            p.setFoodLevel(Math.min(p.getFoodLevel() + 6, 20));
                     }
                     else
                         p.setHealth(Math.min(p.getHealth() + 8, 20));

@@ -155,7 +155,6 @@ class PotpissersStartup {
         MESSENGER.registerIncomingPluginChannel(plugin, PLUGIN_PARTY_KICKER, potpissersPluginMessageListener);
 
         executeDefaultKitNamesCacheUpdate();
-        executeDefaultKitNamesCacheUpdate();
         executeArenaNamesCacheUpdate();
         // Claims end
         // LootChest start

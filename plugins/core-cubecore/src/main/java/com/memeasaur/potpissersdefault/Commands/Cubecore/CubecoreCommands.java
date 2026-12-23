@@ -11,6 +11,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.math.BigInteger;
 import java.util.HashMap;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
@@ -30,15 +31,17 @@ public class CubecoreCommands implements CommandExecutor {
         if (commandSender instanceof Player p)
             switch (command.getName().toLowerCase()) {
                 case "pay" -> {
-                    OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(strings[0]);
+                    OfflinePlayer offlinePlayer = strings.length < 2 ? null : Bukkit.getOfflinePlayer(strings[0]);
                     if (strings.length > 2)
                         p.sendMessage(getConsoleComponent("?"));
                     if (strings.length < 2)
                         p.sendMessage(getNormalComponent("usage: /pay (player) (amount)"));
-                    else if (strings[1].matches("\\d+"))
+                    else if (!strings[1].matches("\\d+") || new BigInteger(strings[1]).signum() == 0 || new BigInteger(strings[1]).bitLength() > 31)
                         p.sendMessage("invalid (value)");
-                    else if (!(offlinePlayer.getName() == null))
+                    else if (offlinePlayer.getName() == null)
                         p.sendMessage("invalid (name)");
+                    else if (offlinePlayer.getUniqueId().equals(p.getUniqueId()))
+                        p.sendMessage("invalid (self)");
                     else {
                         fetchOptionalDict(SQLITE_POOL, RETURN_PLAYER_DATA_LOGGER_UPDATE, new Object[]{offlinePlayer.getUniqueId()})
                                 .thenAccept(optional -> {
@@ -47,12 +50,12 @@ public class CubecoreCommands implements CommandExecutor {
                                     else {
                                         int value = Integer.parseInt(strings[1]);
                                         PlayerData data = playerDataCache.get(p);
-                                        fetchSqliteOptionalT(UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE, new Object[]{value, data.sqliteId, value}, "id", Integer.class)
-                                                .thenAccept(optionalSqliteId -> {
-                                                    if (optionalSqliteId.isEmpty())
+                                        fetchSqliteOptionalT(UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE, new Object[]{value, data.sqliteId, value}, "current_balance", Integer.class)
+                                                .thenAccept(optionalPayerBalance -> {
+                                                    if (optionalPayerBalance.isEmpty())
                                                         p.sendMessage("invalid (balance)");
                                                     else
-                                                        fetchSqliteNonnullT(UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE, new Object[]{value, optionalSqliteId.get()}, "current_balance", Integer.class)
+                                                        fetchSqliteNonnullT(UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE, new Object[]{value, (Integer) optional.get().get("user_id")}, "current_balance", Integer.class)
                                                                 .thenAccept(newBalance -> {
                                                                     p.sendMessage("done");
                                                                     executeNetworkPlayerMessage(offlinePlayer.getUniqueId(), getNormalComponent(p.getName() + " has paid you " + value + ". new balance: " + newBalance));

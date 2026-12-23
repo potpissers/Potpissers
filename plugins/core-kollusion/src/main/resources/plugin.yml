@@ -154,10 +154,7 @@ commands:
     description: claims/adds new arena
     permission: op
   unclaimarena:
-    descriptions: unclaims/removes arg arena
-    permission: op
-  removearena:
-    description: removes arena
+    description: unclaims/removes arg arena
     permission: op
   claimset1:
     description: sets first claim corner location

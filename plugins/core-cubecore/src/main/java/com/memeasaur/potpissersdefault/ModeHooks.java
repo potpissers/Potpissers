@@ -34,7 +34,7 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
 import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
-import org.bukkit.material.Directional;
+import org.bukkit.block.data.Directional;
 import static com.memeasaur.potpissersdefault.ModeConstants.RETURN_CURRENT_BALANCE;
 import static com.memeasaur.potpissersdefault.ModeConstants.UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE;
 import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
@@ -283,7 +283,7 @@ public class ModeHooks {
                         }));
     }
     public static boolean handleModeSubcommand(PartyCommands commands, Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
-        if (command.getName().equalsIgnoreCase("faction"))
+        if (command.getName().equalsIgnoreCase("faction")) {
             switch (args[0]) {
                 case "ff", "friendlyfire", "toggleff" -> {
                     if (args.length != 1)
@@ -514,9 +514,12 @@ public class ModeHooks {
                     handleStuckCommand(p, data);
                     return true;
                 }
-                case "default" ->
-                        p.sendMessage(getNormalComponent("invalid (args)"));
+                default -> {
+                    return false;
+                }
             }
+            return true;
+        }
         return false;
     }
     public static void handleSoloFocus(OfflinePlayer offlinePlayerArg, Player p, String commandName) {
@@ -810,6 +813,15 @@ public class ModeHooks {
         return false;
     }
     public static void handleModeEntityLoad(Entity entity) {
+    }
+    public static void handleModeQuit(PlayerData data) {
+        VariantHooks.handleVariantQuit(data);
+    }
+    public static void handleModeLoggerRejoin(PlayerData data) {
+        VariantHooks.handleVariantLoggerRejoin(data);
+    }
+    public static void handleModeDisable() {
+        VariantHooks.handleVariantDisable();
     }
     public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
         // Cubecore start // TODO -> upstream this?
@@ -2089,7 +2101,7 @@ public class ModeHooks {
                     }
                 }
             } else if (factionData1 != null && factionData.allyCache.contains(factionData1.uuid)) {
-                p.sendMessage(getDangerComponent("caution: " + p.getName() + " is your ally"));
+                p.sendMessage(getDangerComponent("caution: " + p1.getName() + " is your ally"));
                 p1.sendMessage(getDangerComponent("caution: ally hit you"));
             }
         }
@@ -2430,7 +2442,7 @@ public class ModeHooks {
         pm.registerEvents(new PlayerTeleportListener(), plugin);
 
         CubecoreOpCommands cubecoreOpCommands = new CubecoreOpCommands();
-        for (String commandName : List.of("opplereset", "totemreset", "getcubecorearmor", "setbalance", "sellsign", "buysign", "adddtr", "setdtrfreeze", "setcubecorevillager", "handlecubecorespawnersdontusethis", "setbardregenlevel", "setbardstrengthlevel", "simulatekothcapture", "oprevive"))
+        for (String commandName : List.of("opplereset", "totemreset", "getcubecorearmor", "setbalance", "sellsign", "buysign", "adddtr", "setdtrfreeze", "setcubecorevillager", "handlecubecorespawnersdontusethis", "setbardregenlevel", "setbardstrengthlevel", "simulatekothcapture"))
             plugin.getCommand(commandName).setExecutor(cubecoreOpCommands);
         KothsOpCommands kothsOpCommands = new KothsOpCommands();
         for (String commandName : List.of("claimkoth", "removekoth", "togglekoth", "setkothmaxtimer", "setkothminloot", "toggleactivekothpearlable", "claimcapzone", "unclaimcapzone"))

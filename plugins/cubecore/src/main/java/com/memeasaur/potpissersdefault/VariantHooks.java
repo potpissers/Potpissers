@@ -38,4 +38,10 @@ public class VariantHooks {
     }
     public static void handleVariantPickup(PlayerAttemptPickupItemEvent e) {
     }
+    public static void handleVariantQuit(PlayerData data) {
+    }
+    public static void handleVariantLoggerRejoin(PlayerData data) {
+    }
+    public static void handleVariantDisable() {
+    }
 }

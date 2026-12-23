@@ -35,6 +35,7 @@ public class PlayerQuitListener implements Listener {
         Player p = e.getPlayer();
         PlayerData data = playerDataCache.get(p);
         p.getAttribute(Attribute.ARMOR).setBaseValue(0);
+        ModeHooks.handleModeQuit(data);
         if (data == null)
             return;
         ModeHooks.handleModeQuitMessage(e, p, data);

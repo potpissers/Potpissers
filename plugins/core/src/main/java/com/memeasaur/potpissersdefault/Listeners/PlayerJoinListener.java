@@ -97,6 +97,7 @@ public class PlayerJoinListener implements Listener {
 
             loggerData.playerData.hostAddress = playerAddress;
             p.setScoreboard(loggerData.scoreboard); // playerData creation also handles this
+            ModeHooks.handleModeLoggerRejoin(loggerData.playerData);
             handlePlayerDataLogin(uuid, p, loggerData.playerData);
             return;
         }
