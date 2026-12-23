@@ -19,6 +19,7 @@ import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
+import java.util.function.Supplier;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -62,5 +63,11 @@ public class ModeHooks {
     }
     public static boolean isUnbreakableClaim(Object blockClaim) {
         return !blockClaim.equals(WILDERNESS_CLAIM);
+    }
+    public static CompletableFuture<Optional<UUID>> handleModeMainPartyUUID(UUID playerUUID, CompletableFuture<Optional<UUID>> futureOptionalNetworkPartyUUID) {
+        return futureOptionalNetworkPartyUUID;
+    }
+    public static CompletableFuture<String> handleModePartyName(UUID partyUuid, Supplier<CompletableFuture<String>> futureName) {
+        return futureName.get();
     }
 }

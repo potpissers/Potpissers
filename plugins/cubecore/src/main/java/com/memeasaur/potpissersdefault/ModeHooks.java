@@ -48,6 +48,10 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Piglin;
 import org.bukkit.inventory.ItemStack;
 import static com.memeasaur.potpissersdefault.Classes.ScoreboardData.*;
+import com.memeasaur.potpissersdefault.Classes.FightTracker;
+import java.util.Optional;
+import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.*;
+import java.util.function.Supplier;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -534,5 +538,33 @@ public class ModeHooks {
         // else
         Item item = piglin.getWorld().dropItem(piglin.getEyeLocation(), itemStack);
         item.setVelocity(piglin.getLocation().getDirection().multiply(0.3));
+    }
+    public static boolean fightPartiesContains(FightTracker fightTracker, UUID uuid) {
+        return fightTracker.players.keySet().stream().anyMatch(party -> party.uuid.equals(uuid));
+    }
+    public static CompletableFuture<Optional<UUID>> handleModeMainPartyUUID(UUID playerUUID, CompletableFuture<Optional<UUID>> futureOptionalNetworkPartyUUID) {
+        // Cubecore start
+        return fetchExistingFactionUUID(playerUUID).thenCompose(optional -> {
+            if (optional.isPresent())
+                return CompletableFuture.completedFuture(optional);
+            else
+        // Cubecore end
+        return futureOptionalNetworkPartyUUID; // !
+            // Cubecore start
+        });
+        // Cubecore end
+    }
+    public static CompletableFuture<String> handleModePartyName(UUID partyUuid, Supplier<CompletableFuture<String>> futureName) {
+        // Cubecore start
+        return fetchPgCallOptionalT("{? = call get_faction_name(?, ?)}", Types.VARCHAR, new Object[]{partyUuid, POSTGRESQL_SERVER_ID}, String.class)
+                .thenCompose(optional -> {
+                    if (optional.isPresent())
+                        return CompletableFuture.completedFuture(optional.get());
+                    else
+        // Cubecore end
+        return futureName.get();
+                    // Cubecore start
+                });
+        // Cubecore end
     }
 }

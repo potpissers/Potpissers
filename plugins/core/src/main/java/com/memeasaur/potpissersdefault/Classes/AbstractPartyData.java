@@ -19,6 +19,7 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.sendPotpissersPluginMessage;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public abstract class AbstractPartyData extends AbstractData { // TODO -> implements commandExecutor (?)
     public static Stream<? extends AbstractPartyData> getOnlinePartyStream() {
@@ -28,18 +29,18 @@ public abstract class AbstractPartyData extends AbstractData { // TODO -> implem
     }
     public static CompletableFuture<Optional<UUID>> fetchOptionalMainPartyUUID(UUID playerUUID) { // TODO -> this should get the main party, then secondary
         CompletableFuture<Optional<UUID>> futureOptionalNetworkPartyUUID = fetchExistingNetworkPartyUUID(playerUUID);
-        return futureOptionalNetworkPartyUUID; // !
+        return ModeHooks.handleModeMainPartyUUID(playerUUID, futureOptionalNetworkPartyUUID);
     }
     public static CompletableFuture<String> fetchNonnullPartyName(UUID partyUuid) {
         CompletableFuture<Optional<UUID>> futureOptionalPartyLeaderUUID = fetchPgCallOptionalT("{? = call get_party_leader_uuid(?)}", Types.OTHER, new Object[]{partyUuid}, UUID.class);
 
-        return futureOptionalPartyLeaderUUID
+        return ModeHooks.handleModePartyName(partyUuid, () -> futureOptionalPartyLeaderUUID
                 .thenCompose(optionalLeaderUuid -> {
                     if (optionalLeaderUuid.isPresent())
                         return CompletableFuture.completedFuture(Bukkit.getOfflinePlayer(optionalLeaderUuid.get()).getName() + "'s party");
                     else
                         return CompletableFuture.completedFuture("null");
-                });
+                }));
     }
     public static void executeNetworkPartyMessage(UUID partyUUID, CompletableFuture<String> futurePartyName, Component msg) {
         futurePartyName.thenAccept(partyName ->
