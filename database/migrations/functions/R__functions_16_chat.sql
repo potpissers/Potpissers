@@ -82,7 +82,8 @@ SET current_java_chat_prefix_id = CASE
                                                         toggle_chat_prefix_returning_is_null_if_successful.user_uuid
                                                     AND current_java_chat_prefix_id = prefix_id) THEN null
                                       ELSE prefix_id END
-WHERE EXISTS(SELECT *
+WHERE user_data.user_uuid = toggle_chat_prefix_returning_is_null_if_successful.user_uuid
+  AND EXISTS(SELECT *
              FROM user_unlocked_chat_prefixes
              WHERE java_chat_prefix_id = prefix_id
                AND user_unlocked_chat_prefixes.user_uuid = toggle_chat_prefix_returning_is_null_if_successful.user_uuid)

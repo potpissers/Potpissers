@@ -29,7 +29,7 @@ SELECT COALESCE((SELECT name
                  FROM line_items
                           JOIN chat_ranks ON line_items.chat_rank_id = chat_ranks.id
                  WHERE user_uuid = get_donation_rank.user_uuid
-                   AND value_in_cents < (SELECT total_value_in_cents FROM cte)
+                   AND value_in_cents <= (SELECT total_value_in_cents FROM cte)
                  ORDER BY value_in_cents DESC
                  LIMIT 1), 'default');
 $$
@@ -66,11 +66,13 @@ AS
 $$
 SELECT order_id
 FROM unnest(order_ids) AS order_id
-WHERE order_id NOT IN (SELECT square_order_id
-                       FROM successful_transactions)
+WHERE NOT EXISTS(SELECT 1
+                 FROM successful_transactions
+                 WHERE square_order_id = order_id)
 $$
     LANGUAGE sql;
 
+-- line_item_name is the name the website sells the item under, such as 'hcf-life', because modes share item names.
 CREATE OR REPLACE PROCEDURE insert_successful_transaction(order_id TEXT, user_uuid UUID, line_item_name TEXT,
                                                           line_item_player_name TEXT,
                                                           line_item_quantity INTEGER, amount_as_cents INTEGER)
@@ -80,7 +82,10 @@ INSERT INTO successful_transactions (square_order_id, user_uuid, line_item_id, l
                                      line_item_quantity,
                                      amount_as_cents, referrer)
 VALUES (order_id, insert_successful_transaction.user_uuid,
-        (SELECT id FROM line_items WHERE line_items.line_item_name = insert_successful_transaction.line_item_name),
+        (SELECT id
+         FROM line_items
+         WHERE line_items.game_mode_name || '-' || line_items.line_item_name =
+               insert_successful_transaction.line_item_name),
         insert_successful_transaction.line_item_player_name,
         insert_successful_transaction.line_item_quantity, insert_successful_transaction.amount_as_cents,
         (SELECT referrer FROM user_referrals WHERE user_referrals.user_uuid = insert_successful_transaction.user_uuid))

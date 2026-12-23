@@ -61,7 +61,7 @@ AS
 $$
 SELECT user_uuid, referrer, timestamp, ROW_NUMBER() OVER (ORDER BY timestamp) AS row_number
 FROM user_referrals
-ORDER BY timestamp
+ORDER BY timestamp DESC
 LIMIT 10
 $$
     LANGUAGE sql;

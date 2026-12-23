@@ -22,6 +22,19 @@ Recorded 2026-12-23 from the handoff and test notes for `main` at `26dbaa3`. Non
 - **Shears:** they use the wrong cooldown timer (`LONG_LOGOUT_TIMER`).
 - **Logger death message:** it leaves out the weapon.
 
+## Database and website
+
+Found while moving the database to migrations. The first four were confirmed on a test database, the rest by reading the code.
+
+- **Party leader transfer:** `handle_update_party_leader` fails with a duplicate leader error, so leadership is not passed on.
+- **Buying a revive with lives:** `handle_insert_revive_return_result_in_cents_if_successful` fails when more than one server exists, because it does not filter by server. It also refuses a player with exactly enough lives.
+- **KOTH active check:** `get_is_koth_active` says yes for every server when any server has an active KOTH, which halves the revive cost.
+- **Faction leaders:** the `one_leader_per_faction` index checks rank 4, but leader is 3, so two leaders are allowed.
+- **KOTH movement toggle:** `toggle_active_koth_is_movement_restricted_return_result` compares a KOTH's id with a server KOTH's id.
+- **Website lists:** the newest KOTHs and supply drops are sorted oldest first, and `get_14_newest_network_koths` returns the world and cap message in each other's columns.
+- **Bandit notifications:** `handle_insert_bandit` never sends its notification.
+- **Payment webhook (`web/init-orders.go`):** it reads the item and player from `ItemType` instead of `Name`, reads the order from the wrong request, and accepts any request if `SQUARE_ACCESS_TOKEN` is empty. Do not take real payments until it is fixed and tested.
+
 ## Suspected, not confirmed
 
 - Warped arrow/trident crossbow setting.

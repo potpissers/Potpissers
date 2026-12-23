@@ -1,3 +1,4 @@
+-- Runs after every migrate, even when nothing is pending.
 WITH valid_punishments AS (SELECT id FROM user_punishments WHERE expiration > NOW()) -- TODO function
 DELETE
 FROM user_current_punishments
