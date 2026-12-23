@@ -15,6 +15,29 @@ A retired Minecraft PvP network: its game plugins, proxy, website, server config
 
 Bugs that are known and not fixed are in [KNOWN_BUGS.md](KNOWN_BUGS.md).
 
+## Java packages
+
+Under `com.memeasaur.potpissersdefault`, each package only uses the ones below it:
+
+| Layer | Packages |
+|---|---|
+| Plugin entry and startup | the root package |
+| What happens on events and commands | `Listeners`, `Commands` |
+| Where modes differ | `hooks`, `hooks.variant`, then the mode's own `Listeners.*` and `Commands.*` |
+| Players, parties, factions, fights and timers | `player` |
+| Loot, world state and helpers | `loot`, `world`, `Util.*` |
+| Server handles, settings and constants | `server`, `mode`, `chat`, `Classes`, `Util.Constants.*` |
+
+`Classes` holds `ClaimCoordinate` and `LocationCoordinate` only. Saved claim and warp files contain those names, so
+they must not be renamed or moved.
+
+Code that player data calls, and that differs by mode, goes in `player.PlayerModeHooks`; other differences go in
+`hooks.ModeHooks`.
+
+`./gradlew build` and `./gradlew assemble` fail if packages depend on each other in a circle (the test is in
+`architecture-test/`). It reads compiled classes, so it cannot see a use of a `static final` number or string, which
+Java copies into the caller.
+
 ## Build
 
 Java 21 (`JAVA_HOME`), then:

@@ -22,6 +22,8 @@ Recorded 2026-12-23 from the handoff and test notes for `main` at `26dbaa3`. Non
 - **`/pay`:** extra arguments are ignored and the payment still goes through.
 - **Shears:** they use the wrong cooldown timer (`LONG_LOGOUT_TIMER`).
 - **Logger death message:** it leaves out the weapon.
+- **Party duels and spawn:** a party's spawn check gives the opposite answer to a player's, so a party fully in spawn is treated as out of spawn (`AbstractPartyData.isInSpawn`). Found by reading the code, not tried.
+- **Dequeue with several duel requests out:** only one of the players is told the request was revoked (`AbstractData.handleQueueCancel` empties the list while looping over it). Found by reading the code, not tried.
 
 ## Website live updates
 
