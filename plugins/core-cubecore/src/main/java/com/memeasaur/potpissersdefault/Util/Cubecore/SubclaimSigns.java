@@ -58,11 +58,10 @@ public class SubclaimSigns {
     public static boolean isRestricted(Player p, Block block, UUID claimFaction) {
         if (p.equals(approvedPlayer) && block.equals(approvedBlock))
             return false;
-        if (raidableFactionsCacheContains(claimFaction))
-            return false;
         PlayerData data = playerDataCache.get(p);
         return data.getNullableFaction() instanceof FactionData factionData && factionData.uuid.equals(claimFaction)
-                && isUnnamed(p.getName(), block, claimFaction);
+                && isUnnamed(p.getName(), block, claimFaction)
+                && !raidableFactionsCacheContains(claimFaction); // asked last, it queries the database
     }
     public static boolean isUnnamed(String name, Block block, UUID claimFaction) {
         return getSigns(block, claimFaction).stream().anyMatch(sign -> Stream.concat(sign.getSide(Side.FRONT).lines().stream(), sign.getSide(Side.BACK).lines().stream())
