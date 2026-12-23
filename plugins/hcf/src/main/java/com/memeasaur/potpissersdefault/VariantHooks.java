@@ -104,7 +104,8 @@ public class VariantHooks {
         return false;
     }
     public static void handleVariantPickup(PlayerAttemptPickupItemEvent e) {
-        if (playerDataCache.get(e.getPlayer()).pvpProtectionTimer != 0 && fightTrackerItemStacks.contains(e.getItem().getItemStack())) {
+        PlayerData data = playerDataCache.get(e.getPlayer());
+        if (data != null && data.pvpProtectionTimer != 0 && fightTrackerItemStacks.contains(e.getItem().getItemStack())) {
             e.setCancelled(true);
             e.getPlayer().sendMessage("cancelled (pvp protection)");
             return;
