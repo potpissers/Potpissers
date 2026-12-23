@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -12,7 +13,6 @@ import (
 
 const minecraftUsernameLookupUrl = "https://api.minecraftservices.com/minecraft/profile/lookup/name/"
 const potpissersRedditApiUrl = "https://oauth.reddit.com/r/potpissers/new.json?limit=100"
-const frontendDirName = "./frontend/"
 
 var postgresPool = func() *pgxpool.Pool {
 	pool, err := pgxpool.New(context.Background(), os.Getenv("POSTGRES_CONNECTION_STRING"))
@@ -34,12 +34,10 @@ func main() {
 		doApi()
 		println("main api done")
 
-		home = getMainTemplateBytes("hub")
-		println("home template done")
-		hcf = getMainTemplateBytes("hcf" + currentHcfServerName)
-		println("hcf template done")
-		mz = getMainTemplateBytes("mz")
-		println("mz template done")
+		pagesMu.Lock()
+		renderPages()
+		pagesMu.Unlock()
+		println("templates done")
 
 		for endpoint, bytes := range map[string]*[]byte{
 			"/":    &home,
@@ -50,8 +48,12 @@ func main() {
 			pointer := bytes
 			http.HandleFunc(endpoint, func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Security-Policy", "frame-ancestors *")
-				_, err := w.Write(*pointer)
-				handleFatalErr(err)
+				pagesMu.RLock()
+				page := *pointer
+				pagesMu.RUnlock()
+				if _, err := w.Write(page); err != nil {
+					log.Println(err) // the visitor left
+				}
 
 				handleRedditPostDataUpdate()
 				handleDiscordMessagesUpdate(discordGeneralChan, discordGeneralChannelId, &mostRecentDiscordGeneralMessageId, &discordMessages, "general")
@@ -71,16 +73,17 @@ func main() {
 			http.Redirect(w, r, "https://discord.gg/Cqnvktf7EF", http.StatusFound)
 		})
 
-		http.Handle("/static.css", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
+		frontend, err := fs.Sub(frontendFiles, "frontend")
+		handleFatalErr(err)
+		for _, fileName := range []string{"/static.css", "/static.js", "/static-donate.js", "/static-init.js", "/potpisser.jpg", "/favicon.png"} {
+			http.Handle(fileName, http.FileServerFS(frontend))
+		}
 
-		http.Handle("/static.js", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
-		http.Handle("/static-donate.js", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
-		http.Handle("/static-init.js", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
-
-		http.Handle("/potpisser.jpg", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
-		http.Handle("/favicon.png", http.StripPrefix("/", http.FileServer(http.Dir(frontendDirName))))
-
-		http.Handle("/mz-map/", http.StripPrefix("/mz-map", http.FileServer(http.Dir(frontendDirName+"/mz-map"))))
+		mzMapDir := os.Getenv("MZ_MAP_DIR")
+		if mzMapDir == "" {
+			mzMapDir = "frontend/mz-map"
+		}
+		http.Handle("/mz-map/", http.StripPrefix("/mz-map", http.FileServer(http.Dir(mzMapDir))))
 
 		close(done)
 	}()
@@ -89,11 +92,11 @@ func main() {
 	case <-timeout.Done():
 		os.Exit(1)
 	case <-done:
-		println("starting server")
 		address := os.Getenv("WEB_ADDRESS")
 		if address == "" {
 			address = "127.0.0.1:8080"
 		}
+		println("starting server on", address)
 		certificate, key := os.Getenv("TLS_CERT_FILE"), os.Getenv("TLS_KEY_FILE")
 		for { // TODO fix whatever the fuck is causing EOF error
 			var err error

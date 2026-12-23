@@ -27,9 +27,9 @@ Recorded 2026-12-23 from the handoff and test notes for `main` at `26dbaa3`. Non
 
 Found while running the website locally.
 
-- **A server added after the website started** (first run of a new mode or name): a chat, death or KOTH notification from it stops the website. Restart the website after adding a server.
-- **Offline players in a faction:** they stay on the player list, because the two records are compared by pointer.
 - **Live chat messages** have no timestamp, and live deaths have none either.
+- **New players** do not appear live: the game servers call `insert_user_referral`, which sends no notification.
+- **Shop list:** the page throws one console error per item (`donate-username` in `index-content-side-title.gohtml`).
 
 ## Database and website
 

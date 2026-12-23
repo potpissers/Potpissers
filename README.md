@@ -11,7 +11,7 @@ A retired Minecraft PvP network: its game plugins, proxy, website, server config
 | `web/` | The website, in Go |
 | `servers/` | Server configs and start scripts, see [servers/README.md](servers/README.md) |
 | `supabase/` | The database, see [supabase/README.md](supabase/README.md) |
-| `docs/` | Old design notes |
+| `docs/` | [Website design](docs/website-design.md) and old design notes |
 
 Bugs that are known and not fixed are in [KNOWN_BUGS.md](KNOWN_BUGS.md).
 
@@ -28,43 +28,60 @@ The website needs Go 1.24 or newer:
     cd web
     go build .
 
-## Local showcase
+## Run the website
 
-Needs Docker, the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started), Java 21,
-Go and Bash. Run these from the repository root.
+Needs Docker (running), the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
+and Go 1.24 or newer. On Windows, from the repository root:
 
-1. Copy `.env.local.example` to `.env.local`.
-2. Start the database. It comes with made-up sample players, factions and stats:
+    .\start.cmd
 
-       supabase start
+It starts the database if needed, builds and runs the website, and prints its address
+(<http://127.0.0.1:8080> by default). It reads `.env.local`, or `.env.local.example` if there is none.
+A new database is empty: no servers and no players. It never wipes or resets the database.
 
-   To use the data of a backup instead (needs Python 3, and wipes the local database):
+To show the data of a backup, give its path. This needs Python 3, asks first, and **wipes the local database**:
 
-       python supabase/load-backup.py path/to/backup.sql
+    .\start.cmd path\to\backup.sql
 
-3. Website, then open <http://127.0.0.1:8080>:
-
-       cd web
-       set -a; . ../.env.local; set +a
-       go build . && ./Potpissers-web
-
-4. Minecraft servers. First put the three server jars in place as [servers/README.md](servers/README.md) describes.
-   The scripts download the other jars, and `start.sh` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA)
-   for you.
-
-       ./servers/velocity/startup.sh     # the proxy
-       ./servers/start.sh hub            # and each mode you want, each in its own terminal
-
-   Connect to `127.0.0.1` with Minecraft. The proxy checks your Mojang account, and each server's whitelist is on.
+Elsewhere, run `supabase start`, load the variables, then `cd web && go build . && ./Potpissers-web`.
 
 Without Square or Reddit credentials the website runs with donations and Reddit posts off. Reading Discord messages
-is switched off in the code. New players' names are looked up at Mojang by UUID, so sample players show as UUIDs.
+is switched off in the code. New players' names are looked up at Mojang by UUID; if Mojang has no name or can't be
+reached, the UUID is shown.
 
-## Production
+## Minecraft servers
 
-The database is a hosted Supabase project: see [supabase/README.md](supabase/README.md#production). It has not been
-tried yet. Each program then reads the variables in `.env.production.example`. `ENV_FILE=.env.production` makes the
-server scripts use that file (give its full path); load it into the shell for the website, as above.
+Needs Java 21 and Bash, and the database running with `.env.local` copied from `.env.local.example`. First put the
+three server jars in place as [servers/README.md](servers/README.md) describes. The scripts download the other jars,
+and `start.sh` accepts the [Minecraft EULA](https://aka.ms/MinecraftEULA) for you.
+
+    ./servers/velocity/startup.sh     # the proxy
+    ./servers/start.sh hub            # and each mode you want, each in its own terminal
+
+Connect to `127.0.0.1` with Minecraft. The proxy checks your Mojang account, and each server's whitelist is on.
+
+## Going online
+
+Not tried yet. The design is in [docs/website-design.md](docs/website-design.md).
+
+The website needs one always-on host and:
+
+- the program, which holds the whole frontend and runs from any folder
+- a hosted Supabase project with the migrations applied: see [supabase/README.md](supabase/README.md#production)
+- the variables below, as listed in `.env.production.example`
+- optionally a certificate, and the MineZ map folder
+
+Build the Linux program from Windows (PowerShell), then copy `web/Potpissers-web-linux` to the host:
+
+    $env:GOOS = "linux"; $env:GOARCH = "amd64"; $env:CGO_ENABLED = "0"
+    go build -C web -o Potpissers-web-linux .
+    Remove-Item Env:GOOS, Env:GOARCH, Env:CGO_ENABLED
+
+For `POSTGRES_CONNECTION_STRING` use the direct connection or the session pooler (port 5432), **never the
+transaction pooler** (port 6543): the website listens for live updates. If that connection drops, the website stops,
+so run it under something that restarts it, such as `web/startup.sh` or a systemd service.
+
+On the game server host, `ENV_FILE=.env.production` makes the server scripts use that file (give its full path).
 
 ## Environment variables
 
@@ -77,11 +94,9 @@ server scripts use that file (give its full path); load it into the shell for th
 | `JAVA_AES_IP_REFERRAL_REFERRER_KEY`, `JAVA_AES_CURRENT_PUNISHMENTS_IP_KEY`, `JAVA_AES_CURRENT_DEATHBANS_IP_KEY`, `JAVA_AES_CURRENT_BANDITS_IP_KEY` | Game servers |
 | `WEB_ADDRESS` | Website listen address, `127.0.0.1:8080` if unset |
 | `TLS_CERT_FILE`, `TLS_KEY_FILE` | Website certificate. Without one it serves plain HTTP |
+| `MZ_MAP_DIR` | Website MineZ map folder, `frontend/mz-map` under the working folder if unset |
 | `SQUARE_ACCESS_TOKEN`, `SQUARE_LOCATION_ID` | Website donations |
 | `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET` | Website Reddit posts |
 | `DISCORD_BOT_TOKEN` | Website Discord messages (switched off in the code) |
-
-The website keeps a connection that listens for live updates, so it needs a direct or session connection, not a
-transaction pooler. If that connection drops, the website stops; `web/startup.sh` restarts it.
 
 Read the known payment webhook bug in [KNOWN_BUGS.md](KNOWN_BUGS.md) before setting the Square variables anywhere real.

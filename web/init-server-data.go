@@ -56,6 +56,14 @@ type serverData struct {
 
 var currentHcfServerName string
 var serverDatas = func() map[string]*serverData {
+	serverDatas := queryServerDatas()
+	updateCurrentHcfServerName(serverDatas)
+
+	println("serverdatas done")
+	return serverDatas
+}()
+
+func queryServerDatas() map[string]*serverData {
 	serverDatas := make(map[string]*serverData)
 	getRowsBlocking("SELECT * FROM get_server_datas()", func(rows pgx.Rows) {
 		var serverDataBuffer serverData
@@ -73,6 +81,10 @@ var serverDatas = func() map[string]*serverData {
 			return nil
 		}))
 	})
+	return serverDatas
+}
+
+func updateCurrentHcfServerName(serverDatas map[string]*serverData) {
 	var currentPotentialHcfServerTimestamp time.Time
 	for _, data := range serverDatas {
 		if strings.Contains(data.GameModeName, "hcf") && data.Timestamp.After(currentPotentialHcfServerTimestamp) && (currentPotentialHcfServerTimestamp.IsZero() || !data.IsInitiallyWhitelisted) {
@@ -80,29 +92,52 @@ var serverDatas = func() map[string]*serverData {
 			currentPotentialHcfServerTimestamp = data.Timestamp
 		}
 	}
-
-	println("serverdatas done")
-	return serverDatas
-}()
+}
 
 func init() {
 	for _, serverData := range serverDatas {
-		serverData.Factions = []faction{}
-		getRowsBlocking("SELECT * FROM get_7_factions($1, $2)", func(rows pgx.Rows) {
-			var faction faction
-			handleFatalPgx(pgx.ForEachRow(rows, []any{&faction.Name, &faction.PartyUuid, &faction.FrozenUntil, &faction.CurrentMaxDtr, &faction.CurrentRegenAdjustedDtr}, func() error {
-				serverData.Factions = append(serverData.Factions, faction)
-				return nil
-			}))
-		}, serverData.GameModeName, serverData.ServerName)
-		serverData.Bandits = []bandit{}
-		getRowsBlocking("SELECT * FROM get_7_newest_bandits($1, $2)", func(rows pgx.Rows) {
-			var bandit bandit
-			handleFatalPgx(pgx.ForEachRow(rows, []any{&bandit.UserUuid, &bandit.DeathId, &bandit.DeathTimestamp, &bandit.ExpirationTimestamp, &bandit.BanditMessage}, func() error {
-				serverData.Bandits = append(serverData.Bandits, bandit)
-				return nil
-			}))
-		}, serverData.GameModeName, serverData.ServerName)
+		loadServerLists(serverData)
 	}
 	println("serverdatas init done")
+}
+
+// getServerData returns a server's data, adding servers that first appeared after startup.
+// isNew means it was just loaded, so its lists already hold whatever announced it. Call it with pagesMu locked.
+func getServerData(gameModeName string, serverName string) (data *serverData, isNew bool) {
+	key := gameModeName + serverName
+	if data, ok := serverDatas[key]; ok {
+		return data, false
+	}
+	data, ok := queryServerDatas()[key]
+	if !ok { // no settings in the database yet
+		data = &serverData{GameModeName: gameModeName, ServerName: serverName}
+	}
+	loadServerLists(data)
+	serverDatas[key] = data
+	updateCurrentHcfServerName(serverDatas)
+	return data, true
+}
+
+func loadServerLists(serverData *serverData) {
+	serverData.Deaths = getDeathsQuerySlice("SELECT * FROM get_12_latest_server_deaths($1, $2)", serverData.GameModeName, serverData.ServerName)
+	serverData.Events = []abstractEvent{}
+	serverData.Messages = getIngameMessagesQuerySlice("SELECT * FROM get_14_newest_server_messages($1, $2)", serverData.GameModeName, serverData.ServerName)
+	serverData.Koths = getArenaQuerySlice("SELECT * FROM get_14_newest_server_koths($1, $2)", serverData.GameModeName, serverData.ServerName)
+	serverData.SupplyDrops = getSupplyDropsQuerySlice("SELECT * FROM get_14_newest_network_supply_drops($1, $2)", serverData.ServerName, serverData.GameModeName)
+	serverData.Factions = []faction{}
+	getRowsBlocking("SELECT * FROM get_7_factions($1, $2)", func(rows pgx.Rows) {
+		var faction faction
+		handleFatalPgx(pgx.ForEachRow(rows, []any{&faction.Name, &faction.PartyUuid, &faction.FrozenUntil, &faction.CurrentMaxDtr, &faction.CurrentRegenAdjustedDtr}, func() error {
+			serverData.Factions = append(serverData.Factions, faction)
+			return nil
+		}))
+	}, serverData.GameModeName, serverData.ServerName)
+	serverData.Bandits = []bandit{}
+	getRowsBlocking("SELECT * FROM get_7_newest_bandits($1, $2)", func(rows pgx.Rows) {
+		var bandit bandit
+		handleFatalPgx(pgx.ForEachRow(rows, []any{&bandit.UserUuid, &bandit.DeathId, &bandit.DeathTimestamp, &bandit.ExpirationTimestamp, &bandit.BanditMessage}, func() error {
+			serverData.Bandits = append(serverData.Bandits, bandit)
+			return nil
+		}))
+	}, serverData.GameModeName, serverData.ServerName)
 }

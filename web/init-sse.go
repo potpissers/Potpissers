@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/http"
 	"sync"
+	"time"
 )
 
 func init() {
@@ -29,13 +30,21 @@ func init() {
 				log.Fatal(err)
 			}
 			switch notification.Channel { // TODO -> transitioning from ssr to csr like this absolutely can desync, oh well
-			case "deaths": // TODO -> NVM just block the response if csr is happening
+			case "deaths":
 				{
 					var t death
 					handleFatalErr(json.Unmarshal([]byte(notification.Payload), &t))
 					jsonBytes, err := json.Marshal(sseMessage{"deaths", t})
 					handleFatalErr(err)
-					handleServerDataJsonPrepend(&deaths, t, jsonBytes, &serverDatas[t.GameModeName+t.ServerName].Deaths)
+
+					pagesMu.Lock()
+					deaths = append([]death{t}, deaths...) // TODO -> this is necessary because html/css and go's templating can't handle reversing it for some reason. go's templater could maybe do it but it seems like more processing than this takes
+					if data, isNew := getServerData(t.GameModeName, t.ServerName); !isNew {
+						data.Deaths = append([]death{t}, data.Deaths...)
+					}
+					renderPages()
+					pagesMu.Unlock()
+					handleSseData(jsonBytes)
 				}
 			case "drops":
 				{ // TODO
@@ -46,7 +55,15 @@ func init() {
 					handleFatalErr(json.Unmarshal([]byte(notification.Payload), &t))
 					jsonBytes, err := json.Marshal(sseMessage{"chat", t})
 					handleFatalErr(err)
-					handleServerDataJsonPrepend(&messages, t, jsonBytes, &serverDatas[t.GameModeName+t.ServerName].Messages)
+
+					pagesMu.Lock()
+					messages = append([]ingameMessage{t}, messages...) // TODO -> this is necessary because html/css and go's templating can't handle reversing it for some reason. go's templater could maybe do it but it seems like more processing than this takes
+					if data, isNew := getServerData(t.GameModeName, t.ServerName); !isNew {
+						data.Messages = append([]ingameMessage{t}, data.Messages...)
+					}
+					renderPages()
+					pagesMu.Unlock()
+					handleSseData(jsonBytes)
 				}
 			case "koths":
 				{
@@ -54,7 +71,15 @@ func init() {
 					handleFatalErr(json.Unmarshal([]byte(notification.Payload), &t))
 					jsonBytes, err := json.Marshal(sseMessage{"koths", t})
 					handleFatalErr(err)
-					handleServerDataJsonPrepend(&koths, t, jsonBytes, &serverDatas[t.GameModeName+t.ServerName].Koths)
+
+					pagesMu.Lock()
+					koths = append([]koth{t}, koths...) // TODO -> this is necessary because html/css and go's templating can't handle reversing it for some reason. go's templater could maybe do it but it seems like more processing than this takes
+					if data, isNew := getServerData(t.GameModeName, t.ServerName); !isNew {
+						data.Koths = append([]koth{t}, data.Koths...)
+					}
+					renderPages()
+					pagesMu.Unlock()
+					handleSseData(jsonBytes)
 				}
 			case "referrals":
 				{
@@ -63,13 +88,12 @@ func init() {
 					jsonBytes, err := json.Marshal(sseMessage{"referrals", t})
 					handleFatalErr(err)
 
+					pagesMu.Lock()
 					newPlayers = append([]newPlayer{t}, newPlayers...)
 
-					home = getMainTemplateBytes("hub")
-					mz = getMainTemplateBytes("mz")
-					hcf = getMainTemplateBytes("hcf" + currentHcfServerName)
-
-					handleSseData(jsonBytes, mainConnections)
+					renderPages()
+					pagesMu.Unlock()
+					handleSseData(jsonBytes)
 				}
 			case "online":
 				{
@@ -77,6 +101,7 @@ func init() {
 					handleFatalErr(json.Unmarshal([]byte(notification.Payload), &t))
 					jsonBytes, err := json.Marshal(sseMessage{"online", t})
 					handleFatalErr(err)
+					pagesMu.Lock()
 					for i, currentPlayer := range networkPlayers {
 						if t.Uuid == currentPlayer.Uuid {
 							networkPlayers = append(networkPlayers[:i], networkPlayers[i+1:]...)
@@ -84,10 +109,9 @@ func init() {
 						}
 					}
 					networkPlayers = append([]onlinePlayer{t}, networkPlayers...)
-					home = getMainTemplateBytes("hub")
-					hcf = getMainTemplateBytes("hcf" + currentHcfServerName)
-					mz = getMainTemplateBytes("mz")
-					handleSseData(jsonBytes, mainConnections)
+					renderPages()
+					pagesMu.Unlock()
+					handleSseData(jsonBytes)
 				}
 			case "offline":
 				{
@@ -96,17 +120,17 @@ func init() {
 					jsonBytes, err := json.Marshal(sseMessage{"offline", t})
 					handleFatalErr(err)
 
+					pagesMu.Lock()
 					for i, data := range networkPlayers {
-						if data == t {
+						if data.Uuid == t.Uuid { // the other fields differ in form from the loaded ones
 							networkPlayers = append(networkPlayers[:i], networkPlayers[i+1:]...)
 							break
 						}
 					}
 
-					home = getMainTemplateBytes("hub")
-					hcf = getMainTemplateBytes("hcf" + currentHcfServerName)
-					mz = getMainTemplateBytes("mz")
-					handleSseData(jsonBytes, mainConnections)
+					renderPages()
+					pagesMu.Unlock()
+					handleSseData(jsonBytes)
 				}
 			case "server_data":
 				{
@@ -129,72 +153,68 @@ func init() {
 		w.Header().Set("Connection", "keep-alive")
 
 		flusher, ok := w.(http.Flusher)
-		if ok {
-			flusher.Flush()
+		if !ok {
+			return
+		}
+		ch := make(chan []byte, 64)
+		sseMutex.Lock()
+		sseConnections[ch] = struct{}{}
+		sseMutex.Unlock()
+		defer func() {
+			sseMutex.Lock()
+			delete(sseConnections, ch)
+			sseMutex.Unlock()
+		}()
+		flusher.Flush()
 
-			ch := make(chan []byte, 2)
-			pointer := &struct{}{}
-			mutex := mainConnections.mutex
-
-			mutex.Lock()
-			mainConnections.mop[pointer] = ch
-			mutex.Unlock()
-
-		whileTrue:
-			for {
-				select {
-				case msg := <-ch:
-					{
-						_, err := w.Write(msg)
-						if err != nil {
-							break whileTrue
-						}
-						flusher.Flush()
-					}
-				case <-r.Context().Done():
-					{
-						break whileTrue
-					}
+		// A comment line now and then keeps proxies from closing a quiet connection.
+		heartbeat := time.NewTicker(30 * time.Second)
+		defer heartbeat.Stop()
+		controller := http.NewResponseController(w)
+		for {
+			var msg []byte
+			select {
+			case data, open := <-ch:
+				if !open {
+					return // too far behind; the browser reloads the page
 				}
+				msg = data
+			case <-heartbeat.C:
+				msg = []byte(": heartbeat\n\n")
+			case <-r.Context().Done():
+				return
 			}
-
-			mutex.Lock()
-			mainConnections.mop[pointer] = nil
-			mutex.Unlock()
+			if err := controller.SetWriteDeadline(time.Now().Add(10 * time.Second)); err != nil {
+				log.Println(err)
+			}
+			if _, err := w.Write(msg); err != nil {
+				return
+			}
+			flusher.Flush()
 		}
 	})
 	println("sse init done")
 }
 
-type sseConnectionsData struct {
-	mop   map[*struct{}]chan []byte
-	mutex *sync.RWMutex
-}
-
-var mainConnections = sseConnectionsData{make(map[*struct{}]chan []byte), &sync.RWMutex{}}
+var sseMutex sync.Mutex
+var sseConnections = make(map[chan []byte]struct{})
 
 type sseMessage struct {
 	Type string `json:"type"`
 	Data any    `json:"data"`
 }
 
-func handleSseData(bytes []byte, sseConnectionMaps ...sseConnectionsData) {
-	for _, mop := range sseConnectionMaps {
-		go func(data sseConnectionsData) {
-			data.mutex.RLock()
-			for _, ch := range data.mop {
-				ch <- []byte("data: " + string(bytes) + "\n\n")
-			}
-			data.mutex.RUnlock()
-		}(mop)
+// handleSseData never waits for a visitor: one whose buffer is full is dropped.
+func handleSseData(bytes []byte) {
+	msg := []byte("data: " + string(bytes) + "\n\n")
+	sseMutex.Lock()
+	defer sseMutex.Unlock()
+	for ch := range sseConnections {
+		select {
+		case ch <- msg:
+		default:
+			delete(sseConnections, ch)
+			close(ch)
+		}
 	}
-}
-func handleServerDataJsonPrepend[T any](homeSlice *[]T, t T, bytes []byte, serverSlice *[]T) {
-	*homeSlice = append([]T{t}, *homeSlice...) // TODO -> this is necessary because html/css and go's templating can't handle reversing it for some reason. go's templater could maybe do it but it seems like more processing than this takes
-	home = getMainTemplateBytes("hub")
-	hcf = getMainTemplateBytes("hcf" + currentHcfServerName)
-	mz = getMainTemplateBytes("mz")
-	handleSseData(bytes, mainConnections)
-
-	*serverSlice = append([]T{t}, *serverSlice...)
 }

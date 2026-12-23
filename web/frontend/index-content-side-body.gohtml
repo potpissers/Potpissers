@@ -9,22 +9,26 @@
         </select>
 
         <ul class="contentbody" {{if not (eq .GameModeName "hcf")}}hidden{{end}} style="overflow-y: scroll">
-            {{range (index .ServerDatas (print "hcf" .CurrentHcfServerName)).Factions}}
+            {{with index .ServerDatas (print "hcf" .CurrentHcfServerName)}}
+            {{range .Factions}}
                 <li>
                     <p>
                         {{.Name}}
                     </p>
                 </li>
             {{end}}
+            {{end}}
         </ul>
         {{/*        TODO votes*/}}
         <ul class="contentbody" {{if not (eq .GameModeName "mz")}}hidden{{end}}>
-            {{range (index .ServerDatas "mz").Bandits}}
+            {{with index .ServerDatas "mz"}}
+            {{range .Bandits}}
                 <li>
                     <p>
                         {{.BanditMessage}}
                     </p>
                 </li>
+            {{end}}
             {{end}}
         </ul>
     </div>
