@@ -1,6 +1,6 @@
 package main
 
-import "github.com/jackc/pgx/v5"
+import "context"
 
 type gameModeTips struct {
 	Title        string
@@ -15,36 +15,35 @@ type tip struct {
 }
 
 func init() { // TODO -> move this to getting tips by name
-	getRowsBlocking("SELECT * FROM get_tips()", func(rows pgx.Rows) {
-		var gameModeName string
-		var tipTitle string
-		var tipMessage string
-		handleFatalPgx(pgx.ForEachRow(rows, []any{&gameModeName, &tipTitle, &tipMessage}, func() error {
-			tip := tip{tipTitle, tipMessage}
-			var gameModeTipsIteration gameModeTips
-			switch gameModeName {
-			case "potpissers":
-				gameModeTipsIteration = gameModeTips{"potpissers tips", "hub"}
-			case "potpissers-commands":
-				gameModeTipsIteration = gameModeTips{"potpissers commands", ""}
-			case "cubecore":
-				gameModeTipsIteration = gameModeTips{"hcf tips", "hcf"}
-			case "cubecore-commands":
-				gameModeTipsIteration = gameModeTips{"hcf commands", ""}
-			case "cubecore_classes":
-				gameModeTipsIteration = gameModeTips{"hcf classes", ""}
-			case "cubecore_classes_items":
-				gameModeTipsIteration = gameModeTips{"hcf class items", ""}
-			case "cubecore_recipes":
-				gameModeTipsIteration = gameModeTips{"hcf recipes", ""}
-			case "kollusion":
-				gameModeTipsIteration = gameModeTips{"mz tips", "mz"}
-			case "kollusion-commands":
-				gameModeTipsIteration = gameModeTips{"mz commands", ""}
-			}
-			contentData[gameModeTipsIteration] = append(contentData[gameModeTipsIteration], tip)
-			return nil
-		}))
-	})
+	rows, err := queries.GetTips(context.Background())
+	handleFatalErr(err)
+	for _, row := range rows {
+		gameModeName := required(row.GameModeName, "tip game_mode_name")
+		tipTitle := required(row.TipTitle, "tip tip_title")
+		tipMessage := required(row.TipMessage, "tip tip_message")
+		tip := tip{tipTitle, tipMessage}
+		var gameModeTipsIteration gameModeTips
+		switch gameModeName {
+		case "potpissers":
+			gameModeTipsIteration = gameModeTips{"potpissers tips", "hub"}
+		case "potpissers-commands":
+			gameModeTipsIteration = gameModeTips{"potpissers commands", ""}
+		case "cubecore":
+			gameModeTipsIteration = gameModeTips{"hcf tips", "hcf"}
+		case "cubecore-commands":
+			gameModeTipsIteration = gameModeTips{"hcf commands", ""}
+		case "cubecore_classes":
+			gameModeTipsIteration = gameModeTips{"hcf classes", ""}
+		case "cubecore_classes_items":
+			gameModeTipsIteration = gameModeTips{"hcf class items", ""}
+		case "cubecore_recipes":
+			gameModeTipsIteration = gameModeTips{"hcf recipes", ""}
+		case "kollusion":
+			gameModeTipsIteration = gameModeTips{"mz tips", "mz"}
+		case "kollusion-commands":
+			gameModeTipsIteration = gameModeTips{"mz commands", ""}
+		}
+		contentData[gameModeTipsIteration] = append(contentData[gameModeTipsIteration], tip)
+	}
 	println("tips done")
 }

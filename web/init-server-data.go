@@ -1,10 +1,11 @@
 package main
 
 import (
+	"context"
 	"strings"
 	"time"
 
-	"github.com/jackc/pgx/v5"
+	"Potpissers-web/db"
 )
 
 type faction struct {
@@ -34,7 +35,7 @@ type serverData struct {
 	IsBardPassiveDebuffingEnabled bool      `json:"is_bard_passive_debuffing_enabled"`
 	DtrFreezeTimer                int       `json:"dtr_freeze_timer"`
 	DtrMax                        float32   `json:"dtr_max"`
-	OffPeakLivesNeeded            int       `json:"off_peak_lives_needed"`
+	OffPeakLivesNeeded            float32   `json:"off_peak_lives_needed"`
 	Timestamp                     time.Time `json:"timestamp"`
 	ServerName                    string    `json:"server_name"`
 	GameModeName                  string    `json:"game_mode_name"`
@@ -65,22 +66,40 @@ var serverDatas = func() map[string]*serverData {
 
 func queryServerDatas() map[string]*serverData {
 	serverDatas := make(map[string]*serverData)
-	getRowsBlocking("SELECT * FROM get_server_datas()", func(rows pgx.Rows) {
-		var serverDataBuffer serverData
-		serverDataBuffer.Deaths = []death{}
-		serverDataBuffer.Events = []abstractEvent{}
-		serverDataBuffer.Koths = []koth{}
-		serverDataBuffer.SupplyDrops = []supplyDrop{}
-		// donation
-		serverDataBuffer.Messages = []ingameMessage{}
-		// Videos         []string TODO
-		// TODO -> line items
-		handleFatalPgx(pgx.ForEachRow(rows, []any{&serverDataBuffer.DeathBanMinutes, &serverDataBuffer.WorldBorderRadius, &serverDataBuffer.DefaultKothLootFactor, &serverDataBuffer.SharpnessLimit, &serverDataBuffer.PowerLimit, &serverDataBuffer.ProtectionLimit, &serverDataBuffer.RegenLimit, &serverDataBuffer.StrengthLimit, &serverDataBuffer.IsWeaknessEnabled, &serverDataBuffer.IsBardPassiveDebuffingEnabled, &serverDataBuffer.DtrFreezeTimer, &serverDataBuffer.DtrMax, &serverDataBuffer.OffPeakLivesNeeded, &serverDataBuffer.Timestamp, &serverDataBuffer.ServerName, &serverDataBuffer.GameModeName, &serverDataBuffer.AttackSpeedName, &serverDataBuffer.IsInitiallyWhitelisted}, func() error {
-			serverData := serverDataBuffer
-			serverDatas[serverDataBuffer.GameModeName+serverDataBuffer.ServerName] = &serverData
-			return nil
-		}))
-	})
+	rows, err := queries.GetServerDatas(context.Background())
+	handleFatalErr(err)
+	for _, row := range rows {
+		data := &serverData{
+			DeathBanMinutes:               int(required(row.DeathBanMinutes, "server data death_ban_minutes")),
+			WorldBorderRadius:             int(required(row.WorldBorderRadius, "server data world_border_radius")),
+			DefaultKothLootFactor:         int(required(row.DefaultKothLootFactor, "server data default_koth_loot_factor")),
+			SharpnessLimit:                int(required(row.SharpnessLimit, "server data sharpness_limit")),
+			PowerLimit:                    int(required(row.PowerLimit, "server data power_limit")),
+			ProtectionLimit:               int(required(row.ProtectionLimit, "server data protection_limit")),
+			RegenLimit:                    int(required(row.BardRegenLevel, "server data bard_regen_level")),
+			StrengthLimit:                 int(required(row.BardStrengthLevel, "server data bard_strength_level")),
+			IsWeaknessEnabled:             required(row.IsWeaknessEnabled, "server data is_weakness_enabled"),
+			IsBardPassiveDebuffingEnabled: required(row.IsBardPassiveDebuffingEnabled, "server data is_bard_passive_debuffing_enabled"),
+			DtrFreezeTimer:                int(required(row.DtrFreezeTimer, "server data dtr_freeze_timer")),
+			DtrMax:                        required(row.DtrMax, "server data dtr_max"),
+			OffPeakLivesNeeded:            required(row.OffPeakLivesNeeded, "server data off_peak_lives_needed"),
+			Timestamp:                     required(row.Timestamp, "server data timestamp"),
+			ServerName:                    required(row.ServerName, "server data server_name"),
+			GameModeName:                  required(row.GameModeName, "server data game_mode_name"),
+			AttackSpeedName:               required(row.AttackSpeedName, "server data attack_speed_name"),
+			IsInitiallyWhitelisted:        required(row.IsInitiallyWhitelisted, "server data is_initially_whitelisted"),
+
+			Deaths:      []death{},
+			Events:      []abstractEvent{},
+			Koths:       []koth{},
+			SupplyDrops: []supplyDrop{},
+			// donation
+			Messages: []ingameMessage{},
+			// Videos         []string TODO
+			// TODO -> line items
+		}
+		serverDatas[data.GameModeName+data.ServerName] = data
+	}
 	return serverDatas
 }
 
@@ -119,25 +138,60 @@ func getServerData(gameModeName string, serverName string) (data *serverData, is
 }
 
 func loadServerLists(serverData *serverData) {
-	serverData.Deaths = getDeathsQuerySlice("SELECT * FROM get_12_latest_server_deaths($1, $2)", serverData.GameModeName, serverData.ServerName)
+	ctx := context.Background()
+	gameModeName, serverName := serverData.GameModeName, serverData.ServerName
+
+	deathRows, err := queries.GetServerDeaths(ctx, db.GetServerDeathsParams{GameModeName: gameModeName, ServerName: serverName})
+	handleFatalErr(err)
+	var serverDeathRows []db.GetNetworkDeathsRow
+	for _, row := range deathRows {
+		serverDeathRows = append(serverDeathRows, db.GetNetworkDeathsRow(row))
+	}
+	serverData.Deaths = toDeaths(serverDeathRows)
 	serverData.Events = []abstractEvent{}
-	serverData.Messages = getIngameMessagesQuerySlice("SELECT * FROM get_14_newest_server_messages($1, $2)", serverData.GameModeName, serverData.ServerName)
-	serverData.Koths = getArenaQuerySlice("SELECT * FROM get_14_newest_server_koths($1, $2)", serverData.GameModeName, serverData.ServerName)
-	serverData.SupplyDrops = getSupplyDropsQuerySlice("SELECT * FROM get_14_newest_network_supply_drops($1, $2)", serverData.ServerName, serverData.GameModeName)
+
+	messageRows, err := queries.GetServerMessages(ctx, db.GetServerMessagesParams{GameModeName: gameModeName, ServerName: serverName})
+	handleFatalErr(err)
+	serverData.Messages = toIngameMessages(messageRows)
+
+	kothRows, err := queries.GetServerKoths(ctx, db.GetServerKothsParams{GameModeName: gameModeName, ServerName: serverName})
+	handleFatalErr(err)
+	serverData.Koths = []koth{}
+	for _, row := range kothRows {
+		serverData.Koths = append(serverData.Koths, toKoth(row))
+	}
+
+	dropRows, err := queries.GetServerSupplyDrops(ctx, db.GetServerSupplyDropsParams{ServerName: serverName, GameModeName: gameModeName})
+	handleFatalErr(err)
+	var serverDropRows []db.GetNetworkSupplyDropsRow
+	for _, row := range dropRows {
+		serverDropRows = append(serverDropRows, db.GetNetworkSupplyDropsRow(row))
+	}
+	serverData.SupplyDrops = toSupplyDrops(serverDropRows)
+
+	factionRows, err := queries.GetFactions(ctx, db.GetFactionsParams{GameModeName: gameModeName, ServerName: serverName})
+	handleFatalErr(err)
 	serverData.Factions = []faction{}
-	getRowsBlocking("SELECT * FROM get_7_factions($1, $2)", func(rows pgx.Rows) {
-		var faction faction
-		handleFatalPgx(pgx.ForEachRow(rows, []any{&faction.Name, &faction.PartyUuid, &faction.FrozenUntil, &faction.CurrentMaxDtr, &faction.CurrentRegenAdjustedDtr}, func() error {
-			serverData.Factions = append(serverData.Factions, faction)
-			return nil
-		}))
-	}, serverData.GameModeName, serverData.ServerName)
+	for _, row := range factionRows {
+		serverData.Factions = append(serverData.Factions, faction{
+			Name:                    required(row.Name, "faction name"),
+			PartyUuid:               required(row.PartyUuid, "faction party_uuid"),
+			FrozenUntil:             required(row.FrozenUntil, "faction frozen_until"),
+			CurrentMaxDtr:           required(row.CurrentMaxDtr, "faction current_max_dtr"),
+			CurrentRegenAdjustedDtr: required(row.CurrentRegenAdjustedDtr, "faction current_regen_adjusted_dtr"),
+		})
+	}
+
+	banditRows, err := queries.GetNewestBandits(ctx, db.GetNewestBanditsParams{GameModeName: gameModeName, ServerName: serverName})
+	handleFatalErr(err)
 	serverData.Bandits = []bandit{}
-	getRowsBlocking("SELECT * FROM get_7_newest_bandits($1, $2)", func(rows pgx.Rows) {
-		var bandit bandit
-		handleFatalPgx(pgx.ForEachRow(rows, []any{&bandit.UserUuid, &bandit.DeathId, &bandit.DeathTimestamp, &bandit.ExpirationTimestamp, &bandit.BanditMessage}, func() error {
-			serverData.Bandits = append(serverData.Bandits, bandit)
-			return nil
-		}))
-	}, serverData.GameModeName, serverData.ServerName)
+	for _, row := range banditRows {
+		serverData.Bandits = append(serverData.Bandits, bandit{
+			UserUuid:            required(row.UserUuid, "bandit user_uuid"),
+			DeathId:             int(required(row.DeathID, "bandit death_id")),
+			DeathTimestamp:      required(row.DeathTimestamp, "bandit death_timestamp"),
+			ExpirationTimestamp: required(row.ExpirationTimestamp, "bandit expiration_timestamp"),
+			BanditMessage:       required(row.BanditMessage, "bandit bandit_message"),
+		})
+	}
 }

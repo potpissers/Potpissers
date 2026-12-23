@@ -7,10 +7,11 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
-	"github.com/jackc/pgx/v5"
+	"Potpissers-web/db"
 )
 
 type money struct {
@@ -113,13 +114,11 @@ var donations = func() []order {
 	for _, orderId := range orders {
 		orderIds = append(orderIds, orderId.ID)
 	}
-	getRowsBlocking("SELECT * FROM get_unsuccessful_transactions($1)", func(rows pgx.Rows) {
-		var missedOrderId string
-		handleFatalPgx(pgx.ForEachRow(rows, []any{&missedOrderId}, func() error {
-			// TODO -> handle missed transactions
-			return nil
-		}))
-	}, orderIds)
+	missedOrderIds, err := queries.GetUnsuccessfulTransactions(context.Background(), orderIds)
+	handleFatalErr(err)
+	for range missedOrderIds {
+		// TODO -> handle missed transactions
+	}
 
 	println("orders done")
 
@@ -179,7 +178,18 @@ func init() {
 							}
 						}
 					}
-					_, err := postgresPool.Exec(context.Background(), "CALL insert_successful_transaction($1, $2, $3, $4, $5, $6)", payment.OrderID, bodyJson.ID, parts[0], parts[1], lineItem.Quantity, payment.AmountMoney.Amount-payment.TipMoney.Amount)
+					quantity, err := strconv.ParseInt(lineItem.Quantity, 10, 32)
+					if err != nil {
+						log.Fatal(err)
+					}
+					err = queries.InsertSuccessfulTransaction(context.Background(), db.InsertSuccessfulTransactionParams{
+						OrderID:            payment.OrderID,
+						UserUuid:           bodyJson.ID,
+						LineItemName:       parts[0],
+						LineItemPlayerName: parts[1],
+						LineItemQuantity:   int32(quantity),
+						AmountAsCents:      int32(payment.AmountMoney.Amount - payment.TipMoney.Amount),
+					})
 					if err != nil {
 						log.Fatal(err)
 					}

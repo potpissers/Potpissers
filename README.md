@@ -51,6 +51,9 @@ The website needs Go 1.24 or newer:
     cd web
     go build .
 
+Its SQL calls are in `web/queries.sql`, and the Go code generated from them by sqlc is committed. After changing a query or a
+database function, run `web/generate-sql.sh <postgres url>` against a database with the migrations applied.
+
 ## Website demo
 
 The website on a fresh local database, for looking at it. **The local Supabase database is deleted every time the demo

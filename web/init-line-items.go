@@ -1,6 +1,6 @@
 package main
 
-import "github.com/jackc/pgx/v5"
+import "context"
 
 type lineItemData struct {
 	GameModeName     string
@@ -14,14 +14,19 @@ type lineItemData struct {
 
 var lineItemDatas = func() []lineItemData {
 	var slice []lineItemData
-	getRowsBlocking("SELECT * FROM get_line_items()", func(rows pgx.Rows) {
-		var death lineItemData
-		handleFatalPgx(pgx.ForEachRow(rows, []any{&death.GameModeName, &death.ItemName, &death.ItemPriceInCents, &death.ItemDescription, &death.IsPlural}, func() error {
-			death.ItemPriceInDollars = death.ItemPriceInCents / 100.0
-			slice = append(slice, death)
-			return nil
-		}))
-	})
+	rows, err := queries.GetLineItems(context.Background())
+	handleFatalErr(err)
+	for _, row := range rows {
+		item := lineItemData{
+			GameModeName:     required(row.GameModeName, "line item game_mode_name"),
+			ItemName:         required(row.LineItemName, "line item line_item_name"),
+			ItemPriceInCents: int(required(row.ValueInCents, "line item value_in_cents")),
+			ItemDescription:  required(row.Description, "line item description"),
+			IsPlural:         required(row.IsPlural, "line item is_plural"),
+		}
+		item.ItemPriceInDollars = item.ItemPriceInCents / 100.0
+		slice = append(slice, item)
+	}
 	println("line items done")
 	return slice
 }()
