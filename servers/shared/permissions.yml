@@ -1,0 +1,5 @@
+server.basics:
+       description: Basic permissions for My Cool Server.
+       default: not-op
+       children:
+         bukkit.command.plugins: false
