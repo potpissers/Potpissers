@@ -25,6 +25,9 @@ Needs Docker and the Supabase CLI. From the repository root:
     supabase db reset     # back to that state
     supabase stop
 
+The [website demo](../README.md#website-demo) uses this same local database and **deletes it** when it starts and when it
+closes. Don't keep anything in it that you want while using the demo.
+
 The database is at `postgresql://postgres:postgres@127.0.0.1:56322/postgres` and Studio at
 <http://127.0.0.1:56323>. The ports differ from Supabase's defaults so that other local projects can keep running.
 

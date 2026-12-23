@@ -11,3 +11,5 @@ out/
 .env
 .env.*
 !.env.*.example
+# Website demo launcher
+/web/demo/demo.exe
