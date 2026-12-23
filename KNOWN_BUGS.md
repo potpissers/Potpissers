@@ -13,14 +13,23 @@ Recorded 2026-12-23 from the handoff and test notes for `main` at `26dbaa3`. Non
 ## Bugs
 
 - **KOTH claims:** a player whose data has not loaded causes an error when placing some blocks (such as a cobweb), and the block stays permanently.
-- **MCSG:** kill rewards are lost if the killer's inventory is full. Possible fix: drop them on the ground.
 - **Subclaims, hanging signs:** they say "subclaim created" but protect nothing.
 - **Subclaims, plain members:** a plain member can lock others out of an unprotected chest with their own sign.
 - **Shulker boxes:** one placed by an outsider during a fight in a faction claim is removed after about a minute, along with its contents.
+- **GrimAC with ViaVersion:** on hub, cubecore and kollusion, GrimAC reports at startup that ViaVersion's `fix-1_21-placement-rotation` option (in `servers/shared/ViaVersions/config.yml`) can cause false positives and bypasses, and that ViaBackwards is unsupported on 1.21.2+.
+- **Red shulker boxes:** unlike the other colours, they are not in the list of blocks that can be placed during an event (`DEFAULT_EVENT_PLACEABLE_BLOCKS`).
 - **Faction deposit and withdraw:** a number that is too large causes a console error.
 - **`/pay`:** extra arguments are ignored and the payment still goes through.
 - **Shears:** they use the wrong cooldown timer (`LONG_LOGOUT_TIMER`).
 - **Logger death message:** it leaves out the weapon.
+
+## Website live updates
+
+Found while running the website locally.
+
+- **A server added after the website started** (first run of a new mode or name): a chat, death or KOTH notification from it stops the website. Restart the website after adding a server.
+- **Offline players in a faction:** they stay on the player list, because the two records are compared by pointer.
+- **Live chat messages** have no timestamp, and live deaths have none either.
 
 ## Database and website
 

@@ -1,9 +1,0 @@
-[flyway]
-locations = ["filesystem:migrations"]
-validateMigrationNaming = true
-placeholderReplacement = false
-# Apply everything that is pending as one transaction, so a failure changes nothing.
-group = true
-# A database made with the old main.sql already has the V1 tables, so start it at V1.
-baselineOnMigrate = true
-baselineVersion = "1"

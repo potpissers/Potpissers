@@ -20,10 +20,6 @@ public class Commands implements SimpleCommand {
                         handleServerSwitchCommand("hcf", p);
                 case "mz", "minez" ->
                         handleServerSwitchCommand("mz", p);
-                case "mcsg" ->
-                        handleServerSwitchCommand("mcsg", p);
-                case "soup" ->
-                        handleServerSwitchCommand("soup", p);
             }
         }
     }

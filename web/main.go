@@ -90,8 +90,18 @@ func main() {
 		os.Exit(1)
 	case <-done:
 		println("starting server")
+		address := os.Getenv("WEB_ADDRESS")
+		if address == "" {
+			address = "127.0.0.1:8080"
+		}
+		certificate, key := os.Getenv("TLS_CERT_FILE"), os.Getenv("TLS_KEY_FILE")
 		for { // TODO fix whatever the fuck is causing EOF error
-			err := http.ListenAndServeTLS(":443", "/etc/letsencrypt/live/potpissers.com/fullchain.pem", "/etc/letsencrypt/live/potpissers.com/privkey.pem", nil)
+			var err error
+			if certificate == "" {
+				err = http.ListenAndServe(address, nil)
+			} else {
+				err = http.ListenAndServeTLS(address, certificate, key, nil)
+			}
 			if err != nil {
 				log.Println(err)
 			}

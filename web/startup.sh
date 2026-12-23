@@ -1,8 +1,6 @@
 #!/bin/bash
 
 while true; do
-    git fetch origin
-    git reset --hard origin/main
     ./Potpissers-web
     echo Server restarting...
     echo Press CTRL + C to stop.

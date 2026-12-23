@@ -41,6 +41,10 @@ func doApi() {
 
 			lineItemCostInCents int
 		}
+		if os.Getenv("SQUARE_ACCESS_TOKEN") == "" {
+			http.Error(w, "donations are off", http.StatusServiceUnavailable)
+			return
+		}
 		var attemptedDonationRequests []donateRequest
 		err := json.NewDecoder(r.Body).Decode(&attemptedDonationRequests)
 		if err != nil {

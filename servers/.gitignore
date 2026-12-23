@@ -1,0 +1,4 @@
+# Built by start.sh
+run/
+# Server and third-party jars, which you supply
+jars/

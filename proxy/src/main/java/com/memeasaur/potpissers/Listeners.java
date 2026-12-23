@@ -88,7 +88,7 @@ public class Listeners {
 
         SimpleCommand commands = new Commands();
         CommandManager commandManager = proxy.getCommandManager();
-        for (String commandName : List.of("hub", "cubecore", "kollusion", "mcsg", "soup", "mz", "minez", "hcfactions", "hcf"))
+        for (String commandName : List.of("hub", "cubecore", "kollusion", "mz", "minez", "hcfactions", "hcf"))
             commandManager.register(commandManager.metaBuilder(commandName).plugin(this).build(), commands);
     }
 
