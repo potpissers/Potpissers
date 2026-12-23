@@ -113,6 +113,30 @@ import static com.memeasaur.potpissersdefault.Listeners.PlayerQuitListener.getPl
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_PLAYER_ZOMBIE_DAMAGE;
 import static com.memeasaur.potpissersdefault.ModeConstants.RETURN_PLAYER_IS_POTENTIAL_BANDIT;
 import java.time.OffsetDateTime;
+import org.bukkit.entity.EnderPearl;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.*;
+import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getLogoutTeleportTimer;
+import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
+import org.bukkit.Sound;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.Particle;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.PigZombie;
+import org.bukkit.entity.Zombie;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.LONG_LOGOUT_TIMER;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.ModeConstants.KNOCKBACK_CD;
+import org.bukkit.event.Cancellable;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
+import org.bukkit.util.BoundingBox;
+import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -727,5 +751,374 @@ public class ModeHooks {
         Bukkit.getOnlinePlayers()
                 .forEach(player ->
                         player.getScoreboard().getTeam(nameTagTeam).addPlayer(p1));
+    }
+    public static void handleModePearlHit(ProjectileHitEvent e, Player p, EnderPearl enderPearl) {
+        // Kollusion start
+//                    if (enderPearl.getShooter() instanceof Piglin piglin && loggerDataCache.containsKey(piglin))
+//                        piglin.damage(5);
+        // Kollusion end
+
+        // Kollusion start
+        Location location = enderPearl.getLocation();
+        if (e.getHitEntity() instanceof LivingEntity entity)
+            location.setY(entity.getY());
+        enderPearl.remove();
+        grenadeExplosion = p;
+        location.getWorld().createExplosion(location, 2, true, true);
+        grenadeExplosion = null;
+        // Kollusion end
+    }
+    public static void handleModeProjectileHit(ProjectileHitEvent e, Player p) {
+    }
+    public static boolean handleModeClaimClick(PlayerInteractEvent e, Player p, Block block, Material blockType, Object blockClaim) {
+        return false;
+    }
+    public static boolean isModeSmallBag(Block block) {
+        return block.getState() instanceof ShulkerBox shulkerBox && shulkerBox.getPersistentDataContainer().has(KEY_KOLLUSION_SMALL_BAG);
+    }
+    public static boolean isModeShulkerUseLocked(PlayerData data, boolean isSmallBag) {
+        return isKollusionShulkerLocked(data, isSmallBag); // Kollusion
+    }
+    public static String getModeShulkerCancelMessage(boolean isSmallBag) {
+        return !isSmallBag ? "cancelled (shulker timer)" : "cancelled (small bag timer)"; // Kollusion
+    }
+    public static void doModeShulkerActionBarMsg(Player p, boolean isSmallBag, PlayerData data) {
+        p.sendActionBar(Component.text((isSmallBag ? "small bag" : "shulker") + " (" + (int) p.getLocation().distance(data.shulkerLocation.toLocation()) + ") access in " + ((isSmallBag ? getLogoutTeleportTimer(data) : getShulkerTimer(data)) - data.shulkerCd))); // Kollusion
+    }
+    public static boolean isModeBowSpamBufferClear(Player p) {
+        return playerDataCache.get(p).movementTimer.optionalSpamBuffer == 0; // Kollusion
+    }
+    public static boolean handleModeItemUse(PlayerInteractEvent e, Player p, ItemStack is, Block block) {
+        switch (is.getType()) {
+            // Kollusion start
+            case POTION -> {
+                PotionType basePotionType = ((PotionMeta)is.getItemMeta()).getBasePotionType();
+                if (basePotionType != null && KOLLUSION_DRINKABLE_COOLDOWN_POTION_TYPES.contains(basePotionType) && playerDataCache.get(p).speedPotTimer.timer != 0) {
+                    e.setCancelled(true);
+                    p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+                    return true;
+                }
+            }
+            case SPLASH_POTION -> {
+                PotionType pt = ((PotionMeta) is.getItemMeta()).getBasePotionType();
+                if (pt != null &&
+                        (handleIsKollusionDrinkPotionCancelled(pt, p, e) || handleIsKollusionSplashPotionCancelled(pt, p, e)))
+                    return true;
+            }
+            case SUGAR -> {
+                PlayerData data = playerDataCache.get(p);
+                p.addPotionEffect(new PotionEffect(SPEED, 900, 1));
+
+                int currentSlownessDuration = 0;
+                int currentSlownessAmplifier = -1;
+                PotionEffect currentSlowness = p.getPotionEffect(SLOWNESS);
+                if (currentSlowness != null) {
+                    currentSlownessDuration = currentSlowness.getDuration();
+                    currentSlownessAmplifier = currentSlowness.getAmplifier();
+                }
+                PotionEffect slownessEffect = new PotionEffect(SLOWNESS, currentSlownessDuration + 300, currentSlownessAmplifier + 1);
+
+                data.sugarSlownessTimers.add(getSugarSlownessTaskTimer(p, data, slownessEffect));
+                is.setAmount(is.getAmount() - 1);
+                p.getWorld().playSound(p, Sound.ENTITY_GENERIC_EAT, 1F, 1F);
+                p.getWorld().playSound(p, Sound.ENTITY_PLAYER_BURP, 1F, 1F);
+            }
+            case PAPER -> {
+                p.addPotionEffect(new PotionEffect(HEALTH_BOOST, 80, 0));
+                p.heal(3);
+                is.setAmount(is.getAmount() - 1);
+                playerDataCache.get(p).bleedingTimers.clear();
+            }
+            case RED_DYE, PINK_DYE, YELLOW_DYE, ORANGE_DYE, LIGHT_BLUE_DYE, LIME_DYE, LIGHT_GRAY_DYE ->
+                    handleKollusionHealKitDyes(e, playerDataCache.get(p), is, p, null);
+            case SHEARS -> {
+
+            }
+            case GLASS_BOTTLE -> {
+                Block rayTraceClickedBlock = p.getTargetBlockExact(5, FluidCollisionMode.SOURCE_ONLY);
+                if (rayTraceClickedBlock != null && KOLLUSION_WATER_SOURCES.contains(rayTraceClickedBlock.getType()) && is.getPersistentDataContainer().has(KEY_KOLLUSION_BOTTLE)) {
+                    String bottleTier = is.getPersistentDataContainer().get(KEY_KOLLUSION_BOTTLE, PersistentDataType.STRING);
+                    SCHEDULER.runTaskLater(plugin, () -> { // TODO this shit sucks
+                        ItemStack itemStack = p.getInventory().getItem(e.getHand());
+                        if (itemStack.getType().equals(Material.POTION) && ((PotionMeta)itemStack.getItemMeta()).getBasePotionType().equals(PotionType.WATER)) {
+                            p.getInventory().setItem(e.getHand(), getKollusionGlassBottle(Material.POTION, bottleTier));
+                        }
+                    }, 1L);
+                }
+            }
+            // Kollusion end
+        }
+        return false;
+    }
+    private static int[] getSugarSlownessTaskTimer(Player p, PlayerData data, PotionEffect potionEffect) {
+        int[] timer = new int[]{0};
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (p.isValid() && data.sugarSlownessTimers.contains(timer)) {
+                    p.addPotionEffect(potionEffect);
+                    p.getWorld().playSound(p, Sound.ENTITY_GENERIC_DEATH, 1F, 1F);
+                    p.getWorld().spawnParticle(Particle.SPLASH, p.getLocation(), 10);
+                }
+            }
+        }.runTaskLater(plugin, 900);
+        return timer;
+    }
+    public static void handleModeClassItem(Player p, ItemStack is) {
+    }
+    public static void handleModeLootChestOpened(Block block) {
+        // Kollusion start
+        if (Math.random() > .975) {
+            if (Math.random() > .95) {
+                PigZombie pigZombie = (PigZombie) block.getWorld().spawnEntity(block.getLocation(), EntityType.ZOMBIFIED_PIGLIN, CreatureSpawnEvent.SpawnReason.NATURAL);
+                pigZombie.setBaby();
+            }
+            else {
+                Zombie zombie = (Zombie) block.getWorld().spawnEntity(block.getLocation(), EntityType.ZOMBIE, CreatureSpawnEvent.SpawnReason.NATURAL);
+                zombie.setBaby();
+            }
+        }
+        // Kollusion end
+    }
+    public static void handleModePhysicalInteract(PlayerInteractEvent e, Block block) {
+    }
+    public static boolean handleModeFriendlyFire(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean isSelfInflicted) {
+        return false;
+    }
+    public static void handleModeAttackStart(EntityDamageByEntityEvent e) {
+        e.setDamage(Math.max(e.getDamage() - 1, 1));
+    }
+    public static boolean handleModeKnockbackAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, ItemStack weapon) {
+        if (weapon.getEnchantmentLevel(Enchantment.KNOCKBACK) > 0) {
+            ScoreboardTimer movementTimer = data.movementTimer;
+            if (movementTimer.timer == 0) {
+                handleScoreboardTimer(movementTimer, KNOCKBACK_CD * weapon.getEnchantmentLevel(Enchantment.KNOCKBACK), data, data.uuid, data.sqliteId);
+
+                // Kollusion start
+                data.movementTimer.optionalSpamBuffer = KNOCKBACK_BUFFER;
+                int cooldown = KNOCKBACK_CD * weapon.getEnchantmentLevel(Enchantment.KNOCKBACK);
+                if (data.movementTimer.timer > cooldown)
+                    p.addPotionEffect(getCombatGlow(cooldown * 20));
+                // Kollusion end
+            }
+            else {
+                e.setCancelled(true);
+                p.sendMessage(getDangerComponent("cancelled (movement cd)"));
+                return true;
+            }
+
+        }
+        // Movement cd end
+        // Kollusion start
+        switch (weapon.getType()) {
+            case PAPER -> {
+                e.setCancelled(true);
+                p1.addPotionEffect(new PotionEffect(HEALTH_BOOST, 80, 0));
+                p1.heal(3);
+                weapon.setAmount(weapon.getAmount() - 1);
+                data1.bleedingTimers.clear();
+                return true;
+            }
+            case RED_DYE, PINK_DYE, YELLOW_DYE, ORANGE_DYE, LIGHT_BLUE_DYE, LIME_DYE, LIGHT_GRAY_DYE -> {
+                handleKollusionHealKitDyes(e, data1, weapon, p1, p);
+                return true;
+            }
+            case SHEARS -> {
+                e.setCancelled(true);
+                if (!data1.currentHealKitBuffs.isEmpty()) {
+                    if (data1.shearTimer.timer != 0)
+                        p.sendMessage(getDangerComponent("cancelled (cooldown): " + data.shearTimer.timer));
+                    else {
+                        for (Material material : data1.currentHealKitBuffs)
+                            handleKollusionHealKitDyeEffect(material, p1, data1);
+                        handleScoreboardTimer(data1.shearTimer, LONG_LOGOUT_TIMER, data, data.uuid, data.sqliteId);
+                        data1.currentHealKitBuffs.add(weapon.getType());
+                        data1.currentHealKitBuffsTimer = 4;
+                    }
+                }
+                p.sendMessage(getNormalComponent(p1.getName() + " health: " + p1.getHealth()));
+                return true;
+            }
+        }
+        // Kollusion end
+        return false;
+    }
+    public static int getModeImpaling(ItemStack weapon) {
+        return weapon.getEnchantmentLevel(Enchantment.IMPALING);
+    }
+    public static float getModeBreach(ItemStack weapon) {
+        return (float) weapon.getEnchantmentLevel(Enchantment.BREACH);
+    }
+    public static void handleModeClassAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean shouldTotemDisable) {
+    }
+    private static void handleKnockbackArrow(AbstractArrow aa, PlayerData data, Cancellable e, Player p) {
+        ItemStack weapon = aa.getWeapon();
+        if (weapon != null && weapon.getEnchantmentLevel(Enchantment.PUNCH) > 0) {
+            ScoreboardTimer timer = data.movementTimer;
+            if (timer.timer != 0 && timer.optionalSpamBuffer == 0) { // Kollusion
+                e.setCancelled(true);
+                p.sendMessage(getDangerComponent("punch arrow cancelled (movement cd)"));
+                return;
+            } else {
+                handleScoreboardTimer(timer, KNOCKBACK_CD * weapon.getEnchantmentLevel(Enchantment.PUNCH), data, data.uuid, data.sqliteId);
+
+                // Kollusion start
+                data.movementTimer.optionalSpamBuffer = KNOCKBACK_BUFFER;
+                int cooldown = KNOCKBACK_CD * aa.getWeapon().getEnchantmentLevel(Enchantment.PUNCH);
+                if (data.movementTimer.timer > cooldown)
+                    p.addPotionEffect(getCombatGlow(cooldown * 20));
+                // Kollusion end
+            }
+        }
+    }
+    public static void handleModeArrowHit(AbstractArrow aa, PlayerData data, EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data1, boolean isSelfInflicted) {
+        handleKnockbackArrow(aa, data, e, p);
+    }
+    public static void handleModeProjectileAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean isSelfInflicted) {
+    }
+    public static boolean handleModeDamageCause(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, boolean isSelfInflicted) {
+        return false;
+    }
+    public static void handleModeBardHit(Player p, PlayerData data, boolean isSelfInflicted) {
+    }
+    public static void handleModeCombatTag(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1) {
+        if (p1.isBlocking()) {
+            handleCombatTag(data1, COMBAT_TAG);
+        }
+        if (!e.isCancelled())
+            handleCombatTag(data, COMBAT_TAG);
+    }
+    public static void handleModePlayerHitEffects(Player p1) {
+        // Kollusion start
+        BoundingBox boundingBox = p1.getBoundingBox();
+        p1.getWorld().spawnParticle(Particle.BLOCK, boundingBox.getCenterX(), boundingBox.getCenterY(), boundingBox.getCenterZ(), 3, REDSTONE_WIRE_BLOCK_DATA);
+        // Kollusion end
+    }
+    public static void handleModeEntityHit(EntityDamageByEntityEvent e, Player p, Entity hitEntity) {
+        if (e.getCause().equals(EntityDamageEvent.DamageCause.ENTITY_ATTACK)
+                && !hitEntity.getPersistentDataContainer().has(KEY_PIGLIN_LOGGER) && !hitEntity.getPersistentDataContainer().has(KEY_PLAYER_ZOMBIE_DAMAGE)) { // Kollusion) {
+            if (!ATTACK_SPEED_VANILLA_VALUES.contains(p.getAttribute(Attribute.ATTACK_SPEED).getBaseValue())) {
+                p.getAttribute(Attribute.ATTACK_SPEED).setBaseValue(ATTACK_SPEED_VALUES.get(REVERTED_VANILLA));
+                p.sendMessage(getFocusComponent("attack speed: vanilla"));
+            }
+        }
+
+        // Kollusion start
+        if (hitEntity instanceof Zombie zombie && zombie.getPersistentDataContainer().has(KEY_KOLLUSION_GIANT)) {
+            if (zombie.getVelocity().isZero()) {
+                new BukkitRunnable() {
+                    @Override
+                    public void run() {
+                        if (zombie.getVelocity().isZero()) {
+                            handleKollusionGiantStomp(zombie);
+                        }
+                    }
+                }.runTaskLater(plugin, 1L);
+            }
+            if (e.getCause().equals(EntityDamageEvent.DamageCause.ENTITY_ATTACK)) {
+                if (Math.random() > .85)
+                    handleKollusionGiantStomp(zombie);
+                // else
+            }
+            else {
+                zombie.setRemoveWhenFarAway(false);
+                zombie.addPotionEffect(SPAWN_CANNON_LEVITATION);
+                new BukkitRunnable() {
+                    boolean hasTeleported = false;
+                    @Override
+                    public void run() {
+                        if (!hasTeleported && zombie.getY() >= 384) {
+                            zombie.removePotionEffect(LEVITATION);
+                            Location playerLocation = p.getLocation();
+                            playerLocation.setY(384);
+                            zombie.teleport(playerLocation);
+                            hasTeleported = true;
+                        }
+                        if (hasTeleported && zombie.isOnGround()) {
+                            zombie.setInvulnerable(true);
+                            zombie.getWorld().createExplosion(zombie, 4, false, true);
+                            zombie.setInvulnerable(false);
+                            zombie.setRemoveWhenFarAway(true);
+                            cancel();
+                            return;
+                        }
+                    }
+                }.runTaskTimer(plugin, 1L, 1L);
+            }
+        }
+        BoundingBox boundingBox = hitEntity.getBoundingBox();
+        hitEntity.getWorld().spawnParticle(Particle.BLOCK, boundingBox.getCenterX(), boundingBox.getCenterY(), boundingBox.getCenterZ(), 3, END_STONE_BLOCK_DATA);
+        // Kollusion end
+    }
+    public static boolean handleModePiglinHit(EntityDamageByEntityEvent e, Piglin piglin) {
+        return false;
+    }
+    public static void handleModePlayerVictim(EntityDamageByEntityEvent e) {
+        // Kollusion start
+        Player player = (Player) e.getEntity();
+        if (e.getDamager() instanceof Zombie zombie) {
+            double damage = zombie.getPersistentDataContainer().getOrDefault(KEY_PLAYER_ZOMBIE_DAMAGE, PersistentDataType.DOUBLE, 0D);
+            if (damage != 0)
+                e.setDamage(damage);
+
+            else if (zombie.getPersistentDataContainer().has(KEY_KOLLUSION_GIANT)) {
+                for (int i = 0; i < 5; i++) {
+                    player.damage(e.getDamage());
+                }
+            }
+
+            else
+                e.setDamage(2.5);
+
+            if (Math.random() > KOLLUSION_SICKNESS_CHANCE)
+                handleKollusionSickness(player);
+        }
+        if (Math.random() > .99) {
+            int[] timer = new int[]{0};
+            PlayerData data = playerDataCache.get(player);
+            player.sendMessage(getDangerComponent("you started bleeding"));
+            data.bleedingTimers.add(timer);
+            new BukkitRunnable() {;
+                @Override
+                public void run() {
+                    if (!data.bleedingTimers.contains(timer) || !((player.isOnline() ? player : playerLoggerCache.getOrDefault(data.uuid, null)) instanceof LivingEntity entity)) {
+                        cancel();
+                        return;
+                    }
+                    timer[0]++;
+//                            TODO player.spawnParticle(Particle.);
+                    if (timer[0] + RANDOM.nextInt(16) >= 30) {
+                        entity.damage(RANDOM.nextInt(3));
+                        entity.sendMessage(getDangerComponent("your bleeding is killing you, you need a bandage or a medic"));
+                        timer[0] = 0;
+                    }
+                    // TODO -> serialize bleedingTimers
+                }
+            }.runTaskTimer(plugin, 20L, 20L);
+        }
+        // Kollusion end
+    }
+    public static void handleModeDamageEnd(EntityDamageByEntityEvent e) {
+        // Kollusion start
+        switch (e.getDamager().getType()) {
+            case ZOMBIE -> {
+                Zombie zombie = (Zombie) e.getDamager();
+                if (zombie.getPersistentDataContainer().has(KEY_KOLLUSION_GIANT) && !(e.getEntity() instanceof Player)) {
+                    e.setCancelled(true);
+                    return;
+                }
+            }
+            case ZOMBIFIED_PIGLIN -> {
+                if (e.getEntity() instanceof Player player) {
+                    player.setHealth(Math.max(player.getHealth() - e.getDamage(), 0));
+                    e.setDamage(0);
+                }
+//                int strengthLevel = ((PigZombie) e.getDamager()).getPotionEffect(STRENGTH).getAmplifier() + 1;
+//                double damageMinusStrength = e.getDamage() - (3 * strengthLevel);
+////                e.setDamage(damageMinusStrength * (1 + .3 * strengthLevel));
+//                e.setDamage(damageMinusStrength + (damageMinusStrength * (strengthLevel * 1.3)));
+            }
+        }
+        // Kollusion end
     }
 }

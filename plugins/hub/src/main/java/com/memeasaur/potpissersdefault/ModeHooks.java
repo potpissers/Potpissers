@@ -69,6 +69,22 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import java.util.*;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
+import org.bukkit.entity.EnderPearl;
+import org.bukkit.entity.Piglin;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.*;
+import org.bukkit.enchantments.Enchantment;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getDangerComponent;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
+import static com.memeasaur.potpissersdefault.ModeConstants.KNOCKBACK_CD;
+import org.bukkit.event.Cancellable;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
+import org.bukkit.attribute.Attribute;
+import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -263,5 +279,114 @@ public class ModeHooks {
     public static void handleModeDtrDeath(PlayerData data, Player killer) {
     }
     public static void handleModeDeathEnd(EntityDeathEvent e, PlayerData data, LivingEntity playerEntity, ItemStack[] playerInventory) {
+    }
+    public static void handleModePearlHit(ProjectileHitEvent e, Player p, EnderPearl enderPearl) {
+        if (enderPearl.getShooter() instanceof Piglin piglin && loggerDataCache.containsKey(piglin))
+            piglin.damage(5);
+    }
+    public static void handleModeProjectileHit(ProjectileHitEvent e, Player p) {
+    }
+    public static boolean handleModeClaimClick(PlayerInteractEvent e, Player p, Block block, Material blockType, Object blockClaim) {
+        return false;
+    }
+    public static boolean isModeSmallBag(Block block) {
+        return false;
+    }
+    public static boolean isModeShulkerUseLocked(PlayerData data, boolean isSmallBag) {
+        return data.shulkerCd < getShulkerTimer(data);
+    }
+    public static String getModeShulkerCancelMessage(boolean isSmallBag) {
+        return "cancelled (shulker timer)";
+    }
+    public static void doModeShulkerActionBarMsg(Player p, boolean isSmallBag, PlayerData data) {
+        p.sendActionBar(Component.text("shulker (" + (int) p.getLocation().distance(data.shulkerLocation.toLocation()) + ") access in " + (getShulkerTimer(data) - data.shulkerCd)));
+    }
+    public static boolean isModeBowSpamBufferClear(Player p) {
+        return true;
+    }
+    public static boolean handleModeItemUse(PlayerInteractEvent e, Player p, ItemStack is, Block block) {
+        return false;
+    }
+    public static void handleModeClassItem(Player p, ItemStack is) {
+    }
+    public static void handleModeLootChestOpened(Block block) {
+    }
+    public static void handleModePhysicalInteract(PlayerInteractEvent e, Block block) {
+    }
+    public static boolean handleModeFriendlyFire(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean isSelfInflicted) {
+        return false;
+    }
+    public static void handleModeAttackStart(EntityDamageByEntityEvent e) {
+    }
+    public static boolean handleModeKnockbackAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, ItemStack weapon) {
+        if (weapon.getEnchantmentLevel(Enchantment.KNOCKBACK) > 0) {
+            ScoreboardTimer movementTimer = data.movementTimer;
+            if (movementTimer.timer == 0) {
+                handleScoreboardTimer(movementTimer, KNOCKBACK_CD * weapon.getEnchantmentLevel(Enchantment.KNOCKBACK), data, data.uuid, data.sqliteId);
+            }
+            else {
+                e.setCancelled(true);
+                p.sendMessage(getDangerComponent("cancelled (movement cd)"));
+                return true;
+            }
+
+        }
+        return false;
+    }
+    public static int getModeImpaling(ItemStack weapon) {
+        return weapon.getEnchantmentLevel(Enchantment.IMPALING);
+    }
+    public static float getModeBreach(ItemStack weapon) {
+        return (float) weapon.getEnchantmentLevel(Enchantment.BREACH);
+    }
+    public static void handleModeClassAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean shouldTotemDisable) {
+    }
+    private static void handleKnockbackArrow(AbstractArrow aa, PlayerData data, Cancellable e, Player p) {
+        ItemStack weapon = aa.getWeapon();
+        if (weapon != null && weapon.getEnchantmentLevel(Enchantment.PUNCH) > 0) {
+            ScoreboardTimer timer = data.movementTimer;
+            if (timer.timer != 0) {
+                e.setCancelled(true);
+                p.sendMessage(getDangerComponent("punch arrow cancelled (movement cd)"));
+                return;
+            } else {
+                handleScoreboardTimer(timer, KNOCKBACK_CD * weapon.getEnchantmentLevel(Enchantment.PUNCH), data, data.uuid, data.sqliteId);
+            }
+        }
+    }
+    public static void handleModeArrowHit(AbstractArrow aa, PlayerData data, EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data1, boolean isSelfInflicted) {
+        handleKnockbackArrow(aa, data, e, p);
+    }
+    public static void handleModeProjectileAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean isSelfInflicted) {
+    }
+    public static boolean handleModeDamageCause(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, boolean isSelfInflicted) {
+        return false;
+    }
+    public static void handleModeBardHit(Player p, PlayerData data, boolean isSelfInflicted) {
+    }
+    public static void handleModeCombatTag(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1) {
+        if (p1.isBlocking()) {
+            handleCombatTag(data1, COMBAT_TAG);
+        }
+        if (!e.isCancelled())
+            handleCombatTag(data, COMBAT_TAG);
+    }
+    public static void handleModePlayerHitEffects(Player p1) {
+    }
+    public static void handleModeEntityHit(EntityDamageByEntityEvent e, Player p, Entity hitEntity) {
+        if (e.getCause().equals(EntityDamageEvent.DamageCause.ENTITY_ATTACK)
+                && !hitEntity.getPersistentDataContainer().has(KEY_PIGLIN_LOGGER)) {
+            if (!ATTACK_SPEED_VANILLA_VALUES.contains(p.getAttribute(Attribute.ATTACK_SPEED).getBaseValue())) {
+                p.getAttribute(Attribute.ATTACK_SPEED).setBaseValue(ATTACK_SPEED_VALUES.get(REVERTED_VANILLA));
+                p.sendMessage(getFocusComponent("attack speed: vanilla"));
+            }
+        }
+    }
+    public static boolean handleModePiglinHit(EntityDamageByEntityEvent e, Piglin piglin) {
+        return false;
+    }
+    public static void handleModePlayerVictim(EntityDamageByEntityEvent e) {
+    }
+    public static void handleModeDamageEnd(EntityDamageByEntityEvent e) {
     }
 }

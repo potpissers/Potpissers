@@ -160,6 +160,42 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.attribute.Attribute;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.doClassRemove;
+import org.bukkit.entity.EnderPearl;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import java.util.Objects;
+import static com.memeasaur.potpissersdefault.Classes.CubecoreClass.WARRIOR;
+import org.bukkit.block.*;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.InventoryHolder;
+import static com.memeasaur.potpissersdefault.Classes.BardEffect.*;
+import static com.memeasaur.potpissersdefault.Classes.CubecoreClass.*;
+import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
+import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffects.*;
+import static com.memeasaur.potpissersdefault.ModeConstants.CLAIM_UN_CLICKABLE_BLOCKS;
+import org.bukkit.block.data.Attachable;
+import java.util.stream.Stream;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Sounds.CLASS_ACTIVE_SOUND;
+import org.bukkit.event.block.Action;
+import java.util.Comparator;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_EVENT_ITEM;
+import static com.memeasaur.potpissersdefault.ModeConstants.KNOCKBACK_CD;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.inventory.meta.Damageable;
+import org.bukkit.inventory.meta.ItemMeta;
+import static org.bukkit.potion.PotionEffectType.STRENGTH;
+import static org.bukkit.potion.PotionEffectType.WEAKNESS;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.handleBardEffectHold;
+import static org.bukkit.enchantments.Enchantment.FIRE_ASPECT;
+import org.bukkit.GameMode;
+import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CUBECORE_VILLAGER;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -1484,5 +1520,881 @@ public class ModeHooks {
         // Cubecore end
     }
     public static void handleModeDeathEnd(EntityDeathEvent e, PlayerData data, LivingEntity playerEntity, ItemStack[] playerInventory) {
+    }
+    public static void handleModePearlHit(ProjectileHitEvent e, Player p, EnderPearl enderPearl) {
+        if (enderPearl.getShooter() instanceof Piglin piglin && loggerDataCache.containsKey(piglin))
+            piglin.damage(5);
+
+        // Cubecore start
+        if (getClaim(new ClaimCoordinate(enderPearl.getLocation())).equals(SPAWN_CLAIM) && !playerDataCache.get(p).currentClaim.equals(SPAWN_CLAIM)) {
+            e.setCancelled(true);
+            p.sendMessage(getDangerComponent("invalid (entering spawn)"));
+            enderPearl.remove();
+            return;
+        }
+        else if (e.getHitBlock() != null && e.getHitBlock().getType().equals(Material.END_GATEWAY) && playerDataCache.get(p).combatTag != 0) {
+            e.setCancelled(true);
+            p.sendMessage(getDangerComponent("cancelled (tagged)"));
+            enderPearl.remove();
+            return;
+        }
+        // Cubecore end
+    }
+    public static void handleModeProjectileHit(ProjectileHitEvent e, Player p) {
+        switch (e.getEntity().getType()) {
+            // Cubecore start
+            case POTION -> {
+                ThrownPotion tp = (ThrownPotion) e.getEntity();
+                if (rogueDebuffs.containsKey(tp)) {
+                    p = Bukkit.getPlayer(rogueDebuffs.get(tp));
+                    tp.setShooter(p);
+                    rogueDebuffs.remove(tp);
+                }
+                if (p != null) {
+                    PlayerData data = playerDataCache.get(p);
+                    if (e.getHitEntity() instanceof Player p1 && data.getNullableFaction() instanceof FactionData factionData) {
+                        PotionType potionType = tp.getPotionMeta().getBasePotionType();
+                        boolean isTeammate = factionData.getOnlineRosterPlayerStream()
+                                .anyMatch(player -> player == p1);
+                        if (BUFF_ARROW_CLASSES.contains(data.currentCubecoreClass)) {
+                            if (BARD_LINGERING_DEBUFF_EFFECTS.contains(potionType) && isTeammate) {
+                                doPotionWarp(tp, e, p1, p);
+                                return;
+                            } else if (BARD_LINGERING_BUFF_EFFECTS.contains(potionType) && !isTeammate) {
+                                doPotionWarp(tp, e, p1, p);
+                                return;
+                            }
+                        } else if (OFFENSIVE_CHASE_CLASSES.contains(data.currentCubecoreClass) && DEBUFF_EFFECTS.contains(potionType) && isTeammate) {
+                            doPotionWarp(tp, e, p1, p);
+                            return;
+                        }
+                    }
+                }
+            }
+            case ARROW -> {
+                Arrow aa = (Arrow)e.getEntity();
+                if (archerArrows.containsKey(aa)) {
+                    p = Bukkit.getPlayer(archerArrows.get(aa));
+                    aa.setShooter(p);
+                    archerArrows.remove(aa);
+                }
+                if (p != null) {
+                    if (e.getHitEntity() instanceof Player p1) {
+                        PlayerData data = playerDataCache.get(p);
+                        if (data.getNullableFaction() instanceof FactionData factionData) {
+                            boolean isTeammate = factionData.getOnlineRosterPlayerStream()
+                                    .anyMatch(player -> player == p1);
+                            if (CHASE_CLASSES.contains(data.currentCubecoreClass) && isTeammate
+                                    && (aa.getBasePotionType() == null || DEBUFF_EFFECTS.contains(aa.getBasePotionType()))) {
+                                doArrowWarp(e, aa, p1, p);
+                                return;
+                            } else if (BUFF_ARROW_CLASSES.contains(data.currentCubecoreClass) && !isTeammate && BARD_LINGERING_BUFF_EFFECTS.contains(aa.getBasePotionType())) {
+                                doArrowWarp(e, aa, p1, p);
+                                return;
+                            } else if (Objects.equals(data.currentCubecoreClass, WARRIOR) && DEBUFF_EFFECTS.contains(aa.getBasePotionType())) {
+                                doArrowWarp(e, aa, p1, p);
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+            case SPECTRAL_ARROW -> {
+                SpectralArrow aa = (SpectralArrow) e.getEntity();
+                if (archerArrows.containsKey(aa)) {
+                    p = Bukkit.getPlayer(archerArrows.get(aa));
+                    aa.setShooter(p);
+                    archerArrows.remove(aa);
+                }
+                if (e.getHitEntity() instanceof Player p1) {
+                    PlayerData data = playerDataCache.get(p);
+                    if (CHASE_CLASSES.contains(data.currentCubecoreClass) && data.getNullableFaction() instanceof FactionData factionData && factionData.getOnlineRosterPlayerStream().anyMatch(player -> player == p1)) {
+                        aa.remove();
+                        e.setCancelled(true);
+                        SpectralArrow arrow = (SpectralArrow) aa.getWorld().spawnEntity(aa.getLocation(), EntityType.SPECTRAL_ARROW);
+                        arrow.setVelocity(aa.getVelocity());
+                        arrow.setDamage(aa.getDamage());
+                        arrow.setPierceLevel(aa.getPierceLevel());
+                        arrow.setFireTicks(aa.getFireTicks());
+                        arrow.setKnockbackStrength(aa.getKnockbackStrength());
+                        aa.setShotFromCrossbow(aa.isShotFromCrossbow());
+                        arrow.setCritical(aa.isCritical());
+                        arrow.setShooter(p1);
+                        arrow.setHasLeftShooter(false);
+                        archerArrows.put(arrow, data.uuid);
+                        return;
+                    }
+                }
+            }
+            case TRIDENT -> {
+                Trident aa = (Trident)e.getEntity();
+                if (archerArrows.containsKey(aa)) {
+                    p = Bukkit.getPlayer(archerArrows.get(aa));
+                    aa.setShooter(p);
+                    archerArrows.remove(aa);
+                }
+                PlayerData data = playerDataCache.get(p);
+                if (CHASE_CLASSES.contains(data.currentCubecoreClass) && data.getNullableFaction() instanceof FactionData factionData && e.getHitEntity() instanceof Player p1 && factionData.getOnlineRosterPlayerStream().anyMatch(player -> player == p1)) {
+                    aa.remove();
+                    e.setCancelled(true);
+                    Trident trident = (Trident) aa.getWorld().spawnEntity(aa.getLocation(), EntityType.TRIDENT);
+                    trident.setVelocity(aa.getVelocity());
+                    trident.setDamage(aa.getDamage());
+                    trident.setCritical(aa.isCritical());
+                    trident.setFireTicks(aa.getFireTicks());
+                    trident.setHasDealtDamage(aa.hasDealtDamage());
+                    trident.setGlint(aa.hasGlint());
+                    trident.setLoyaltyLevel(aa.getLoyaltyLevel());
+                    trident.setShooter(p1);
+                    trident.setHasLeftShooter(false);
+                    archerArrows.put(trident, data.uuid);
+                    return;
+                }
+            }
+            // Cubecore end
+        }
+    }
+    private static void doArrowWarp(ProjectileHitEvent e, Arrow aa, Player p1, Player p) {
+        aa.remove();
+        e.setCancelled(true);
+        Arrow arrow = aa.getWorld().spawnArrow(aa.getLocation(), aa.getVelocity(), 0F, 0F);
+        arrow.setVelocity(aa.getVelocity());
+        arrow.setDamage(aa.getDamage());
+        arrow.setPierceLevel(aa.getPierceLevel());
+        arrow.setBasePotionType((aa).getBasePotionType());
+        arrow.setFireTicks(aa.getFireTicks());
+        arrow.setKnockbackStrength(aa.getKnockbackStrength());
+        aa.setShotFromCrossbow(aa.isShotFromCrossbow());
+        arrow.setCritical(aa.isCritical());
+        arrow.setShooter(p1);
+        arrow.setHasLeftShooter(false);
+        archerArrows.put(arrow, p.getUniqueId());
+        p.sendMessage(getConsoleComponent("arrow warped through player"));
+    }
+    private static void doPotionWarp(ThrownPotion tp, ProjectileHitEvent e, Player p1, Player p) {
+        tp.remove();
+        e.setCancelled(true);
+        ThrownPotion thrownPotion = (ThrownPotion) tp.getWorld().spawnEntity(tp.getLocation(), EntityType.POTION);
+        thrownPotion.setVelocity(tp.getVelocity());
+        thrownPotion.setPotionMeta(tp.getPotionMeta());
+        thrownPotion.setFireTicks(tp.getFireTicks());
+        thrownPotion.setShooter(p1);
+        thrownPotion.setHasLeftShooter(false);
+        rogueDebuffs.put(thrownPotion, p.getUniqueId());
+    }
+    public static boolean handleModeClaimClick(PlayerInteractEvent e, Player p, Block block, Material blockType, Object blockClaim) {
+        // Cubecore start
+        if (CLAIM_UN_CLICKABLE_BLOCKS.contains(blockType) && blockClaim instanceof UUID factionUUID) {
+            if (!raidableFactionsCacheContains(factionUUID)) {
+                if (!(playerDataCache.get(p).getNullableFaction() instanceof FactionData factionData) || !factionData.uuid.equals(factionUUID)) { // TODO blockMaturation meme. ie newly placed doors etc can be opened
+                    e.setCancelled(true);
+                    return true;
+                }
+                else {
+                    BlockState blockState = block.getState();
+                    if (blockState instanceof DoubleChest doubleChest) {
+                        if (doubleChest.getLeftSide() instanceof InventoryHolder inventoryHolder && inventoryHolder.getInventory().getLocation() instanceof Location location && handleSubclaimSignCheck(location.getBlock(), p, e))
+                            return true;
+                        else if (doubleChest.getRightSide() instanceof InventoryHolder inventoryHolder && inventoryHolder.getInventory().getLocation() instanceof Location location && handleSubclaimSignCheck(location.getBlock(), p, e))
+                            return true;
+                    }
+                    else if (blockState instanceof InventoryHolder) {
+                        if (handleSubclaimSignCheck(block, p, e))
+                            return true;
+                    }
+                }
+            }
+        }
+        // Cubecore end
+        return false;
+    }
+    private static boolean handleSubclaimSignCheck(Block block, Player p, Cancellable e) {
+        for (Block blockIteration : List.of(block.getRelative(BlockFace.NORTH), block.getRelative(BlockFace.SOUTH), block.getRelative(BlockFace.EAST), block.getRelative(BlockFace.WEST), block.getRelative(BlockFace.UP)))
+            if (blockIteration instanceof Sign sign && ((Attachable)sign).isSupported(block) && sign.getPersistentDataContainer().get(KEY_SUBCLAIM, PersistentDataType.STRING) != null && Stream.concat(sign.getSide(Side.BACK).lines().stream(), sign.getSide(Side.FRONT).lines().stream()).noneMatch(line -> PlainTextComponentSerializer.plainText().serialize(line).contains(p.getName()))) {
+                e.setCancelled(true);
+                return true;
+            } // TODO -> officer+
+        return false;
+    }
+    public static boolean isModeSmallBag(Block block) {
+        return false;
+    }
+    public static boolean isModeShulkerUseLocked(PlayerData data, boolean isSmallBag) {
+        return data.shulkerCd < getShulkerTimer(data);
+    }
+    public static String getModeShulkerCancelMessage(boolean isSmallBag) {
+        return "cancelled (shulker timer)";
+    }
+    public static void doModeShulkerActionBarMsg(Player p, boolean isSmallBag, PlayerData data) {
+        p.sendActionBar(Component.text("shulker (" + (int) p.getLocation().distance(data.shulkerLocation.toLocation()) + ") access in " + (getShulkerTimer(data) - data.shulkerCd)));
+    }
+    public static boolean isModeBowSpamBufferClear(Player p) {
+        return true;
+    }
+    public static boolean handleModeItemUse(PlayerInteractEvent e, Player p, ItemStack is, Block block) {
+        switch (is.getType()) {
+            // Cubecore start
+            case GOLDEN_APPLE -> {
+                PlayerData data = playerDataCache.get(p);
+                ScoreboardTimer gappleTimer = data.gappleTimer;
+                if (gappleTimer.timer > 2 && gappleTimer.optionalSpamBuffer < 2) {
+                    e.setCancelled(true);
+                    p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+                }
+            }
+            case ENCHANTED_GOLDEN_APPLE -> {
+                PlayerData data = playerDataCache.get(p);
+                ScoreboardTimer scoreboardTimer = data.oppleTimer;
+                if (scoreboardTimer.timer > 2 && scoreboardTimer.optionalSpamBuffer < 2) {
+                    e.setCancelled(true);
+                    p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+                }
+            }
+            case TRIDENT -> {
+                PlayerData data = playerDataCache.get(p);
+                if (is.containsEnchantment(Enchantment.RIPTIDE)) {
+                    if (data.movementTimer.timer > 2) {
+                        e.setCancelled(true);
+                        p.sendMessage(getDangerComponent("cancelled (cooldown)"));
+                        return true;
+                    }
+                    else if (handleIsRestrictedMovementKothCheck(data.currentClaim, e, p))
+                        return true;
+                }
+            }
+            case SHIELD -> {
+                PlayerData data = playerDataCache.get(p);
+                if (data.movementTimer.timer != 0) {
+                    e.setCancelled(true);
+                    e.getPlayer().sendMessage(getDangerComponent("shield disabled (movement cd)"));
+                    return true;
+                }
+            }
+            case CHORUS_FRUIT -> {
+                PlayerData data = playerDataCache.get(p);
+                if (data.movementTimer.timer > 2 && data.movementTimer.optionalSpamBuffer < 2) {
+                    if (handleIsRestrictedMovementKothCheck(data.currentClaim, e, p))
+                        return true;
+                    // TODO toClaim ?
+                    e.setCancelled(true);
+                    p.sendMessage(getDangerComponent("movement cd active"));
+                    return true;
+                }
+            }
+            case HONEY_BOTTLE -> {
+                PlayerData data = playerDataCache.get(p);
+                if (data.gappleTimer.timer > 2 && data.gappleTimer.optionalSpamBuffer < 2) {
+                    e.setCancelled(true);
+                    p.sendMessage(getDangerComponent("cancelled (crapple cd)"));
+                    return true;
+                }
+            }
+            case MILK_BUCKET -> {
+                PlayerData data = playerDataCache.get(p);
+                if (is.getItemMeta().getPersistentDataContainer().has(KEY_ANTIDOTE) && data.antidoteMilkTimer.timer > 2) { // TODO milkcdbuffer
+                    e.setCancelled(true);
+                    p.sendMessage(getDangerComponent("cancelled (antidoteMilk cd"));
+                    return true;
+                }
+            }
+            case TOTEM_OF_UNDYING -> {
+//                            if (!is.getItemMeta().getFood().equals(totemFoodComponent)) {
+//                                ItemMeta im = is.getItemMeta();
+//                                im.setFood(totemFoodComponent); TODO (?)
+//                                is.setItemMeta(im);
+//                            }
+            }
+            case ELYTRA -> {
+                if (playerDataCache.get(p).movementTimer.timer != 0) {
+                    e.setCancelled(true);
+                    p.sendMessage(getDangerComponent("cancelled (movementCd)"));
+                    return true;
+                }
+            }
+            case COW_SPAWN_EGG -> {
+                if (block != null && block.getType().equals(Material.SPAWNER) && is.getPersistentDataContainer().has(KEY_STARTER_COW_EGG)) {
+                    e.setCancelled(true);
+                    p.sendMessage(getDangerComponent("cancelled (starter cow egg)"));
+                    return true;
+                }
+            }
+            // Cubecore end
+        }
+        return false;
+    }
+    public static void handleModeClassItem(Player p, ItemStack is) {
+        // Cubecore start
+        PlayerData data = playerDataCache.get(p);
+        if (data.currentCubecoreClass != null)
+            switch (is.getType()) {
+                case SUGAR -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.sugarTimer, data, BARD_ACTIVE_CD * 2, p, ACTIVE_SUGAR, is);
+                        case WARRIOR, ARCHER, ROGUE, CUBECORE_ARCHER, CUBECORE_ROGUE ->
+                                handleClassActive(data.sugarTimer, data, BARD_ACTIVE_CD * 3, p, () -> handleActivePotionEffect(p, classActiveSpeed), is);
+                        case MINER -> {
+                            if (data.diamondsMinedCache >= MINER_SPEED)
+                                handleClassActive(data.sugarTimer, data, CLASS_ACTIVE_CD, p, () -> handleActivePotionEffect(p, classActiveSpeed), is);
+                        }
+                    }
+                }
+                case FEATHER -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.featherTimer, data, BARD_ACTIVE_CD * 2, p, ACTIVE_FEATHER, is);
+                        case WARRIOR, ARCHER, ROGUE, CUBECORE_ARCHER, CUBECORE_ROGUE ->
+                                handleClassActive(data.featherTimer, data, BARD_ACTIVE_CD * 3, p, () -> handleActivePotionEffect(p, getStackingPotionEffect(p, classActiveJump)), is);
+                        case MINER -> {
+                            if (data.diamondsMinedCache >= MINER_FEATHER)
+                                handleClassActive(data.featherTimer, data, CLASS_ACTIVE_CD, p, () -> handleActivePotionEffect(p, getStackingPotionEffect(p, classActiveJump)), is);
+                        }
+                    }
+                }
+                case PHANTOM_MEMBRANE -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.membraneTimer, data, BARD_ACTIVE_CD * 2, p, ACTIVE_MEMBRANE, is);
+                        case WARRIOR, ARCHER, ROGUE, CUBECORE_ARCHER, CUBECORE_ROGUE ->
+                                handleClassActive(data.membraneTimer, data, BARD_ACTIVE_CD * 3, p, () -> handleActivePotionEffect(p, getStackingPotionEffect(p, classActiveMembrane)), is);
+                        case MINER -> {
+                            if (data.diamondsMinedCache >= MINER_FEATHER)
+                                handleClassActive(data.membraneTimer, data, CLASS_ACTIVE_CD, p, () -> handleActivePotionEffect(p, getStackingPotionEffect(p, classActiveMembrane)), is);
+                        }
+                    }
+                }
+                case GHAST_TEAR -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.regenTimer, data, BARD_ACTIVE_CD * 3, p, bardRegenLevel == 0
+                                        ? ACTIVE_REGEN0
+                                        : bardRegenLevel == 1
+                                        ? ACTIVE_REGEN1
+                                        : ACTIVE_REGEN2, is);
+                        case WARRIOR ->
+                                handleClassActive(data.regenTimer, data, BARD_ACTIVE_CD * 3, p, () -> handleActivePotionEffect(p, bardRegenLevel == 0
+                                        ? classActiveRegen0
+                                        : bardRegenLevel == 1
+                                        ? classActiveRegen1
+                                        : classActiveRegen2), is);
+                    }
+                }
+                case MAGMA_CREAM -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.fresTimer, data, CLASS_EXTENDED_ACTIVE_CD, p, ACTIVE_FRES, is);
+                        case WARRIOR, MINER ->
+                                handleClassActive(data.fresTimer, data, CLASS_EXTENDED_ACTIVE_DURATION, p, () -> handleActivePotionEffect(p, classActiveFres), is);
+                    }
+                }
+                case ENDER_EYE -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.invisTimer, data, CLASS_EXTENDED_ACTIVE_CD, p, ACTIVE_INVIS, is);
+                        case WARRIOR, ROGUE, ARCHER, CUBECORE_ROGUE, MINER ->
+                                handleClassActive(data.invisTimer, data, CLASS_EXTENDED_ACTIVE_CD, p, () -> handleActivePotionEffect(p, classActiveInvis), is);
+                    }
+                }
+                case PUFFERFISH -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.waterTimer, data, CLASS_EXTENDED_ACTIVE_CD, p, ACTIVE_PUFFERFISH, is);
+                        case WARRIOR, MINER ->
+                                handleClassActive(data.waterTimer, data, CLASS_EXTENDED_ACTIVE_DURATION, p, () -> handleActivePotionEffect(p, classActiveWater), is);
+                    }
+                }
+                case GOLD_INGOT -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.hasteTimer, data, CLASS_EXTENDED_ACTIVE_CD, p, ACTIVE_HASTE, is);
+                        case WARRIOR ->
+                                handleClassActive(data.hasteTimer, data, CLASS_ACTIVE_CD, p, () -> handleActivePotionEffect(p, classActiveHaste), is);
+                        case MINER ->
+                                handleClassActive(data.hasteTimer, data, CLASS_ACTIVE_CD, p, () -> handleActivePotionEffect(p, data.diamondsMinedCache > MINER_HASTE ? MINER_ACTIVE_HASTE_UPGRADED : MINER_ACTIVE_HASTE), is);
+                    }
+                }
+                case RAW_GOLD -> {
+                    if (Objects.equals(data.currentCubecoreClass, MINER))
+                        handleClassActive(data.hasteTimer, data, CLASS_ACTIVE_CD, p, () -> handleActivePotionEffect(p, data.diamondsMinedCache > MINER_HASTE ? MINER_ACTIVE_HASTE_UPGRADED : MINER_ACTIVE_HASTE), is);
+                }
+                case IRON_INGOT -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.resistanceTimer, data, BARD_ACTIVE_CD * 3, p, ACTIVE_RESISTANCE, is);
+                        case WARRIOR ->
+                                handleClassActive(data.resistanceTimer, data, BARD_ACTIVE_CD * 3, p, () -> handleActivePotionEffect(p, classActiveResistance), is);
+                    }
+                }
+                case BLAZE_POWDER -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.strengthTimer, data, BARD_ACTIVE_CD * 2, p, bardStrengthLevel == 0
+                                        ? ACTIVE_STRENGTH0
+                                        : bardStrengthLevel == 1
+                                        ? ACTIVE_STRENGTH1
+                                        : ACTIVE_STRENGTH2, is);
+                        case WARRIOR ->
+                                handleClassActive(data.strengthTimer, data, BARD_ACTIVE_CD * 4, p, () -> handleActivePotionEffect(p, bardStrengthLevel == 0
+                                        ? classActiveStrength0
+                                        : bardStrengthLevel == 1
+                                        ? classActiveStrength1
+                                        : classActiveStrength2), is);
+                    }
+                }
+                case WHEAT -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.wheatTimer, data, CLASS_EXTENDED_ACTIVE_CD, p, ACTIVE_WHEAT, is);
+                        case WARRIOR ->
+                                handleClassActive(data.wheatTimer, data, CLASS_ACTIVE_CD, p, () -> handleActivePotionEffect(p, classActiveWheat), is);
+                        case MINER -> {
+                            if (data.diamondsMinedCache >= MINER_WHEAT)
+                                handleClassActive(data.wheatTimer, data, CLASS_ACTIVE_CD, p, () -> handleActivePotionEffect(p, classActiveWheat), is);
+                        }
+                    }
+                }
+                case GLISTERING_MELON_SLICE -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.melonTimer, data, BARD_ACTIVE_CD * 3, p, ACTIVE_MELON, is);
+                        case WARRIOR ->
+                                handleClassActive(data.melonTimer, data, CLASS_ACTIVE_CD * 3, p, () -> {
+                                    int currentHealthBoost = p.getPotionEffect(PotionEffectType.HEALTH_BOOST) instanceof PotionEffect potionEffect ? potionEffect.getAmplifier() + 1 : 0;
+                                    p.setHealth(Math.min(p.getHealth() + 4, 20 + currentHealthBoost * 2));
+                                    p.getWorld().playSound(p, CLASS_ACTIVE_SOUND, 1F, 1F);
+                                }, is);
+                    }
+                }
+                case INK_SAC -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD, WARRIOR ->
+                                handleBardActive(data.weaknessTimer, data, BARD_ACTIVE_CD * 3, p, !isWeaknessEnabled
+                                        ? ACTIVE_BARD_WEAKNESS0
+                                        : ACTIVE_BARD_WEAKNESS1, is);
+                    }
+                }
+                case FERMENTED_SPIDER_EYE -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD, WARRIOR ->
+                                handleBardActive(data.slownessTimer, data, BARD_ACTIVE_CD * 3, p, ACTIVE_BARD_SLOWNESS, is);
+                        case ARCHER, ROGUE, CUBECORE_ARCHER, CUBECORE_ROGUE ->
+                                handleBardActive(data.slownessTimer, data, BARD_ACTIVE_CD * 3, p, ACTIVE_ARCHER_SLOWNESS, is);
+                    }
+                }
+                case BOWL -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD ->
+                                handleBardActive(data.hungerTimer, data, BARD_ACTIVE_CD * 3, p, ACTIVE_BARD_HUNGER, is);
+                        case WARRIOR ->
+                                handleBardActive(data.hungerTimer, data, BARD_ACTIVE_CD * 4, p, ACTIVE_BARD_HUNGER, is);
+                        case ROGUE, CUBECORE_ROGUE, CUBECORE_ARCHER, ARCHER ->
+                                handleBardActive(data.hungerTimer, data, BARD_ACTIVE_CD * 4, p, ACTIVE_ROGUE_HUNGER, is);
+                    }
+                }
+                case CHARCOAL -> {
+                    switch (data.currentCubecoreClass) {
+                        case BARD, WARRIOR ->
+                                handleBardActive(data.fatigueTimer, data, CLASS_EXTENDED_ACTIVE_CD, p, ACTIVE_BARD_FATIGUE, is);
+                        case MINER -> {} // TODO impl
+                    }
+                }
+                case SPIDER_EYE -> {
+                    switch (data.currentCubecoreClass) {
+                        case WARRIOR ->
+                                handleBardActive(data.poisonTimer, data, BARD_ACTIVE_CD * 4, p, ACTIVE_WARRIOR_POISON, is);
+                        case ROGUE, CUBECORE_ROGUE, CUBECORE_ARCHER -> // TODO -> cubecoreArcher diff cooldown ?
+                                handleBardActive(data.poisonTimer, data, BARD_ACTIVE_CD * 3, p, ACTIVE_ROGUE_POISON, is);
+                    }
+                }
+                case COAL -> {
+                    switch (data.currentCubecoreClass) {
+                        case WARRIOR ->
+                                handleBardActive(data.witherTimer, data, BARD_ACTIVE_CD * 4, p, ACTIVE_WARRIOR_WITHER, is);
+                        case ROGUE, CUBECORE_ROGUE, CUBECORE_ARCHER ->
+                                handleBardActive(data.witherTimer, data, BARD_ACTIVE_CD * 3, p, ACTIVE_ROGUE_WITHER, is);
+                    }
+                }
+                case RABBIT_FOOT -> {
+                    switch (data.currentCubecoreClass) {
+                        case WARRIOR ->
+                                handleBardActive(data.fallTimer, data, BARD_ACTIVE_CD * 4, p, ACTIVE_WARRIOR_SLOW_FALLING, is);
+                        case ROGUE, CUBECORE_ROGUE, CUBECORE_ARCHER ->
+                                handleBardActive(data.fallTimer, data, BARD_ACTIVE_CD * 3, p, ACTIVE_ROGUE_SLOW_FALLING, is);
+                    }
+                }
+//                                case PRISMARINE_CRYSTALS -> {} // TODO
+//                                case PRISMARINE_SHARD -> {} // TODO
+                //                    case GLOW_INK_SAC -> {
+                //                    case GLOW_INK_SAC -> {
+                //                                        if (data.diamondOresMined >= MINER_INK_SAC) {
+                //                                            p.sendMessage("damn");
+                //                                        }
+                //                                    }} TODO invis reveal
+//                    case FIREWORK_STAR -> {} elytra counter
+            }
+        // Cubecore end
+    }
+    public static void handleModeLootChestOpened(Block block) {
+    }
+    public static void handleModePhysicalInteract(PlayerInteractEvent e, Block block) {
+        // Cubecore start
+        if (e.getAction().equals(Action.PHYSICAL)) {
+            if (block != null && isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), playerDataCache.get(e.getPlayer()))) {
+                e.setCancelled(true);
+                return;
+            }
+        }
+        // Cubecore end
+    }
+    public static boolean handleModeFriendlyFire(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean isSelfInflicted) {
+        // Cubecore start
+        FactionData factionData = data.getNullableFaction();
+        FactionData factionData1 = data1.getNullableFaction();
+        if (factionData != null) {
+            if (factionData == factionData1) {
+                if (!factionData.friendlyFire
+                        && !e.getDamager().getType().equals(EntityType.POTION)
+                        && !isSelfInflicted
+                        && !(e.getDamager() instanceof Arrow arrow
+                        && BARD_LINGERING_BUFF_EFFECTS.contains(arrow.getBasePotionType()))) {
+                    if (CHASE_CLASSES.contains(data.currentCubecoreClass))
+                        e.setDamage(0);
+                    else {
+                        e.setCancelled(true);
+                        return true;
+                    }
+                }
+            } else if (factionData1 != null && factionData.allyCache.contains(factionData1.uuid)) {
+                p.sendMessage(getDangerComponent("caution: " + p.getName() + " is your ally"));
+                p1.sendMessage(getDangerComponent("caution: ally hit you"));
+            }
+        }
+        // Cubecore end
+        return false;
+    }
+    public static void handleModeAttackStart(EntityDamageByEntityEvent e) {
+    }
+    public static boolean handleModeKnockbackAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, ItemStack weapon) {
+        if (weapon.getEnchantmentLevel(Enchantment.KNOCKBACK) > 0) {
+
+            // Cubecore start
+            if (handleIsRestrictedMovementKothCheck(data1.currentClaim, e, p1))
+                return true;
+            // Cubecore end
+            ScoreboardTimer movementTimer = data.movementTimer;
+            if (movementTimer.timer == 0) {
+
+                // Cubecore start
+                if (!weapon.getPersistentDataContainer().has(KEY_EVENT_ITEM))
+                    // Cubecore end
+                handleScoreboardTimer(movementTimer, KNOCKBACK_CD * weapon.getEnchantmentLevel(Enchantment.KNOCKBACK), data, data.uuid, data.sqliteId);
+            }
+            else {
+                e.setCancelled(true);
+                p.sendMessage(getDangerComponent("cancelled (movement cd)"));
+                return true;
+            }
+
+        }
+        return false;
+    }
+    public static int getModeImpaling(ItemStack weapon) {
+        return Math.min(sharpnessLimit, weapon.getEnchantmentLevel(Enchantment.IMPALING)); // Cubecore
+    }
+    public static float getModeBreach(ItemStack weapon) {
+        return (float) weapon.getEnchantmentLevel(Enchantment.BREACH) / 4 * sharpnessLimit; // Cubecore
+    }
+    public static void handleModeClassAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean shouldTotemDisable) {
+        // Cubecore start
+
+        if (data.currentCubecoreClass instanceof CubecoreClass cubecoreClass && CHASE_CLASSES.contains(cubecoreClass)) {
+            handleChaseClassSpeedAttack(p);
+
+            handleClassTag(data, p);
+            switch (data.currentCubecoreClass) {
+                case ROGUE ->
+                        handleClassSupportTag(data1, data, p1, p);
+                case CUBECORE_ROGUE, CUBECORE_ARCHER -> {
+                    if (p.getInventory().getItemInMainHand().getType().equals(Material.GOLDEN_SWORD) && Math.abs(p.getEyeLocation().getYaw() - p1.getEyeLocation().getYaw()) < 180) {
+                        e.setDamage(0);
+                        float strengthModifier = p.getPotionEffect(STRENGTH) instanceof PotionEffect strength
+                                ? (strength.getAmplifier() + 1) * .5f
+                                : 0;
+                        float weaknessModifier = p.getPotionEffect(WEAKNESS) instanceof PotionEffect weakness
+                                ? (weakness.getAmplifier() + 1) * .25f
+                                : 0;
+                        float hitCounterModifier = (float) data.classHitCounter / CLASS_HIT_CAP * 0.25F;
+                        float archerTagModifier = (float) data1.getArgClassTaggingMeLevel(data) / CLASS_HIT_CAP * 0.25F;
+                        if (e.isCritical())
+                            p1.setHealth(Math.max(p1.getHealth() - 6.5 + strengthModifier - weaknessModifier + hitCounterModifier + archerTagModifier, 0));
+                        else
+                            p1.setHealth(Math.max(p1.getHealth() - 6 + strengthModifier - weaknessModifier + hitCounterModifier + archerTagModifier, 0));
+                        ItemStack is = p.getInventory().getItemInMainHand();
+                        ItemMeta im = is.getItemMeta();
+                        ((Damageable) im).setDamage(1000);
+                        is.setItemMeta(im);
+                        p.updateInventory();
+                        p1.sendMessage(getDangerComponent("you've been backstabbed"));
+                        p1.sendActionBar(getDangerComponent("you've been backstabbed"));
+                        p1.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, p1.getLocation(), 3);
+                        p1.getWorld().playSound(p1, Sound.ENTITY_PLAYER_DEATH, 1F, 1F);
+                        p1.addPotionEffects(List.of(cubecoreRogueSlow, cubecoreRogueSlowfalling));
+                    } else
+                        handleClassDamageTag(data, e);
+                    shouldTotemDisable = false;
+                }
+                default ->
+                        p.sendActionBar(Component.text("class stacks: " + data.classHitCounter));
+            }
+        }
+        SCHEDULER.runTaskLater(plugin, () ->
+                data1.isPlayerAttackAirborne = true, 1L);
+
+        if (!Objects.equals(data.currentCubecoreClass, CubecoreClass.ROGUE))
+            e.setDamage(e.getDamage() * (1 + data1.getArgClassTaggingMeLevel(data) * CLASS_HIT_MULTIPLIER));
+
+        if (shouldTotemDisable)
+            doTotemDisable(p1, e.getFinalDamage());
+
+        // Cubecore end
+    }
+    private static void handleKnockbackArrow(AbstractArrow aa, PlayerData data, Cancellable e, Player p, Player pArg, PlayerData dataArg, boolean isSelfInflicted) { // Cubecore
+        ItemStack weapon = aa.getWeapon();
+        if (weapon != null && weapon.getEnchantmentLevel(Enchantment.PUNCH) > 0) {
+            ScoreboardTimer timer = data.movementTimer;
+
+            // Cubecore start
+            boolean isKothKnockback = weapon.getPersistentDataContainer().has(KEY_EVENT_ITEM);
+            // Cubecore end
+            if (timer.timer != 0 && !isKothKnockback) { // Cubecore
+                e.setCancelled(true);
+                p.sendMessage(getDangerComponent("punch arrow cancelled (movement cd)"));
+                return;
+            }
+
+            // Cubecore start
+            else if (capZones.containsKey(new LocationCoordinate(pArg.getLocation()))) {
+                e.setCancelled(true);
+                p.sendMessage(getDangerComponent("cancelled (capzone)"));
+                return;
+            } else if (!isSelfInflicted && handleIsRestrictedMovementKothCheck(dataArg.currentClaim, e, p))
+                return;
+                // Cubecore end
+            else if (!isKothKnockback) { // Cubecore
+                handleScoreboardTimer(timer, KNOCKBACK_CD * weapon.getEnchantmentLevel(Enchantment.PUNCH), data, data.uuid, data.sqliteId);
+            }
+        }
+    }
+    public static void handleModeArrowHit(AbstractArrow aa, PlayerData data, EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data1, boolean isSelfInflicted) {
+        handleKnockbackArrow(aa, data, e, p, p1, data1, isSelfInflicted); // Cubecore
+
+        // Cubecore start
+        handleArcherArrow(data, isSelfInflicted, aa, p, e, data1, p1);
+        // Cubecore end
+    }
+    public static void handleModeProjectileAttack(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1, boolean isSelfInflicted) {
+        switch (e.getDamager().getType()) {
+            // Cubecore start
+            case TRIDENT -> {
+                Trident aa = (Trident) e.getDamager();
+                if (p1.isInWater())
+                    e.setDamage(e.getDamage() + aa.getItemStack().getEnchantmentLevel(Enchantment.IMPALING) * 1.25F);
+
+                handleArcherArrow(data, isSelfInflicted, aa, p, e, data1, p1);
+            }
+            // Cubecore end
+        }
+    }
+    private static void handleArcherArrow(PlayerData data, boolean isSelfInflicted, AbstractArrow aa, Player p, EntityDamageByEntityEvent e, PlayerData data1, Player p1) {
+        if (data.currentCubecoreClass != null && !isSelfInflicted && CHASE_CLASSES.contains(data.currentCubecoreClass)) {
+            if (aa.isCritical()) {
+                handleChaseClassSpeedAttack(p);
+
+                handleClassTag(data, p);
+
+                switch (data.currentCubecoreClass) {
+                    case ARCHER -> {
+                        handleArcherStrengthArrow(p, e);
+                        handleClassSupportTag(data1, data, p1, p);
+                    }
+                    case CUBECORE_ARCHER -> {
+                        handleArcherStrengthArrow(p, e);
+                        handleClassDamageTag(data, e);
+                    }
+                    default -> p.sendActionBar(Component.text("class stacks: " + data.classHitCounter));
+                }
+            }
+        }
+    }
+    private static void handleClassSupportTag(PlayerData data1, PlayerData data, Player p1, Player p) {
+        data1.handleIncomingClassTag(data, p1, p);
+        p1.sendActionBar(Component.text("you've been class tagged"));
+    }
+    private static void handleClassDamageTag(PlayerData data, EntityDamageByEntityEvent e) {
+        float damageModifier = data.classHitCounter * CLASS_HIT_MULTIPLIER; // 50% max damage boost
+        e.setDamage(e.getDamage() * (1 + damageModifier));
+    }
+    private static void handleClassTag(PlayerData data, Player p) {
+        if (data.classHitCounter < CLASS_HIT_CAP)
+            data.classHitCounter++;
+        p.sendActionBar(Component.text("class stacks: " + data.classHitCounter));
+
+        if (!(data.classHitTask instanceof BukkitTask task) || task.isCancelled())
+            data.classHitTask = new BukkitRunnable() {
+                @Override
+                public void run() {
+                    if (data.classHitTimer > 0)
+                        data.classHitTimer--;
+                    else if (data.classHitCounter > 0)
+                        data.classHitCounter--;
+                    else
+                        cancel();
+                    p.sendActionBar(Component.text("class stacks: " + data.classHitCounter));
+                }
+            }.runTaskTimer(plugin, 20L, 20L);
+
+        data.classHitTimer = CLASS_HIT_TIMER;
+    }
+    private static void handleArcherStrengthArrow(Player p, EntityDamageByEntityEvent e) {
+        PotionEffect strength = p.getPotionEffect(STRENGTH);
+        if (strength != null) {
+            e.setDamage(e.getDamage() * (1 + .3 * (strength.getAmplifier() + 1)));
+            p.sendMessage("archer strength applied");
+        }
+        PotionEffect weakness = p.getPotionEffect(WEAKNESS);
+        if (weakness != null) {
+            e.setDamage(e.getDamage() - ((weakness.getAmplifier() + 1) * 0.5));
+            p.sendMessage("archer weakness applied");
+        }
+    }
+    private static void handleChaseClassSpeedAttack(Player p) {
+        if (p.getPotionEffect(SPEED) instanceof PotionEffect currentSpeed && currentSpeed.getAmplifier() >= chaseClassSpeed.getAmplifier())
+            p.addPotionEffect(new PotionEffect(SPEED, chaseClassSpeed.getDuration(), currentSpeed.getAmplifier()));
+        else
+            p.addPotionEffect(chaseClassSpeed);
+    }
+    private static void handleBardEffectHit(ScoreboardClassItemTimer timer, Player p, PlayerData data) {
+        if (timer.booster != 0)
+            handleBardEffectHold(p, data, timer.material);
+//        else
+//            timer.booster = BARD_HOLD_EFFECT_DURATION / 20; // TODO -> this would be nice but fuck
+    }
+//    void handleBuffArrow(PlayerData data, Player p, Cancellable e, int cooldown) {
+//        if (data.gappleCd[0] == 0)
+//            handleScoreboard(p, p.getScoreboard(), SCOREBOARD_GAPPLE, data.gappleCd, data.gappleSpamBuffer, null, SCORE_GAPPLE, cooldown, data);
+//        else {
+//            e.setCancelled(true); // TODO ? cancel shot too
+//            p.sendMessage("invalid (crapple cd)");
+//        }
+//    }
+//    void handleDebuffArrow(PlayerData data, Player p, Cancellable e, int cooldown) {
+//        if (data.harmingCd[0] == 0)
+//            doOrUpdateScoreboardTimer(p, p.getScoreboard(), SCOREBOARD_HARMING, data.harmingCd, null, null, SCORE_HARMING, cooldown, data);
+//        else {
+//            e.setCancelled(true); // TODO ? cancel shot too
+//            p.sendMessage("invalid (crapple cd)");
+//        }
+//    } TODO
+    public static boolean handleModeDamageCause(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, boolean isSelfInflicted) {
+        switch (e.getCause()) {
+            // Cubecore start
+            case THORNS -> {
+                if (!isSelfInflicted)
+                    if (WEAPONS.contains(p1.getInventory().getItemInMainHand().getType()) && p1.getLocation().distance(p.getLocation()) < 5) {
+                        e.setCancelled(true); // TODO find best way to check that attack was melee
+                        return true;
+                    }
+            }
+            case ENTITY_SWEEP_ATTACK -> {
+                ItemStack weapon = p.getInventory().getItemInMainHand();
+                if (!CHASE_CLASSES.contains(data.currentCubecoreClass)) {
+                    e.setCancelled(true);
+                    return true;
+                } else {
+                    p1.setFireTicks(Math.max(weapon.getEnchantmentLevel(Enchantment.FIRE_ASPECT) * 80, p1.getFireTicks()));
+                    p.getWorld().playSound(p, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1F, 1F);
+                    doTotemDisable(p1, e.getFinalDamage());
+                }
+                // TODO STRENGTH WEAKNESS! ETC!
+                // TODO sword cooldown if sweep mobs
+            }
+            // Cubecore end
+        }
+        return false;
+    }
+    public static void handleModeBardHit(Player p, PlayerData data, boolean isSelfInflicted) {
+        // Cubecore start
+        if (data.currentCubecoreClass != null && !isSelfInflicted)
+            for (ScoreboardClassItemTimer scoreboardClassItemTimer : List.of(data.sugarTimer, data.regenTimer, data.fresTimer, data.invisTimer, data.waterTimer, data.hasteTimer, data.wheatTimer, data.resistanceTimer, data.strengthTimer, data.melonTimer, data.weaknessTimer, data.slownessTimer, data.hungerTimer, data.fatigueTimer, data.poisonTimer, data.witherTimer, data.fallTimer))
+                handleBardEffectHit(scoreboardClassItemTimer, p, data);
+        // Cubecore end
+    }
+    public static void handleModeCombatTag(EntityDamageByEntityEvent e, Player p, Player p1, PlayerData data, PlayerData data1) {
+        if (p1.isBlocking()) {
+            handleCombatTag(data1, COMBAT_TAG);
+
+            // Cubecore start
+            handleScoreboardTimer(data1.movementTimer, 1, data1, data1.uuid, data1.sqliteId);
+            // Cubecore end
+        }
+        if (!e.isCancelled()) { // Cubecore
+
+            // Cubecore start
+            // TODO spawnMovementBool false or something
+//                        data1.classHitCounter = 0;
+            if (p.getGameMode().equals(GameMode.CREATIVE))
+                p.sendMessage(String.valueOf(e.getDamage()));
+            // Cubecore end
+
+            handleCombatTag(data, COMBAT_TAG);
+        } // Cubecore
+    }
+    public static void handleModePlayerHitEffects(Player p1) {
+    }
+    public static void handleModeEntityHit(EntityDamageByEntityEvent e, Player p, Entity hitEntity) {
+        if (e.getCause().equals(EntityDamageEvent.DamageCause.ENTITY_ATTACK)
+                && !hitEntity.getPersistentDataContainer().has(KEY_PIGLIN_LOGGER)) {
+            if (!ATTACK_SPEED_VANILLA_VALUES.contains(p.getAttribute(Attribute.ATTACK_SPEED).getBaseValue())) {
+                p.getAttribute(Attribute.ATTACK_SPEED).setBaseValue(ATTACK_SPEED_VALUES.get(REVERTED_VANILLA));
+                p.sendMessage(getFocusComponent("attack speed: vanilla"));
+            }
+        }
+    }
+    public static boolean handleModePiglinHit(EntityDamageByEntityEvent e, Piglin piglin) {
+        // Cubecore start
+        if (e.getDamager() instanceof Player p1) {
+            LoggerData piglinData = loggerDataCache.get(piglin);
+            if (piglinData.playerData.getNullableFaction() instanceof FactionData factionData) {
+                playerDataCache.get(p1).getCurrentParties()
+                        .forEach(party -> {
+                            if (!e.isCancelled()) {
+                                if (factionData == party)
+                                    e.setCancelled(true);
+                                else if (factionData.allyCache.contains(party.uuid)) {
+                                    executeNetworkPartyMessage(factionData.uuid, fetchNonnullPartyName(factionData.uuid), getDangerComponent("<" + piglin.getName() + ">" + ": caution: ally just hit me"));
+                                    p1.sendMessage(getDangerComponent("caution: " + piglin.getName() + " is your ally"));
+                                } // TODO officerchat check (?)
+                            }
+                        });
+                if (e.isCancelled())
+                    return true;
+            }
+        }
+        // Cubecore end
+        return false;
+    }
+    public static void handleModePlayerVictim(EntityDamageByEntityEvent e) {
+    }
+    public static void handleModeDamageEnd(EntityDamageByEntityEvent e) {
+        switch (e.getEntity().getType()) {
+            // Cubecore start
+            case VILLAGER -> {
+                if (e.getEntity().getPersistentDataContainer().has(KEY_CUBECORE_VILLAGER) && (!(e.getDamager() instanceof Player player) || !player.getGameMode().equals(GameMode.CREATIVE))) {
+                    e.setCancelled(true);
+                    return;
+                }
+            }
+            // Cubecore end
+        }
     }
 }
