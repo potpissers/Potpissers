@@ -1,13 +1,12 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 	"net/http"
 	"sync"
 	"time"
-
-	"github.com/jackc/pgx/v5"
 )
 
 type newPlayer struct {
@@ -21,13 +20,16 @@ type newPlayer struct {
 
 var newPlayers = func() []newPlayer {
 	var newPlayers = []newPlayer{}
-	getRowsBlocking("SELECT * FROM get_10_newest_players()", func(rows pgx.Rows) {
-		var death newPlayer
-		handleFatalPgx(pgx.ForEachRow(rows, []any{&death.PlayerUuid, &death.Referrer, &death.Timestamp, &death.RowNumber}, func() error {
-			newPlayers = append(newPlayers, death)
-			return nil
-		}))
-	})
+	rows, err := queries.GetNewestPlayers(context.Background())
+	handleFatalErr(err)
+	for _, row := range rows {
+		newPlayers = append(newPlayers, newPlayer{
+			PlayerUuid: required(row.UserUuid, "new player user_uuid"),
+			Referrer:   row.Referrer,
+			Timestamp:  required(row.Timestamp, "new player timestamp"),
+			RowNumber:  int(required(row.RowNumber, "new player row_number")),
+		})
+	}
 
 	var waitGroup sync.WaitGroup
 	for i := range newPlayers {

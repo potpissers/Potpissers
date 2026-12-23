@@ -1,9 +1,8 @@
 package main
 
 import (
+	"context"
 	"time"
-
-	"github.com/jackc/pgx/v5"
 )
 
 type onlinePlayer struct {
@@ -18,13 +17,19 @@ type onlinePlayer struct {
 
 var networkPlayers = func() []onlinePlayer {
 	var currentPlayers = []onlinePlayer{}
-	getRowsBlocking("SELECT * FROM get_online_players()", func(rows pgx.Rows) {
-		var t onlinePlayer
-		handleFatalPgx(pgx.ForEachRow(rows, []any{&t.Uuid, &t.Name, &t.GameModeName, &t.ServerName, &t.ActiveFaction, &t.NetworkJoin, &t.ServerJoin}, func() error {
-			currentPlayers = append(currentPlayers, t) // TODO sort names
-			return nil
-		}))
-	})
+	rows, err := queries.GetOnlinePlayers(context.Background())
+	handleFatalErr(err)
+	for _, row := range rows {
+		currentPlayers = append(currentPlayers, onlinePlayer{ // TODO sort names
+			Uuid:          required(row.UserUuid, "online player user_uuid"),
+			Name:          required(row.UserName, "online player user_name"),
+			GameModeName:  required(row.GameModeName, "online player game_mode_name"),
+			ServerName:    required(row.ServerName, "online player server_name"),
+			ActiveFaction: row.FactionUuid,
+			NetworkJoin:   required(row.NetworkJoin, "online player network_join"),
+			ServerJoin:    required(row.ServerJoin, "online player server_join"),
+		})
+	}
 
 	println("online players done")
 	return currentPlayers

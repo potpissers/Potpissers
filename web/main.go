@@ -8,6 +8,8 @@ import (
 	"os"
 	"time"
 
+	"Potpissers-web/db"
+
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -20,6 +22,8 @@ var postgresPool = func() *pgxpool.Pool {
 	// defer'd => main
 	return pool
 }()
+
+var queries = db.New(postgresPool)
 
 func main() {
 	defer postgresPool.Close()

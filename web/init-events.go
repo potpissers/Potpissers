@@ -13,7 +13,7 @@ var events = func() []abstractEvent {
 	for i < len(koths) && j < len(supplyDrops) {
 		koth, drop := koths[i], supplyDrops[j]
 		if koth.EndTimestamp.After(drop.EndTimestamp) {
-			events = append(events, abstractEvent{koth.CapMessage, koth.EndTimestamp})
+			events = append(events, abstractEvent{*koth.CapMessage, *koth.EndTimestamp})
 			i++
 		} else {
 			events = append(events, abstractEvent{drop.WinMessage, drop.EndTimestamp})
@@ -22,7 +22,7 @@ var events = func() []abstractEvent {
 	}
 	for i < len(koths) {
 		koth := koths[i]
-		events = append(events, abstractEvent{koth.CapMessage, koth.EndTimestamp})
+		events = append(events, abstractEvent{*koth.CapMessage, *koth.EndTimestamp})
 		i++
 	}
 	for j < len(supplyDrops) {
