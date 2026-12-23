@@ -2430,7 +2430,7 @@ public class ModeHooks {
         pm.registerEvents(new PlayerTeleportListener(), plugin);
 
         CubecoreOpCommands cubecoreOpCommands = new CubecoreOpCommands();
-        for (String commandName : List.of("opplereset", "totemreset", "getcubecorearmor", "setbalance", "sellsign", "buysign", "adddtr", "setdtrfreeze", "setcubecorevillager", "handlecubecorespawnersdontusethis", "setbardregenlevel", "setbardstrengthlevel", "simulatekothcapture", "oprevive"))
+        for (String commandName : List.of("opplereset", "totemreset", "getcubecorearmor", "setbalance", "sellsign", "buysign", "adddtr", "setdtrfreeze", "setcubecorevillager", "handlecubecorespawnersdontusethis", "setbardregenlevel", "setbardstrengthlevel", "simulatekothcapture"))
             plugin.getCommand(commandName).setExecutor(cubecoreOpCommands);
         KothsOpCommands kothsOpCommands = new KothsOpCommands();
         for (String commandName : List.of("claimkoth", "removekoth", "togglekoth", "setkothmaxtimer", "setkothminloot", "toggleactivekothpearlable", "claimcapzone", "unclaimcapzone"))
