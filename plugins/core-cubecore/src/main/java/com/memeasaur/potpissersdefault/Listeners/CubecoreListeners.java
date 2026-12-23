@@ -303,11 +303,23 @@ public class CubecoreListeners implements Listener {
             }
         }
     }
-    @EventHandler
+    // the server applies the new text after the event, so the sign is marked on the next tick
+    private static void registerSubclaimSign(Block block, Player p, FactionData factionData, String type, String message) {
+        SCHEDULER.runTask(plugin, () -> {
+            if (block.getState() instanceof Sign sign && PlainTextComponentSerializer.plainText().serialize(sign.getSide(Side.FRONT).line(0)).equals(type)) {
+                sign.setWaxed(true);
+                sign.getPersistentDataContainer().set(KEY_SUBCLAIM, PersistentDataType.STRING, factionData.uuid.toString());
+                sign.update();
+                p.sendMessage(message);
+            }
+        });
+    }
+    @EventHandler(ignoreCancelled = true)
     void onUpdateSignPlayer(SignChangeEvent e) {
+        if (e.getSide() != Side.FRONT)
+            return;
         Block block = e.getBlock();
-        Sign sign = (Sign) block.getState();
-        switch (PlainTextComponentSerializer.plainText().serialize(sign.getSide(Side.FRONT).line(0))) {
+        switch (PlainTextComponentSerializer.plainText().serialize(e.line(0))) { // the block's state still has the old text
             case "[Subclaim]" -> {
                 Player p = e.getPlayer();
                 if (!(playerDataCache.get(p).getNullableFaction() instanceof FactionData factionData)) {
@@ -320,12 +332,8 @@ public class CubecoreListeners implements Listener {
                     p.sendMessage("invalid (claim)");
                     return;
                 }
-                else {
-                    sign.setWaxed(true);
-                    sign.getPersistentDataContainer().set(KEY_SUBCLAIM, PersistentDataType.STRING, factionData.uuid.toString());
-                    sign.update();
-                    p.sendMessage("subclaim created");
-                }
+                else
+                    registerSubclaimSign(block, p, factionData, "[Subclaim]", "subclaim created");
             }
             case "[Officer]" -> {
                 Player p = e.getPlayer();
@@ -344,14 +352,11 @@ public class CubecoreListeners implements Listener {
                             .thenAccept(isOfficer -> {
                                 if (!isOfficer) {
                                     p.sendMessage("invalid (perms)");
-                                    sign.getBlock().breakNaturally();
+                                    if (block.getState() instanceof Sign)
+                                        block.breakNaturally();
                                 }
-                                else {
-                                    sign.setWaxed(true);
-                                    sign.getPersistentDataContainer().set(KEY_SUBCLAIM, PersistentDataType.STRING, factionData.uuid.toString());
-                                    sign.update();
-                                    p.sendMessage("officer subclaim created");
-                                }
+                                else
+                                    registerSubclaimSign(block, p, factionData, "[Officer]", "officer subclaim created");
                             });
             }
             case "[Leader]" -> { // TODO actually co-leader

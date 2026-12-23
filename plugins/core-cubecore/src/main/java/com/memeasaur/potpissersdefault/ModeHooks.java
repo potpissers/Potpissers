@@ -7,6 +7,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.block.Block;
+import com.memeasaur.potpissersdefault.Util.Cubecore.SubclaimSigns;
 import org.bukkit.*;
 import org.bukkit.block.BlockFace;
 import org.bukkit.command.Command;
@@ -127,7 +128,6 @@ import org.bukkit.event.block.BlockBreakEvent;
 import static com.memeasaur.potpissersdefault.ModeConstants.ROAD_CLAIMS;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.block.CreatureSpawner;
-import org.bukkit.block.sign.Side;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ExperienceOrb;
@@ -175,7 +175,6 @@ import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffects.*;
 import static com.memeasaur.potpissersdefault.ModeConstants.CLAIM_UN_CLICKABLE_BLOCKS;
-import org.bukkit.block.data.Attachable;
 import java.util.stream.Stream;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.Sounds.CLASS_ACTIVE_SOUND;
 import org.bukkit.event.block.Action;
@@ -1081,14 +1080,9 @@ public class ModeHooks {
     }
     public static void handleModeBlockBroken(BlockBreakEvent e, Player p, Block block, Object blockClaim) {
         // Cubecore start
-        if (block instanceof Sign sign && sign.getPersistentDataContainer().get(KEY_SUBCLAIM, PersistentDataType.STRING) instanceof String factionUUIDString && UUID.fromString(factionUUIDString).equals(blockClaim)) {
-            switch (PlainTextComponentSerializer.plainText().serialize(sign.getSide(Side.FRONT).line(0))) {
-                case "[Subclaim]" -> {
-
-                }
-            }
+        if (blockClaim instanceof UUID claimFaction && SubclaimSigns.handleBreak(p, block, claimFaction)) {
             e.setCancelled(true);
-            return; // TODO officer+
+            return;
         }
         switch (block.getType()) {
             case DIAMOND_ORE, DEEPSLATE_DIAMOND_ORE -> {
@@ -1727,29 +1721,12 @@ public class ModeHooks {
                     return true;
                 }
                 else {
-                    BlockState blockState = block.getState();
-                    if (blockState instanceof DoubleChest doubleChest) {
-                        if (doubleChest.getLeftSide() instanceof InventoryHolder inventoryHolder && inventoryHolder.getInventory().getLocation() instanceof Location location && handleSubclaimSignCheck(location.getBlock(), p, e))
-                            return true;
-                        else if (doubleChest.getRightSide() instanceof InventoryHolder inventoryHolder && inventoryHolder.getInventory().getLocation() instanceof Location location && handleSubclaimSignCheck(location.getBlock(), p, e))
-                            return true;
-                    }
-                    else if (blockState instanceof InventoryHolder) {
-                        if (handleSubclaimSignCheck(block, p, e))
-                            return true;
-                    }
+                    if (block.getState() instanceof InventoryHolder && SubclaimSigns.handleOpen(e, p, block, factionUUID))
+                        return true;
                 }
             }
         }
         // Cubecore end
-        return false;
-    }
-    private static boolean handleSubclaimSignCheck(Block block, Player p, Cancellable e) {
-        for (Block blockIteration : List.of(block.getRelative(BlockFace.NORTH), block.getRelative(BlockFace.SOUTH), block.getRelative(BlockFace.EAST), block.getRelative(BlockFace.WEST), block.getRelative(BlockFace.UP)))
-            if (blockIteration instanceof Sign sign && ((Attachable)sign).isSupported(block) && sign.getPersistentDataContainer().get(KEY_SUBCLAIM, PersistentDataType.STRING) != null && Stream.concat(sign.getSide(Side.BACK).lines().stream(), sign.getSide(Side.FRONT).lines().stream()).noneMatch(line -> PlainTextComponentSerializer.plainText().serialize(line).contains(p.getName()))) {
-                e.setCancelled(true);
-                return true;
-            } // TODO -> officer+
         return false;
     }
     public static boolean isModeSmallBag(Block block) {
