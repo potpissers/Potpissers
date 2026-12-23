@@ -28,6 +28,7 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Constants.ClaimsConstants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Constants.ClaimsConstants.WILDERNESS_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Methods.TimerUtils.doOrUpdateScoreboardTimer;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class EntityDamageByEntityListener implements Listener {
     private final PotpissersDefault plugin;
@@ -63,9 +64,7 @@ public class EntityDamageByEntityListener implements Listener {
                                 return;
                             } // Claims
                         }
-                        // Soup start
-                        e.setDamage(Math.max(e.getDamage() - 1, 1));
-                        // Soup end
+                        ModeHooks.handleModeMeleeDamage(e);
                         // Movement cd start
                         ItemStack weapon = p.getInventory().getItemInMainHand();
                         if (weapon.getEnchantmentLevel(Enchantment.KNOCKBACK) > 0) {
@@ -94,7 +93,7 @@ public class EntityDamageByEntityListener implements Listener {
                     // Fishing rod start
                     case PROJECTILE -> {
                         switch (e.getDamager().getType()) {
-                            case FISHING_BOBBER -> e.setCancelled(true);
+                            case FISHING_BOBBER -> ModeHooks.handleModeFishingBobberHit(e);
                             // Movement cd start
                             case ARROW -> {
                                 Arrow aa = (Arrow) e.getDamager();
