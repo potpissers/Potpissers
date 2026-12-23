@@ -6,3 +6,8 @@ out/
 *.iml
 *.class
 .kotlin/
+
+# Real environment files. Only the examples are committed.
+.env
+.env.*
+!.env.*.example

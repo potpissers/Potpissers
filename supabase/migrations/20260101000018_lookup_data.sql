@@ -1,5 +1,5 @@
--- Runs again whenever this file changes. Never reuse an id: other tables refer to them.
--- Taking a row out of this file does not delete it from the database (except tips).
+-- Ranks, shop items, chat types and tips. Never reuse an id: other tables refer to them.
+-- To change these, add a new migration.
 
 INSERT INTO chat_ranks (id, name)
 VALUES (0, 'admin'),

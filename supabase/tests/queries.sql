@@ -1,4 +1,4 @@
--- Run against a migrated database: psql -v ON_ERROR_STOP=1 -f tests/queries.sql
+-- Run against a migrated database: see supabase/README.md.
 -- Every test rolls back, so it leaves no data behind.
 \set a '''00000000-0000-0000-0000-00000000000a'''
 \set b '''00000000-0000-0000-0000-00000000000b'''
