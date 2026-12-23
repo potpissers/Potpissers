@@ -15,7 +15,7 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.material.Directional;
+import org.bukkit.block.data.Directional;
 import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
