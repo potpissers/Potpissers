@@ -283,7 +283,7 @@ public class ModeHooks {
                         }));
     }
     public static boolean handleModeSubcommand(PartyCommands commands, Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
-        if (command.getName().equalsIgnoreCase("faction"))
+        if (command.getName().equalsIgnoreCase("faction")) {
             switch (args[0]) {
                 case "ff", "friendlyfire", "toggleff" -> {
                     if (args.length != 1)
@@ -514,9 +514,12 @@ public class ModeHooks {
                     handleStuckCommand(p, data);
                     return true;
                 }
-                case "default" ->
-                        p.sendMessage(getNormalComponent("invalid (args)"));
+                default -> {
+                    return false;
+                }
             }
+            return true;
+        }
         return false;
     }
     public static void handleSoloFocus(OfflinePlayer offlinePlayerArg, Player p, String commandName) {
