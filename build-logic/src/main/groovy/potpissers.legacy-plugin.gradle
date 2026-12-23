@@ -1,0 +1,15 @@
+// A 1.21 game mode plugin built on the sources in plugins/core-legacy.
+plugins {
+    id 'potpissers.paper-plugin'
+}
+
+base.archivesName = 'Potpissers-default'
+java.sourceCompatibility = JavaVersion.VERSION_16
+java.targetCompatibility = JavaVersion.VERSION_16
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:1.21-R0.1-SNAPSHOT'
+}
+
+// Sources shared with other plugins, compiled into this jar.
+sourceSets.main.java.srcDir '../core-legacy/src/main/java'
