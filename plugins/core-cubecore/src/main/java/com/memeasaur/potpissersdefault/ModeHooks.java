@@ -2092,7 +2092,7 @@ public class ModeHooks {
                     }
                 }
             } else if (factionData1 != null && factionData.allyCache.contains(factionData1.uuid)) {
-                p.sendMessage(getDangerComponent("caution: " + p.getName() + " is your ally"));
+                p.sendMessage(getDangerComponent("caution: " + p1.getName() + " is your ally"));
                 p1.sendMessage(getDangerComponent("caution: ally hit you"));
             }
         }
