@@ -32,6 +32,8 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
+import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
+import org.bukkit.material.Directional;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -376,6 +378,12 @@ public class ModeHooks {
         else
             return false;
         return true;
+    }
+    public static boolean handleModePlayerCommand(PotpissersOpCommands commands, String commandName, Player p, String[] args) {
+        return false;
+    }
+    public static BlockFace getLootChestDirection(Block block) {
+        return block.getBlockData() instanceof Directional directional ? directional.getFacing() : null;
     }
     private record FocusConsumers(BiConsumer<FactionData, Player> factionConsumer1, BiConsumer<Player, OfflinePlayer> playerConsumer1, BiConsumer<FactionData, Player> factionConsumer2, BiConsumer<Player, OfflinePlayer> playerConsumer2) {}
 

@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands;
 
+import com.memeasaur.potpissersdefault.ModeHooks;
 import com.memeasaur.potpissersdefault.Classes.*;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -21,7 +22,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.BlockInventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;
-import org.bukkit.material.Directional;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
@@ -195,6 +195,10 @@ public class PotpissersOpCommands implements CommandExecutor {
                     return true;
                 }
                 // LootChests end
+                default -> {
+                    if (ModeHooks.handleModePlayerCommand(this, commandName, p, args))
+                        return true;
+                }
                 // ServerWarping start
                 case "addservergateway" -> {
                     if (args.length != 1)
@@ -666,13 +670,13 @@ public class PotpissersOpCommands implements CommandExecutor {
                             sender.sendMessage("done"));
         }
     }
-    void handleUpsertLootTableChestCommand(Player p, String argLootTableName, int serverId) {
+    public void handleUpsertLootTableChestCommand(Player p, String argLootTableName, int serverId) {
         if (!(p.getTargetBlockExact(4) instanceof Block block) || (!(block.getState() instanceof BlockInventoryHolder blockInventoryHolder)))
             p.sendMessage("?");
         else if (Arrays.stream(LootTableType.values()).noneMatch(enumValue -> enumValue.name().equals(argLootTableName)))
             p.sendMessage("?");
         else {
-            LootChestData data = new LootChestData(LootTableType.valueOf(argLootTableName), 1, 2, 600, block.getBlockData() instanceof Directional directional ? directional.getFacing() : null, block.getType());
+            LootChestData data = new LootChestData(LootTableType.valueOf(argLootTableName), 1, 2, 600, ModeHooks.getLootChestDirection(block), block.getType());
             LocationCoordinate locationCoordinate = new LocationCoordinate(block);
             fetchQueryVoid(POSTGRES_POOL, "call upsert_loot_table_chest(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", new Object[]{serverId, argLootTableName, locationCoordinate.worldName(), locationCoordinate.x(), locationCoordinate.y(), locationCoordinate.z(), data.minAmount(), data.lootVariance(), data.restockTime(), data.enumChestDirection() instanceof BlockFace blockFace ? blockFace.name() : null, data.blockMaterial().name()})
                     .thenRun(() -> {
@@ -688,7 +692,7 @@ public class PotpissersOpCommands implements CommandExecutor {
 //                                                }));
         }
     }
-    void handleDeleteLootTableChestCommand(Player p, int serverId) {
+    public void handleDeleteLootTableChestCommand(Player p, int serverId) {
         if (!(p.getTargetBlockExact(4) instanceof Block block) || (!(block.getState() instanceof BlockInventoryHolder)))
             p.sendMessage("?");
         else if (!lootChestsCache.containsKey(new LocationCoordinate(block)))

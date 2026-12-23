@@ -11,6 +11,11 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
+import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.data.Directional;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.MINEZ_SERVER_ID;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -43,5 +48,21 @@ public class ModeHooks {
     }
     public static boolean createModePartyForInvite(AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p, CompletableFuture<AbstractPartyData> futureParty) {
         return false;
+    }
+    public static boolean handleModePlayerCommand(PotpissersOpCommands commands, String commandName, Player p, String[] args) {
+        switch (commandName) {
+            case "setmzchest" -> {
+                commands.handleUpsertLootTableChestCommand(p, args[0], MINEZ_SERVER_ID);
+                return true;
+            }
+            case "unsetmzchest" -> {
+                commands.handleDeleteLootTableChestCommand(p, MINEZ_SERVER_ID);
+                return true;
+            }
+        }
+        return false;
+    }
+    public static BlockFace getLootChestDirection(Block block) {
+        return block.getBlockData() instanceof Directional directional ? directional.getFacing() : null;
     }
 }
