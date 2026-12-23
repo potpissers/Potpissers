@@ -13,6 +13,8 @@ import java.util.UUID;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
+import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class BlockPlaceListener implements Listener {
     @EventHandler
@@ -42,7 +44,7 @@ public class BlockPlaceListener implements Listener {
                     // Cubecore start
                     PlayerData data = playerDataCache.get(p);
                     if (blockClaim instanceof UUID factionUUID &&
-                            (!(data.playerFightTracker instanceof PlayerFightTracker playerFightTracker) || !(playerFightTracker.statTracker instanceof FightTracker fightTracker) || !fightTracker.fightPartiesContains(factionUUID))) {
+                            (!(data.playerFightTracker instanceof PlayerFightTracker playerFightTracker) || !(playerFightTracker.statTracker instanceof FightTracker fightTracker) || !ModeHooks.fightPartiesContains(fightTracker, factionUUID))) {
                         e.setCancelled(true);
                         return;
                     }

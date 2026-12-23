@@ -15,6 +15,21 @@ import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.material.Directional;
+import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
+import java.util.function.Supplier;
+import java.util.List;
+import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.entity.FishHook;
+import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.entity.Entity;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.block.BlockDamageEvent;
+import org.bukkit.inventory.CraftingInventory;
+import org.bukkit.inventory.ItemStack;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -53,5 +68,50 @@ public class ModeHooks {
     }
     public static BlockFace getLootChestDirection(Block block) {
         return block.getBlockData() instanceof Directional directional ? directional.getFacing() : null;
+    }
+    public static void handleModeScoreboardTimerTick(ScoreboardTimer scoreboardTimer) {
+    }
+    public static boolean isUnbreakableClaim(Object blockClaim) {
+        return !blockClaim.equals(WILDERNESS_CLAIM);
+    }
+    public static CompletableFuture<Optional<UUID>> handleModeMainPartyUUID(UUID playerUUID, CompletableFuture<Optional<UUID>> futureOptionalNetworkPartyUUID) {
+        return futureOptionalNetworkPartyUUID;
+    }
+    public static CompletableFuture<String> handleModePartyName(UUID partyUuid, Supplier<CompletableFuture<String>> futureName) {
+        return futureName.get();
+    }
+    public static String getModeKitName(Player p, String[] strings, String defaultKitName) {
+        return strings.length > 0 ? strings[0] : defaultKitName;
+    }
+    public static boolean handleModeClaimCommand(String commandName, Player p) {
+        return false;
+    }
+    public static List<String> handleModeTabComplete(PartyTabCompleter commands, String commandName, String[] strings) {
+        return null;
+    }
+    public static void handleModeUnallied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeUnenemied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeAllied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeEnemied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeRespawn(PlayerRespawnEvent e) {
+    }
+    public static boolean handleModeReelIn(FishHook hook, PlayerFishEvent e, Player p) {
+        return false;
+    }
+    public static void handleModeEntityLoad(Entity entity) {
+    }
+    public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
+    }
+    public static void handleModeJoinArmor(Player p) {
+    }
+    public static void handleModeJoined(Player p) {
+    }
+    public static void handleModeBlockDamage(BlockDamageEvent e, Block block) {
+    }
+    public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
     }
 }

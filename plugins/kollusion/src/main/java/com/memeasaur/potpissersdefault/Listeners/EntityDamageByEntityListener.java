@@ -38,7 +38,7 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTe
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.TAG_LOGOUT_TIMER;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
-import static com.memeasaur.potpissersdefault.Util.Claim.Methods.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
@@ -50,6 +50,7 @@ import static org.bukkit.enchantments.Enchantment.SHARPNESS;
 import static org.bukkit.potion.PotionEffectType.STRENGTH;
 import static org.bukkit.potion.PotionEffectType.WEAKNESS;
 import static org.bukkit.potion.PotionEffectType.*;
+import static com.memeasaur.potpissersdefault.ModeConstants.KNOCKBACK_CD;
 
 public class EntityDamageByEntityListener implements Listener {
     @EventHandler

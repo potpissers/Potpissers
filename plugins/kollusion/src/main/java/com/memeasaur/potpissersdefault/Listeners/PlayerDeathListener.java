@@ -49,8 +49,8 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.serializeBukkitBinary;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.executePgNotify;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchUserIsBandit;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.RETURN_PLAYER_IS_POTENTIAL_BANDIT;
+import static com.memeasaur.potpissersdefault.ModeHooks.fetchUserIsBandit;
+import static com.memeasaur.potpissersdefault.ModeConstants.RETURN_PLAYER_IS_POTENTIAL_BANDIT;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataVoid;
 
 public class PlayerDeathListener implements Listener {

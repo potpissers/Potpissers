@@ -16,6 +16,7 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.*;
+import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
 
 public class BlockBreakListener implements Listener {
     @EventHandler

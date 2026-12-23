@@ -26,14 +26,55 @@ import static com.memeasaur.potpissersdefault.Classes.TeamType.*;
 import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.handleLogoutTeleport;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.STRING_F_HOME;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.STRING_F_STUCK;
+import static com.memeasaur.potpissersdefault.ModeConstants.STRING_F_HOME;
+import static com.memeasaur.potpissersdefault.ModeConstants.STRING_F_STUCK;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
 import com.memeasaur.potpissersdefault.Commands.PotpissersOpCommands;
 import org.bukkit.material.Directional;
+import static com.memeasaur.potpissersdefault.ModeConstants.RETURN_CURRENT_BALANCE;
+import static com.memeasaur.potpissersdefault.ModeConstants.UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE;
+import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
+import com.memeasaur.potpissersdefault.Classes.ScoreboardClassItemTimer;
+import com.memeasaur.potpissersdefault.Classes.PlayerData;
+import javax.annotation.Nullable;
+import java.util.UUID;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
+import com.memeasaur.potpissersdefault.Classes.LoggerData;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.Piglin;
+import org.bukkit.inventory.ItemStack;
+import static com.memeasaur.potpissersdefault.Classes.ScoreboardData.*;
+import com.memeasaur.potpissersdefault.Classes.FightTracker;
+import java.util.Optional;
+import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.*;
+import java.util.function.Supplier;
+import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
+import java.util.List;
+import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
+import java.util.ArrayList;
+import com.memeasaur.potpissersdefault.Classes.AbstractPartyData;
+import com.memeasaur.potpissersdefault.Classes.FactionData;
+import com.memeasaur.potpissersdefault.Classes.TeamType;
+import static com.memeasaur.potpissersdefault.Classes.FactionData.getOnlineFactions;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
+import org.bukkit.entity.FishHook;
+import org.bukkit.event.player.PlayerFishEvent;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.handleIsRestrictedMovementKothCheck;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.*;
+import org.bukkit.event.player.PlayerQuitEvent;
+import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.executeNetworkPartyMessage;
+import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
+import org.bukkit.Material;
+import org.bukkit.event.block.BlockDamageEvent;
+import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CROWBAR_ITEM;
+import org.bukkit.inventory.CraftingInventory;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -495,5 +536,182 @@ public class ModeHooks {
                         handleLogoutTeleport(p, data, STRING_F_STUCK, world.getHighestBlockAt(warpClaimCoordinate.x(), warpClaimCoordinate.z()).getLocation());
                     });
         }
+    }
+    public static void handleModeScoreboardTimerTick(ScoreboardTimer scoreboardTimer) {
+        // Cubecore start
+        if (scoreboardTimer instanceof ScoreboardClassItemTimer classTimer && classTimer.booster > 0) {
+            classTimer.booster--;
+            if (scoreboardTimer.timer > 0)
+                scoreboardTimer.timer--;
+        }
+        // Cubecore end
+    }
+    public static boolean isUnbreakableClaim(Object blockClaim, @Nullable PlayerData optionalData) { // Cubecore
+        return (blockClaim instanceof String && !PLACEABLE_CLAIMS.contains(blockClaim))
+                || (blockClaim instanceof UUID factionUUID && (raidableFactionsCacheContains(factionUUID) || optionalData != null && optionalData.uuid.equals(factionUUID)))
+                || blockClaim instanceof Integer; // Cubecore
+    }
+    public static void handleGivePiglinLoggerItem(LoggerData loggerData, ItemStack itemStack, Piglin piglin) {
+        ItemStack[] playerInventory = loggerData.playerInventory;
+        for (int i = 0; i < playerInventory.length; i++)
+            if (playerInventory[i] == null || playerInventory[i].getType().isAir()) {
+                playerInventory[i] = itemStack;
+                return;
+            }
+        // else
+        Item item = piglin.getWorld().dropItem(piglin.getEyeLocation(), itemStack);
+        item.setVelocity(piglin.getLocation().getDirection().multiply(0.3));
+    }
+    public static boolean fightPartiesContains(FightTracker fightTracker, UUID uuid) {
+        return fightTracker.players.keySet().stream().anyMatch(party -> party.uuid.equals(uuid));
+    }
+    public static CompletableFuture<Optional<UUID>> handleModeMainPartyUUID(UUID playerUUID, CompletableFuture<Optional<UUID>> futureOptionalNetworkPartyUUID) {
+        // Cubecore start
+        return fetchExistingFactionUUID(playerUUID).thenCompose(optional -> {
+            if (optional.isPresent())
+                return CompletableFuture.completedFuture(optional);
+            else
+        // Cubecore end
+        return futureOptionalNetworkPartyUUID; // !
+            // Cubecore start
+        });
+        // Cubecore end
+    }
+    public static CompletableFuture<String> handleModePartyName(UUID partyUuid, Supplier<CompletableFuture<String>> futureName) {
+        // Cubecore start
+        return fetchPgCallOptionalT("{? = call get_faction_name(?, ?)}", Types.VARCHAR, new Object[]{partyUuid, POSTGRESQL_SERVER_ID}, String.class)
+                .thenCompose(optional -> {
+                    if (optional.isPresent())
+                        return CompletableFuture.completedFuture(optional.get());
+                    else
+        // Cubecore end
+        return futureName.get();
+                    // Cubecore start
+                });
+        // Cubecore end
+    }
+    public static String getModeKitName(Player p, String[] strings, String defaultKitName) {
+        return strings.length > 0 ? strings[0] : defaultKitName;
+    }
+    public static boolean handleModeClaimCommand(String commandName, Player p) {
+        switch (commandName) {
+            // Cubecore start
+            case "claimwarzone" -> {
+                PlayerData data = playerDataCache.get(p);
+                handleOpClaimArea(p, data.claimPos1, data.claimPos2, WARZONE_CLAIM);
+                return true;
+            }
+            case "claimprotectedwarzone" -> {
+                PlayerData data = playerDataCache.get(p);
+                handleOpClaimArea(p, data.claimPos1, data.claimPos2, PROTECTED_WARZONE_CLAIM);
+                return true;
+            }
+            case "claimprotectedroad" -> {
+                PlayerData data = playerDataCache.get(p);
+                handleOpClaimArea(p, data.claimPos1, data.claimPos2, PROTECTED_ROAD_CLAIM);
+                return true;
+            }
+            case "claimoverworldroad" -> {
+                PlayerData data = playerDataCache.get(p);
+                handleOpClaimArea(p, data.claimPos1, data.claimPos2, OVERWORLD_ROAD_CLAIM);
+                return true;
+            }
+            // Cubecore end
+        }
+        return false;
+    }
+    public static List<String> handleModeTabComplete(PartyTabCompleter commands, String commandName, String[] strings) {
+        if (commandName.equals("faction")) {
+            ArrayList<String> completes = new ArrayList<>(commands.handlePartyCompletes(strings));
+            completes.addAll(handleFactionCompletes(strings));
+            return completes;
+        }
+        return null;
+    }
+    private static List<String> handleFactionCompletes(String[] strings) {
+        switch (strings.length) {
+            case 1 -> {
+                return List.of("claimchunk"
+                        , "claim"
+                        , "home"
+                        , "sethome"
+                        , "rename"
+                        , "deposit"
+                        , "withdraw"
+                        , "unclaimall");
+            }
+        }
+        return List.of();
+    }
+    public static void handleModeUnallied(AbstractPartyData party, UUID uuid) {
+        // Cubecore start
+        if (party instanceof FactionData factionData)
+            factionData.handleNameplateUpdate(uuid, TeamType.NEUTRAL); // TODO -> this should be solo/neutrals but whatever
+        // Cubecore end
+    }
+    public static void handleModeUnenemied(AbstractPartyData party, UUID uuid) {
+        // Cubecore start
+        if (party instanceof FactionData factionData && getOnlineFactions().anyMatch(facIter -> facIter.uuid.equals(uuid)))
+            factionData.handleNameplateUpdate(uuid, TeamType.NEUTRAL);
+        // Cubecore end
+    }
+    public static void handleModeAllied(AbstractPartyData party, UUID uuid) {
+        // Cubecore start
+        if (party instanceof FactionData factionData)
+            factionData.handleNameplateUpdate(uuid, TeamType.ALLY);
+        // Cubecore end
+    }
+    public static void handleModeEnemied(AbstractPartyData party, UUID uuid) {
+        // Cubecore start
+        if (party instanceof FactionData factionData && getOnlineFactions().anyMatch(facIteration -> facIteration.uuid.equals(uuid)))
+            factionData.handleNameplateUpdate(uuid, TeamType.ENEMY);
+        // Cubecore end
+    }
+    public static void handleModeRespawn(PlayerRespawnEvent e) {
+    }
+    public static boolean handleModeReelIn(FishHook hook, PlayerFishEvent e, Player p) {
+        // Cubecore start
+        if (handleIsRestrictedMovementKothCheck(getClaim(new ClaimCoordinate(hook.getLocation())), e, p))
+            return true;
+        // Cubecore end
+        return false;
+    }
+    public static void handleModeEntityLoad(Entity entity) {
+    }
+    public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
+        // Cubecore start // TODO -> upstream this?
+        if (!p.isOp()) {
+            data.getCurrentParties()
+                    .forEach(party -> executeNetworkPartyMessage(party.uuid, fetchNonnullPartyName(party.uuid), e.quitMessage()));
+            e.quitMessage(null);
+        }
+        // Cubecore end
+    }
+    public static void handleModeJoinArmor(Player p) {
+    }
+    public static void handleModeJoined(Player p) {
+    }
+    public static void handleModeBlockDamage(BlockDamageEvent e, Block block) {
+        switch (block.getType()) {
+            // Cubecore start
+            case END_PORTAL_FRAME -> {
+                ItemStack itemStack = e.getItemInHand();
+                if (itemStack.getPersistentDataContainer().has(KEY_CROWBAR_ITEM)) {
+                    Player p = e.getPlayer();
+                    if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), playerDataCache.get(p))) {
+                        e.setCancelled(true);
+                        return;
+                    }
+                    else {
+                        block.breakNaturally();
+                        itemStack.damage(1, p);
+                        block.getWorld().dropItemNaturally(block.getLocation(), new ItemStack(Material.END_PORTAL_FRAME));
+                    }
+                }
+            }
+            // Cubecore end
+        }
+    }
+    public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
     }
 }

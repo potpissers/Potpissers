@@ -49,6 +49,7 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.hand
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.fetchBukkitObject;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
+import static com.memeasaur.potpissersdefault.ModeConstants.UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE;
 
 public class PlayerData extends AbstractData {
     public final Integer sqliteId; // TODO -> refactor ALL_CAPS

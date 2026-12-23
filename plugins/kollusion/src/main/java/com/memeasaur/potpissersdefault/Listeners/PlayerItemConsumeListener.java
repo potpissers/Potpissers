@@ -21,6 +21,10 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Timer.handleScoreboardTimer;
 import static org.bukkit.potion.PotionEffectType.*;
 import static org.bukkit.potion.PotionEffectType.SLOW_FALLING;
+import static com.memeasaur.potpissersdefault.ModeConstants.OPPLE_CD;
+import static com.memeasaur.potpissersdefault.ModeConstants.TICK_OPPLE_CD;
+import static com.memeasaur.potpissersdefault.ModeConstants.TOTEM_CD;
+import static com.memeasaur.potpissersdefault.ModeConstants.TICK_TOTEM_CD;
 
 public class PlayerItemConsumeListener implements Listener {
     @EventHandler

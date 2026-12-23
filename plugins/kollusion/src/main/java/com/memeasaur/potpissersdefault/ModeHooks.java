@@ -16,6 +16,36 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Directional;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.MINEZ_SERVER_ID;
+import java.sql.*;
+import java.util.*;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.Util.Crypto.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
+import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
+import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
+import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
+import java.util.function.Supplier;
+import java.util.List;
+import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionHydrationLevelTask;
+import org.bukkit.entity.FishHook;
+import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.entity.Entity;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_ANIMAL;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KOLLUSION_PASSIVE_MOBS;
+import org.bukkit.event.player.PlayerQuitEvent;
+import com.memeasaur.potpissersdefault.Classes.*;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.inventory.ItemStack;
+import static com.memeasaur.potpissersdefault.Listeners.KollusionListeners.KOLLUSION_ARMOR_HELMETS;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
+import org.bukkit.event.block.BlockDamageEvent;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.CraftingInventory;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -64,5 +94,101 @@ public class ModeHooks {
     }
     public static BlockFace getLootChestDirection(Block block) {
         return block.getBlockData() instanceof Directional directional ? directional.getFacing() : null;
+    }
+    public static CompletableFuture<Boolean> fetchUserIsBandit(UUID uuid, String address) {
+        return fetchPgCallNonnullT("{? = CALL get_user_is_bandit(?, ?, ?)}", Types.BOOLEAN, new Object[]{uuid, POSTGRESQL_SERVER_ID, getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address)}, Boolean.class);
+    }
+    public static void handleModeScoreboardTimerTick(ScoreboardTimer scoreboardTimer) {
+    }
+    public static boolean isUnbreakableClaim(Object blockClaim) {
+        return true;// Kollusion !blockClaim.equals(WILDERNESS_CLAIM);
+    }
+    public static CompletableFuture<Optional<UUID>> handleModeMainPartyUUID(UUID playerUUID, CompletableFuture<Optional<UUID>> futureOptionalNetworkPartyUUID) {
+        return futureOptionalNetworkPartyUUID;
+    }
+    public static CompletableFuture<String> handleModePartyName(UUID partyUuid, Supplier<CompletableFuture<String>> futureName) {
+        return futureName.get();
+    }
+    public static String getModeKitName(Player p, String[] strings, String defaultKitName) {
+        // Kollusion start
+        if (strings.length > 0)
+            p.sendMessage("?");
+        // Kollusion end
+        String kitName = defaultKitName; // Kollusion strings.length > 0 ? strings[0] : defaultKitName;
+        return kitName;
+    }
+    public static boolean handleModeClaimCommand(String commandName, Player p) {
+        return false;
+    }
+    public static List<String> handleModeTabComplete(PartyTabCompleter commands, String commandName, String[] strings) {
+        return null;
+    }
+    public static void handleModeUnallied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeUnenemied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeAllied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeEnemied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeRespawn(PlayerRespawnEvent e) {
+        // Kollusion start
+        handleKollusionHydrationLevelTask(e.getPlayer());
+        // Kollusion end
+    }
+    public static boolean handleModeReelIn(FishHook hook, PlayerFishEvent e, Player p) {
+        return false;
+    }
+    public static void handleModeEntityLoad(Entity entity) {
+        // Kollusion start
+        if (KOLLUSION_PASSIVE_MOBS.contains(entity.getType()) && !entity.getPersistentDataContainer().has(KEY_KOLLUSION_ANIMAL))
+            entity.remove();
+        // Kollusion end
+    }
+    public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
+    }
+    public static void handleModeJoinArmor(Player p) {
+        // Kollusion start
+        if (p.getInventory().getHelmet() instanceof ItemStack itemStack && KOLLUSION_ARMOR_HELMETS.contains(itemStack.getType()))
+            p.getAttribute(Attribute.ARMOR).setBaseValue(1);
+        // Kollusion end
+    }
+    public static void handleModeJoined(Player p) {
+        // Kollusion start
+        p.setPlayerTime(6000, false);
+
+        if (!p.hasPlayedBefore())
+            handleKollusionHydrationLevelTask(p);
+        // Kollusion end
+    }
+    public static void handleModeBlockDamage(BlockDamageEvent e, Block block) {
+    }
+    public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
+        // Kollusion start
+        HashMap<Enchantment, Integer> kollusionRepairEnchants = null;
+        for (ItemStack itemStack : inventory.getMatrix()) {
+            if (itemStack != null) {
+                if (kollusionRepairEnchants == null)
+                    kollusionRepairEnchants = new HashMap<>(itemStack.getEnchantments());
+                else {
+                    Map<Enchantment, Integer> iterationEnchants = itemStack.getEnchantments();
+
+                    kollusionRepairEnchants.entrySet().removeIf(entry -> {
+                        Enchantment enchantment = entry.getKey();
+                        Integer iterationEnchantmentLevel = iterationEnchants.getOrDefault(enchantment, 0);
+                        if (iterationEnchantmentLevel == 0)
+                            return true;
+                        else {
+                            entry.setValue(Math.min(iterationEnchantmentLevel, entry.getValue()));
+                            return false;
+                        }
+                    });
+                }
+            }
+        }
+
+        if (kollusionRepairEnchants != null)
+            result.addEnchantments(kollusionRepairEnchants);
+        // Kollusion end
     }
 }

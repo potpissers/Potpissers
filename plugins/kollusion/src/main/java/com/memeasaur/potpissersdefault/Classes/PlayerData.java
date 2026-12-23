@@ -42,7 +42,7 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.hand
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.fetchBukkitObject;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchChatRankName;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchUserIsBandit;
+import static com.memeasaur.potpissersdefault.ModeHooks.fetchUserIsBandit;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
 
 public class PlayerData extends AbstractData {

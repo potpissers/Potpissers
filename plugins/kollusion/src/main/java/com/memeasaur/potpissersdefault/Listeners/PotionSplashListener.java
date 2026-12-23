@@ -13,7 +13,7 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.headSplashPotion
 import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.duelEntities;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.DEBUFF_EFFECTS;
-import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.Potion.NOT_NERFED_SPLASH_EFFECTS;
+import static com.memeasaur.potpissersdefault.ModeConstants.NOT_NERFED_SPLASH_EFFECTS;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.COMBAT_TAG;
 import static com.memeasaur.potpissersdefault.Util.Combat.Methods.handleCombatTag;
 

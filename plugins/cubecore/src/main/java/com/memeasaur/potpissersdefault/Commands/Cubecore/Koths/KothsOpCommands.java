@@ -20,7 +20,7 @@ import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.doObjectUnclaim;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.handleOpClaimArea;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getFocusComponent;
-import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.DATA_CAPZONES;
+import static com.memeasaur.potpissersdefault.ModeConstants.DATA_CAPZONES;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handleBlockingFileSerialization;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.writeBinaryFile;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
