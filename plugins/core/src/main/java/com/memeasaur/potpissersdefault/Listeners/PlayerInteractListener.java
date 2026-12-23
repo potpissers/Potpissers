@@ -8,21 +8,14 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import net.kyori.adventure.text.Component;
-import org.bukkit.FluidCollisionMode;
-import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
-import org.bukkit.block.ShulkerBox;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.PigZombie;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
-import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -30,24 +23,18 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.inventory.meta.PotionMeta;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionType;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
-import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getLogoutTeleportTimer;
 import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getShulkerTimer;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Item.Constants.KEY_SERVER_COMPASS;
 import static com.memeasaur.potpissersdefault.Util.Item.Constants.SERVER_COMPASS_INVENTORY;
-import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.*;
-import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.PHANTOM_BLADE_CD;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Methods.doLoneSwordEffects;
@@ -58,8 +45,7 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.handleLoo
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.KEY_CUBECORE_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.SPAWN_CLAIM;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
-
-import static org.bukkit.potion.PotionEffectType.*;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class PlayerInteractListener implements Listener {
     @EventHandler
@@ -70,6 +56,8 @@ public class PlayerInteractListener implements Listener {
             if (!p.getGameMode().isInvulnerable() && block != null && e.getAction().equals(Action.RIGHT_CLICK_BLOCK)) {
                 Object blockClaim = getClaim(new ClaimCoordinate(block));
                 Material blockType = block.getType();
+                if (ModeHooks.handleModeClaimClick(e, p, block, blockType, blockClaim))
+                    return;
                 switch (blockType) {
                     case CHEST -> {
                         Chest chest = (Chest) block.getState();
@@ -99,19 +87,16 @@ public class PlayerInteractListener implements Listener {
                          LIGHT_BLUE_SHULKER_BOX -> {
                         PlayerData data = playerDataCache.get(p);
                         data.shulkerLocation = new LocationCoordinate(block);
-
-                        // Kollusion start
-                        boolean isSmallBag = block.getState() instanceof ShulkerBox shulkerBox && shulkerBox.getPersistentDataContainer().has(KEY_KOLLUSION_SMALL_BAG);
-                        // Kollusion end
-                        if (isKollusionShulkerLocked(data, isSmallBag)) { // Kollusion
+                        boolean isSmallBag = ModeHooks.isModeSmallBag(block);
+                        if (ModeHooks.isModeShulkerUseLocked(data, isSmallBag)) {
                             e.setCancelled(true);
                             if (data.shulkerTimerTask instanceof BukkitTask task && !task.isCancelled()) {
-                                p.sendMessage(getDangerComponent(!isSmallBag ? "cancelled (shulker timer)" : "cancelled (small bag timer)")); // Kollusion
+                                p.sendMessage(getDangerComponent(ModeHooks.getModeShulkerCancelMessage(isSmallBag)));
                                 return;
                             }
                             else {
                                 data.shulkerCd = Math.max(data.shulkerCd, data.logoutTeleportTimer);
-                                doShulkerActionBarMsg(p, isSmallBag, data); // Kollusion
+                                ModeHooks.doModeShulkerActionBarMsg(p, isSmallBag, data);
                                 data.shulkerTimerTask = new BukkitRunnable() {
                                     CompletableFuture<Void> saveTimerQuery = fetchUpdatePlayerDataIntVoid("shulker_cd", data.shulkerCd, data.sqliteId);
                                     @Override
@@ -124,7 +109,7 @@ public class PlayerInteractListener implements Listener {
                                             cancel();
                                         }
                                         else {
-                                            doShulkerActionBarMsg(p, isSmallBag, data); // Kollusion
+                                            ModeHooks.doModeShulkerActionBarMsg(p, isSmallBag, data);
                                             if (saveTimerQuery.isDone())
                                                 saveTimerQuery = fetchUpdatePlayerDataIntVoid("shulker_cd", data.shulkerCd, data.sqliteId);
                                         }
@@ -143,7 +128,7 @@ public class PlayerInteractListener implements Listener {
                     switch (is.getType()) {
                         // Movement cooldown start
                         case BOW -> {
-                            if (is.getEnchantmentLevel(Enchantment.PUNCH) > 0 && playerDataCache.get(p).movementTimer.timer != 0 && playerDataCache.get(p).movementTimer.optionalSpamBuffer == 0) { // Kollusion
+                            if (is.getEnchantmentLevel(Enchantment.PUNCH) > 0 && playerDataCache.get(p).movementTimer.timer != 0 && ModeHooks.isModeBowSpamBufferClear(p)) {
                                 e.setCancelled(true);
                                 p.sendActionBar(getDangerComponent("movement cd active"));
                                 return;
@@ -158,64 +143,13 @@ public class PlayerInteractListener implements Listener {
                         }
                         // Server switcher end
 
-                        // Kollusion start
-                        case POTION -> {
-                            PotionType basePotionType = ((PotionMeta)is.getItemMeta()).getBasePotionType();
-                            if (basePotionType != null && KOLLUSION_DRINKABLE_COOLDOWN_POTION_TYPES.contains(basePotionType) && playerDataCache.get(p).speedPotTimer.timer != 0) {
-                                e.setCancelled(true);
-                                p.sendMessage(getDangerComponent("cancelled (cooldown)"));
-                                return;
-                            }
-                        }
-                        case SPLASH_POTION -> {
-                            PotionType pt = ((PotionMeta) is.getItemMeta()).getBasePotionType();
-                            if (pt != null &&
-                                    (handleIsKollusionDrinkPotionCancelled(pt, p, e) || handleIsKollusionSplashPotionCancelled(pt, p, e)))
+                        default -> {
+                            if (ModeHooks.handleModeItemUse(e, p, is, block))
                                 return;
                         }
-                        case SUGAR -> {
-                            PlayerData data = playerDataCache.get(p);
-                            p.addPotionEffect(new PotionEffect(SPEED, 900, 1));
-
-                            int currentSlownessDuration = 0;
-                            int currentSlownessAmplifier = -1;
-                            PotionEffect currentSlowness = p.getPotionEffect(SLOWNESS);
-                            if (currentSlowness != null) {
-                                currentSlownessDuration = currentSlowness.getDuration();
-                                currentSlownessAmplifier = currentSlowness.getAmplifier();
-                            }
-                            PotionEffect slownessEffect = new PotionEffect(SLOWNESS, currentSlownessDuration + 300, currentSlownessAmplifier + 1);
-
-                            data.sugarSlownessTimers.add(getSugarSlownessTaskTimer(p, data, slownessEffect));
-                            is.setAmount(is.getAmount() - 1);
-                            p.getWorld().playSound(p, Sound.ENTITY_GENERIC_EAT, 1F, 1F);
-                            p.getWorld().playSound(p, Sound.ENTITY_PLAYER_BURP, 1F, 1F);
-                        }
-                        case PAPER -> {
-                            p.addPotionEffect(new PotionEffect(HEALTH_BOOST, 80, 0));
-                            p.heal(3);
-                            is.setAmount(is.getAmount() - 1);
-                            playerDataCache.get(p).bleedingTimers.clear();
-                        }
-                        case RED_DYE, PINK_DYE, YELLOW_DYE, ORANGE_DYE, LIGHT_BLUE_DYE, LIME_DYE, LIGHT_GRAY_DYE ->
-                                handleKollusionHealKitDyes(e, playerDataCache.get(p), is, p, null);
-                        case SHEARS -> {
-
-                        }
-                        case GLASS_BOTTLE -> {
-                            Block rayTraceClickedBlock = p.getTargetBlockExact(5, FluidCollisionMode.SOURCE_ONLY);
-                            if (rayTraceClickedBlock != null && KOLLUSION_WATER_SOURCES.contains(rayTraceClickedBlock.getType()) && is.getPersistentDataContainer().has(KEY_KOLLUSION_BOTTLE)) {
-                                String bottleTier = is.getPersistentDataContainer().get(KEY_KOLLUSION_BOTTLE, PersistentDataType.STRING);
-                                SCHEDULER.runTaskLater(plugin, () -> { // TODO this shit sucks
-                                    ItemStack itemStack = p.getInventory().getItem(e.getHand());
-                                    if (itemStack.getType().equals(Material.POTION) && ((PotionMeta)itemStack.getItemMeta()).getBasePotionType().equals(PotionType.WATER)) {
-                                        p.getInventory().setItem(e.getHand(), getKollusionGlassBottle(Material.POTION, bottleTier));
-                                    }
-                                }, 1L);
-                            }
-                        }
-                        // Kollusion end
                     }
+                    ModeHooks.handleModeClassItem(p, is);
+
                     // Cubecore swords start
                     if (is.getPersistentDataContainer().has(KEY_EVENT_SWORD)) {
                         String eventSwordType = is.getPersistentDataContainer().getOrDefault(KEY_EVENT_SWORD, PersistentDataType.STRING, "null");
@@ -268,22 +202,10 @@ public class PlayerInteractListener implements Listener {
         else {
             // LootChest start
             if (block != null && block.getState() instanceof Chest chest) {
-                if (lootChestsCache.containsKey(new LocationCoordinate(block))) { // Kollusion
+                if (lootChestsCache.containsKey(new LocationCoordinate(block))) {
                     handleLootChestBreak(block, chest, null);
-
-                    // Kollusion start
-                    if (Math.random() > .975) {
-                        if (Math.random() > .95) {
-                            PigZombie pigZombie = (PigZombie) block.getWorld().spawnEntity(block.getLocation(), EntityType.ZOMBIFIED_PIGLIN, CreatureSpawnEvent.SpawnReason.NATURAL);
-                            pigZombie.setBaby();
-                        }
-                        else {
-                            Zombie zombie = (Zombie) block.getWorld().spawnEntity(block.getLocation(), EntityType.ZOMBIE, CreatureSpawnEvent.SpawnReason.NATURAL);
-                            zombie.setBaby();
-                        }
-                    }
-                    // Kollusion end
-                    } // Kollusion
+                    ModeHooks.handleModeLootChestOpened(block);
+                }
                 else {
                     PersistentDataContainer persistentDataContainer = chest.getPersistentDataContainer();
                     if (persistentDataContainer.get(KEY_SUPPLY_DROP_CHEST, PersistentDataType.INTEGER) instanceof Integer id)
@@ -305,6 +227,8 @@ public class PlayerInteractListener implements Listener {
             // Cubecore swords end
         }
         // LootChest end
+
+        ModeHooks.handleModePhysicalInteract(e, block);
     }
     // Cubecore swords start
     void handlePhantomBladeEffect(Player p, Cancellable e, ItemStack is) {
@@ -324,9 +248,6 @@ public class PlayerInteractListener implements Listener {
     }
     // Cubecore swords end
 
-    void doShulkerActionBarMsg(Player p, boolean isSmallBag, PlayerData data) { // Kollusion
-        p.sendActionBar(Component.text((isSmallBag ? "small bag" : "shulker") + " (" + (int) p.getLocation().distance(data.shulkerLocation.toLocation()) + ") access in " + ((isSmallBag ? getLogoutTeleportTimer(data) : getShulkerTimer(data)) - data.shulkerCd))); // Kollusion
-    }
     public static void doEnchantmentUpdate(ItemStack is, Enchantment enchantment, int enchantmentMaxLevel, Player p, Cancellable e) {
         if (enchantmentMaxLevel == 0)
             is.removeEnchantment(enchantment);
@@ -341,21 +262,4 @@ public class PlayerInteractListener implements Listener {
         if (e != null)
             e.setCancelled(true);
     }
-
-    // Kollusion start
-    int[] getSugarSlownessTaskTimer(Player p, PlayerData data, PotionEffect potionEffect) {
-        int[] timer = new int[]{0};
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (p.isValid() && data.sugarSlownessTimers.contains(timer)) {
-                    p.addPotionEffect(potionEffect);
-                    p.getWorld().playSound(p, Sound.ENTITY_GENERIC_DEATH, 1F, 1F);
-                    p.getWorld().spawnParticle(Particle.SPLASH, p.getLocation(), 10);
-                }
-            }
-        }.runTaskLater(plugin, 900);
-        return timer;
-    }
-    // Kollusion end
 }

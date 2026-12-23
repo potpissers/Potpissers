@@ -72,6 +72,8 @@ import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
 import org.bukkit.entity.EnderPearl;
 import org.bukkit.entity.Piglin;
 import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import static com.memeasaur.potpissersdefault.Util.CubecoreSwords.Constants.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -272,5 +274,32 @@ public class ModeHooks {
             piglin.damage(5);
     }
     public static void handleModeProjectileHit(ProjectileHitEvent e, Player p) {
+    }
+    public static boolean handleModeClaimClick(PlayerInteractEvent e, Player p, Block block, Material blockType, Object blockClaim) {
+        return false;
+    }
+    public static boolean isModeSmallBag(Block block) {
+        return false;
+    }
+    public static boolean isModeShulkerUseLocked(PlayerData data, boolean isSmallBag) {
+        return data.shulkerCd < getShulkerTimer(data);
+    }
+    public static String getModeShulkerCancelMessage(boolean isSmallBag) {
+        return "cancelled (shulker timer)";
+    }
+    public static void doModeShulkerActionBarMsg(Player p, boolean isSmallBag, PlayerData data) {
+        p.sendActionBar(Component.text("shulker (" + (int) p.getLocation().distance(data.shulkerLocation.toLocation()) + ") access in " + (getShulkerTimer(data) - data.shulkerCd)));
+    }
+    public static boolean isModeBowSpamBufferClear(Player p) {
+        return true;
+    }
+    public static boolean handleModeItemUse(PlayerInteractEvent e, Player p, ItemStack is, Block block) {
+        return false;
+    }
+    public static void handleModeClassItem(Player p, ItemStack is) {
+    }
+    public static void handleModeLootChestOpened(Block block) {
+    }
+    public static void handleModePhysicalInteract(PlayerInteractEvent e, Block block) {
     }
 }
