@@ -36,6 +36,16 @@ import org.bukkit.entity.Entity;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_ANIMAL;
 import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KOLLUSION_PASSIVE_MOBS;
 import org.bukkit.event.player.PlayerQuitEvent;
+import com.memeasaur.potpissersdefault.Classes.*;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.inventory.ItemStack;
+import static com.memeasaur.potpissersdefault.Listeners.KollusionListeners.KOLLUSION_ARMOR_HELMETS;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
+import org.bukkit.event.block.BlockDamageEvent;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.CraftingInventory;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -136,5 +146,49 @@ public class ModeHooks {
         // Kollusion end
     }
     public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
+    }
+    public static void handleModeJoinArmor(Player p) {
+        // Kollusion start
+        if (p.getInventory().getHelmet() instanceof ItemStack itemStack && KOLLUSION_ARMOR_HELMETS.contains(itemStack.getType()))
+            p.getAttribute(Attribute.ARMOR).setBaseValue(1);
+        // Kollusion end
+    }
+    public static void handleModeJoined(Player p) {
+        // Kollusion start
+        p.setPlayerTime(6000, false);
+
+        if (!p.hasPlayedBefore())
+            handleKollusionHydrationLevelTask(p);
+        // Kollusion end
+    }
+    public static void handleModeBlockDamage(BlockDamageEvent e, Block block) {
+    }
+    public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
+        // Kollusion start
+        HashMap<Enchantment, Integer> kollusionRepairEnchants = null;
+        for (ItemStack itemStack : inventory.getMatrix()) {
+            if (itemStack != null) {
+                if (kollusionRepairEnchants == null)
+                    kollusionRepairEnchants = new HashMap<>(itemStack.getEnchantments());
+                else {
+                    Map<Enchantment, Integer> iterationEnchants = itemStack.getEnchantments();
+
+                    kollusionRepairEnchants.entrySet().removeIf(entry -> {
+                        Enchantment enchantment = entry.getKey();
+                        Integer iterationEnchantmentLevel = iterationEnchants.getOrDefault(enchantment, 0);
+                        if (iterationEnchantmentLevel == 0)
+                            return true;
+                        else {
+                            entry.setValue(Math.min(iterationEnchantmentLevel, entry.getValue()));
+                            return false;
+                        }
+                    });
+                }
+            }
+        }
+
+        if (kollusionRepairEnchants != null)
+            result.addEnchantments(kollusionRepairEnchants);
+        // Kollusion end
     }
 }

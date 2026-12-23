@@ -70,6 +70,11 @@ import org.bukkit.entity.*;
 import org.bukkit.event.player.PlayerQuitEvent;
 import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.executeNetworkPartyMessage;
 import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
+import org.bukkit.Material;
+import org.bukkit.event.block.BlockDamageEvent;
+import static com.memeasaur.potpissersdefault.ModeHooks.isUnbreakableClaim;
+import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_CROWBAR_ITEM;
+import org.bukkit.inventory.CraftingInventory;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -681,5 +686,32 @@ public class ModeHooks {
             e.quitMessage(null);
         }
         // Cubecore end
+    }
+    public static void handleModeJoinArmor(Player p) {
+    }
+    public static void handleModeJoined(Player p) {
+    }
+    public static void handleModeBlockDamage(BlockDamageEvent e, Block block) {
+        switch (block.getType()) {
+            // Cubecore start
+            case END_PORTAL_FRAME -> {
+                ItemStack itemStack = e.getItemInHand();
+                if (itemStack.getPersistentDataContainer().has(KEY_CROWBAR_ITEM)) {
+                    Player p = e.getPlayer();
+                    if (isUnbreakableClaim(getClaim(new ClaimCoordinate(block)), playerDataCache.get(p))) {
+                        e.setCancelled(true);
+                        return;
+                    }
+                    else {
+                        block.breakNaturally();
+                        itemStack.damage(1, p);
+                        block.getWorld().dropItemNaturally(block.getLocation(), new ItemStack(Material.END_PORTAL_FRAME));
+                    }
+                }
+            }
+            // Cubecore end
+        }
+    }
+    public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
     }
 }

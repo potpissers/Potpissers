@@ -27,6 +27,9 @@ import org.bukkit.entity.FishHook;
 import org.bukkit.event.player.PlayerFishEvent;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.block.BlockDamageEvent;
+import org.bukkit.inventory.CraftingInventory;
+import org.bukkit.inventory.ItemStack;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -102,5 +105,13 @@ public class ModeHooks {
     public static void handleModeEntityLoad(Entity entity) {
     }
     public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
+    }
+    public static void handleModeJoinArmor(Player p) {
+    }
+    public static void handleModeJoined(Player p) {
+    }
+    public static void handleModeBlockDamage(BlockDamageEvent e, Block block) {
+    }
+    public static void handleModeRepair(CraftingInventory inventory, ItemStack result) {
     }
 }

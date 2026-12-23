@@ -1,6 +1,5 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
@@ -10,8 +9,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
 import static com.memeasaur.potpissersdefault.Util.Item.Constants.KEY_GRAPPLE;
-import java.util.HashMap;
-import java.util.Map;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class PrepareItemCraftListener implements Listener {
     // Grapple repair start
@@ -48,32 +46,7 @@ public class PrepareItemCraftListener implements Listener {
                         }
                     }
                 }
-                // Kollusion start
-                HashMap<Enchantment, Integer> kollusionRepairEnchants = null;
-                for (ItemStack itemStack : inventory.getMatrix()) {
-                    if (itemStack != null) {
-                        if (kollusionRepairEnchants == null)
-                            kollusionRepairEnchants = new HashMap<>(itemStack.getEnchantments());
-                        else {
-                            Map<Enchantment, Integer> iterationEnchants = itemStack.getEnchantments();
-
-                            kollusionRepairEnchants.entrySet().removeIf(entry -> {
-                                Enchantment enchantment = entry.getKey();
-                                Integer iterationEnchantmentLevel = iterationEnchants.getOrDefault(enchantment, 0);
-                                if (iterationEnchantmentLevel == 0)
-                                    return true;
-                                else {
-                                    entry.setValue(Math.min(iterationEnchantmentLevel, entry.getValue()));
-                                    return false;
-                                }
-                            });
-                        }
-                    }
-                }
-
-                if (kollusionRepairEnchants != null)
-                    result.addEnchantments(kollusionRepairEnchants);
-                // Kollusion end
+                ModeHooks.handleModeRepair(inventory, result);
             }
         }
     }

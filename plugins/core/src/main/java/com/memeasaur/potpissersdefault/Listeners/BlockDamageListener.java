@@ -7,6 +7,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDamageEvent;
 
 import static com.memeasaur.potpissersdefault.PotpissersDefault.claimsBlocks;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class BlockDamageListener implements Listener {
     @EventHandler
@@ -33,6 +34,7 @@ public class BlockDamageListener implements Listener {
                 if (claimsBlocks.containsKey(new LocationCoordinate(block)))
                     e.setInstaBreak(true); // if owner, no instant break TODO
             }
+            default -> ModeHooks.handleModeBlockDamage(e, block);
         }
     }
 }

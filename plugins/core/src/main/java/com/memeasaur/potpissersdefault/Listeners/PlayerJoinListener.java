@@ -27,12 +27,14 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.executeDe
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.*;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class PlayerJoinListener implements Listener {
     @EventHandler
     void onPlayerJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         p.getAttribute(Attribute.ARMOR).setBaseValue(0);
+        ModeHooks.handleModeJoinArmor(p);
         final Component JOIN_MSG = e.joinMessage();
         if (!p.isOp()) {
             // Duels start
@@ -200,5 +202,6 @@ public class PlayerJoinListener implements Listener {
             p.teleport(p.getWorld().getSpawnLocation());
             p.getInventory().setContents(hubKit);
         }
+        ModeHooks.handleModeJoined(p);
     }
 }
