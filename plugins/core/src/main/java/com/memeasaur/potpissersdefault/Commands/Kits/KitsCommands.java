@@ -24,6 +24,7 @@ import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.fetc
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.executeDefaultConsumableKitNamesCacheUpdate;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Postgres.Methods.fetchDefaultKitContents;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class KitsCommands implements CommandExecutor {
     @Override
@@ -42,12 +43,7 @@ public class KitsCommands implements CommandExecutor {
                     if (!IS_KIT_SERVER)
                         p.sendMessage("invalid (disabled)");
                     else {
-
-                        // Kollusion start
-                        if (strings.length > 0)
-                            p.sendMessage("?");
-                        // Kollusion end
-                        String kitName = defaultKitName; // Kollusion strings.length > 0 ? strings[0] : defaultKitName;
+                        String kitName = ModeHooks.getModeKitName(p, strings, defaultKitName);
                         if (!playerDataCache.get(p).currentClaim.equals(SPAWN_CLAIM) && !p.getGameMode().equals(GameMode.CREATIVE))
                             p.sendMessage("invalid (spawn)");
                         else if (!immutableDefaultKitNamesCache.contains(kitName))

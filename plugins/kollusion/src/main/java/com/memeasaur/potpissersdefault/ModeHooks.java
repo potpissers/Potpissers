@@ -26,6 +26,8 @@ import com.memeasaur.potpissersdefault.Classes.ScoreboardTimer;
 import static com.memeasaur.potpissersdefault.Util.Claim.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import java.util.function.Supplier;
+import java.util.List;
+import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -88,5 +90,27 @@ public class ModeHooks {
     }
     public static CompletableFuture<String> handleModePartyName(UUID partyUuid, Supplier<CompletableFuture<String>> futureName) {
         return futureName.get();
+    }
+    public static String getModeKitName(Player p, String[] strings, String defaultKitName) {
+        // Kollusion start
+        if (strings.length > 0)
+            p.sendMessage("?");
+        // Kollusion end
+        String kitName = defaultKitName; // Kollusion strings.length > 0 ? strings[0] : defaultKitName;
+        return kitName;
+    }
+    public static boolean handleModeClaimCommand(String commandName, Player p) {
+        return false;
+    }
+    public static List<String> handleModeTabComplete(PartyTabCompleter commands, String commandName, String[] strings) {
+        return null;
+    }
+    public static void handleModeUnallied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeUnenemied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeAllied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeEnemied(AbstractPartyData party, UUID uuid) {
     }
 }

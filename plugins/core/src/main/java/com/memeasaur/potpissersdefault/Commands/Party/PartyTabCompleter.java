@@ -7,10 +7,10 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.getOnlinePlayerNamesList;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class PartyTabCompleter implements TabCompleter {
     @Override
@@ -20,20 +20,15 @@ public class PartyTabCompleter implements TabCompleter {
                 case "party" -> {
                     return handlePartyCompletes(strings);
                 }
-
-                // Cubecore start
-                case "faction" -> {
-                    ArrayList<String> completes = new ArrayList<>(handlePartyCompletes(strings));
-                    completes.addAll(handleFactionCompletes(strings));
-                    return completes;
+                default -> {
+                    if (ModeHooks.handleModeTabComplete(this, command.getName().toLowerCase(), strings) instanceof List<String> completes)
+                        return completes;
                 }
-                // Cubecore end
-
             }
         }
         return List.of();
     }
-    List<String> handlePartyCompletes(String[] strings) {
+    public List<String> handlePartyCompletes(String[] strings) {
         switch (strings.length) {
             case 1 -> {
                 return List.of("create"
@@ -69,21 +64,4 @@ public class PartyTabCompleter implements TabCompleter {
         }
         return List.of();
     }
-    // Cubecore start
-    List<String> handleFactionCompletes(String[] strings) {
-        switch (strings.length) {
-            case 1 -> {
-                return List.of("claimchunk"
-                        , "claim"
-                        , "home"
-                        , "sethome"
-                        , "rename"
-                        , "deposit"
-                        , "withdraw"
-                        , "unclaimall");
-            }
-        }
-        return List.of();
-    }
-    // Cubecore end
 }

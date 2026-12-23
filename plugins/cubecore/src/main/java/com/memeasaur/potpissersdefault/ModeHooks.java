@@ -52,6 +52,14 @@ import com.memeasaur.potpissersdefault.Classes.FightTracker;
 import java.util.Optional;
 import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.*;
 import java.util.function.Supplier;
+import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
+import java.util.List;
+import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
+import java.util.ArrayList;
+import com.memeasaur.potpissersdefault.Classes.AbstractPartyData;
+import com.memeasaur.potpissersdefault.Classes.FactionData;
+import com.memeasaur.potpissersdefault.Classes.TeamType;
+import static com.memeasaur.potpissersdefault.Classes.FactionData.getOnlineFactions;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -565,6 +573,83 @@ public class ModeHooks {
         return futureName.get();
                     // Cubecore start
                 });
+        // Cubecore end
+    }
+    public static String getModeKitName(Player p, String[] strings, String defaultKitName) {
+        return strings.length > 0 ? strings[0] : defaultKitName;
+    }
+    public static boolean handleModeClaimCommand(String commandName, Player p) {
+        switch (commandName) {
+            // Cubecore start
+            case "claimwarzone" -> {
+                PlayerData data = playerDataCache.get(p);
+                handleOpClaimArea(p, data.claimPos1, data.claimPos2, WARZONE_CLAIM);
+                return true;
+            }
+            case "claimprotectedwarzone" -> {
+                PlayerData data = playerDataCache.get(p);
+                handleOpClaimArea(p, data.claimPos1, data.claimPos2, PROTECTED_WARZONE_CLAIM);
+                return true;
+            }
+            case "claimprotectedroad" -> {
+                PlayerData data = playerDataCache.get(p);
+                handleOpClaimArea(p, data.claimPos1, data.claimPos2, PROTECTED_ROAD_CLAIM);
+                return true;
+            }
+            case "claimoverworldroad" -> {
+                PlayerData data = playerDataCache.get(p);
+                handleOpClaimArea(p, data.claimPos1, data.claimPos2, OVERWORLD_ROAD_CLAIM);
+                return true;
+            }
+            // Cubecore end
+        }
+        return false;
+    }
+    public static List<String> handleModeTabComplete(PartyTabCompleter commands, String commandName, String[] strings) {
+        if (commandName.equals("faction")) {
+            ArrayList<String> completes = new ArrayList<>(commands.handlePartyCompletes(strings));
+            completes.addAll(handleFactionCompletes(strings));
+            return completes;
+        }
+        return null;
+    }
+    private static List<String> handleFactionCompletes(String[] strings) {
+        switch (strings.length) {
+            case 1 -> {
+                return List.of("claimchunk"
+                        , "claim"
+                        , "home"
+                        , "sethome"
+                        , "rename"
+                        , "deposit"
+                        , "withdraw"
+                        , "unclaimall");
+            }
+        }
+        return List.of();
+    }
+    public static void handleModeUnallied(AbstractPartyData party, UUID uuid) {
+        // Cubecore start
+        if (party instanceof FactionData factionData)
+            factionData.handleNameplateUpdate(uuid, TeamType.NEUTRAL); // TODO -> this should be solo/neutrals but whatever
+        // Cubecore end
+    }
+    public static void handleModeUnenemied(AbstractPartyData party, UUID uuid) {
+        // Cubecore start
+        if (party instanceof FactionData factionData && getOnlineFactions().anyMatch(facIter -> facIter.uuid.equals(uuid)))
+            factionData.handleNameplateUpdate(uuid, TeamType.NEUTRAL);
+        // Cubecore end
+    }
+    public static void handleModeAllied(AbstractPartyData party, UUID uuid) {
+        // Cubecore start
+        if (party instanceof FactionData factionData)
+            factionData.handleNameplateUpdate(uuid, TeamType.ALLY);
+        // Cubecore end
+    }
+    public static void handleModeEnemied(AbstractPartyData party, UUID uuid) {
+        // Cubecore start
+        if (party instanceof FactionData factionData && getOnlineFactions().anyMatch(facIteration -> facIteration.uuid.equals(uuid)))
+            factionData.handleNameplateUpdate(uuid, TeamType.ENEMY);
         // Cubecore end
     }
 }

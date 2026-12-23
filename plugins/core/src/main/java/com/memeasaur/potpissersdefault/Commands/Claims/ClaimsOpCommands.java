@@ -17,6 +17,7 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.DATA_ARENAS;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class ClaimsOpCommands implements CommandExecutor {
     @Override
@@ -121,29 +122,10 @@ public class ClaimsOpCommands implements CommandExecutor {
                     doClaimPosSet(p, playerDataCache.get(p).claimPos2);
                     return true;
                 }
-
-                // Cubecore start
-                case "claimwarzone" -> {
-                    PlayerData data = playerDataCache.get(p);
-                    handleOpClaimArea(p, data.claimPos1, data.claimPos2, WARZONE_CLAIM);
-                    return true;
+                default -> {
+                    if (ModeHooks.handleModeClaimCommand(command.getName().toLowerCase(), p))
+                        return true;
                 }
-                case "claimprotectedwarzone" -> {
-                    PlayerData data = playerDataCache.get(p);
-                    handleOpClaimArea(p, data.claimPos1, data.claimPos2, PROTECTED_WARZONE_CLAIM);
-                    return true;
-                }
-                case "claimprotectedroad" -> {
-                    PlayerData data = playerDataCache.get(p);
-                    handleOpClaimArea(p, data.claimPos1, data.claimPos2, PROTECTED_ROAD_CLAIM);
-                    return true;
-                }
-                case "claimoverworldroad" -> {
-                    PlayerData data = playerDataCache.get(p);
-                    handleOpClaimArea(p, data.claimPos1, data.claimPos2, OVERWORLD_ROAD_CLAIM);
-                    return true;
-                }
-                // Cubecore end
             }
         }
         return false;
