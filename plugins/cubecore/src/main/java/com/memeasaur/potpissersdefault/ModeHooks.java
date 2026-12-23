@@ -1,0 +1,491 @@
+package com.memeasaur.potpissersdefault;
+
+import com.memeasaur.potpissersdefault.Commands.Party.PartyCommands;
+import com.memeasaur.potpissersdefault.Classes.*;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.block.Block;
+import org.bukkit.*;
+import org.bukkit.block.BlockFace;
+import org.bukkit.command.Command;
+import org.bukkit.entity.Player;
+import org.bukkit.scoreboard.Scoreboard;
+import java.sql.Types;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.sql.*;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import static com.memeasaur.potpissersdefault.Classes.FactionData.*;
+import static com.memeasaur.potpissersdefault.Classes.NetworkPartyData.*;
+import static com.memeasaur.potpissersdefault.Classes.TeamType.*;
+import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.handleLogoutTeleport;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
+import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.STRING_F_HOME;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.STRING_F_STUCK;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.*;
+import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
+
+public class ModeHooks {
+    public static void handleModeCommand(String commandName, Player p, PlayerData data) {
+        if (commandName.equals("stuck"))
+            handleStuckCommand(p, data);
+    }
+    public static AbstractPartyData[] getModePartyData(String commandName, PlayerData data) {
+        if (commandName.equals("faction"))
+            return data.getFaction();
+        return null;
+    }
+    public static boolean handleModeCreateCommand(Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
+        if (command.getName().equalsIgnoreCase("faction")) {
+            if (args.length > 2)
+                p.sendMessage("?");
+            if (mutableAbstractPartyData[0] != null)
+                p.sendMessage("invalid (faction'd)");
+            else if (args.length == 1)
+                p.sendMessage("invalid (faction name)");
+            else
+                fetchHandleNewFactionVoid(data, p, args[1]);
+            return true;
+        }
+        return false;
+    }
+    public static CompletableFuture<? extends Optional<? extends AbstractPartyData>> fetchModeExistingParty(AbstractPartyData[] mutableAbstractPartyData, OfflinePlayer offlinePlayerArg) {
+        return mutableAbstractPartyData instanceof FactionData[]
+                ? fetchExistingFaction(offlinePlayerArg.getUniqueId())
+                : null;
+    }
+    public static boolean handleModeJoinedParty(AbstractPartyData abstractPartyData, PlayerData data, Player p) {
+        if (abstractPartyData instanceof FactionData factionData)
+            data.handleSetFaction(factionData, p);
+        else
+            return false;
+        return true;
+    }
+    public static void handleModeWhoCommand(PartyCommands commands, String[] args, PlayerData data, Player p) {
+        if (args.length > 2)
+            p.sendMessage("?"); // TODO multi f who at once
+        OfflinePlayer oPArg = args.length < 2
+                ? Bukkit.getOfflinePlayer(data.uuid)
+                : Bukkit.getOfflinePlayer(args[1]);
+        commands.executeOfflinePlayerCommand(oPArg, p, () ->
+                fetchExistingFactionUUID(oPArg.getUniqueId())
+                        .thenAccept(optionalPartyUUID -> {
+                            if (optionalPartyUUID.isEmpty())
+                                p.sendMessage("invalid (faction)");
+                            else {
+                                UUID factionUUID = optionalPartyUUID.get();
+                                CompletableFuture<ArrayList<HashMap<String, Object>>> futureFactionRelations = fetchDictList(POSTGRES_POOL, "SELECT * FROM get_party_relations(?)", new Object[]{factionUUID});
+                                CompletableFuture<ArrayList<HashMap<String, Object>>> futureFactionMembers = fetchDictList(POSTGRES_POOL, "SELECT * FROM get_faction_members(?)", new Object[]{factionUUID});
+                                CompletableFuture<Float> futureFactionMaxDtr = fetchPgCallNonnullT("{? = call get_faction_max_dtr(?, ?)}", Types.REAL, new Object[]{POSTGRESQL_SERVER_ID, factionUUID}, Float.class);
+
+                                CompletableFuture<String> futureFactionName = fetchNonnullPartyName(factionUUID);
+                                CompletableFuture<HashMap<String, Object>> futureFactionDtrData = fetchNonnullFactionCurrentDtr(factionUUID);
+                                fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM get_faction_data(?)", new Object[]{factionUUID})
+                                        .thenAccept(factionData -> futureFactionName
+                                                .thenAccept(name -> futureFactionDtrData
+                                                        .thenAccept(dtrData -> futureFactionMaxDtr
+                                                                .thenAccept(maxDtr ->
+                                                                        commands.handleAbstractPartyWhoMessageSuffix(futureFactionRelations, futureFactionMembers, p,
+                                                                                commands.getFWhoConsolePlainComponent("- faction: ").append(commands.getFWhoGreenPlainComponent(name))
+                                                                                        .appendNewline()
+                                                                                        .append(commands.getFWhoConsolePlainComponent("dtr: ")).append(commands.getFWhoGreenPlainComponent(String.format("%.2f", Math.round((float) dtrData.get("current_regen_adjusted_dtr") * 100) / 100F) + " / " + dtrData.get("current_max_dtr") + " -> " + maxDtr))
+                                                                                        .appendNewline()
+                                                                                        .append(commands.getFWhoConsolePlainComponent("freeze: ")).append(commands.getFWhoGreenPlainComponent(Math.max(Duration.between(LocalDateTime.now(), ((Timestamp) dtrData.get("frozen_until")).toLocalDateTime()).toSeconds(), 0) + "s"))
+                                                                                        .appendNewline()
+                                                                                        .append(commands.getFWhoConsolePlainComponent("balance: ")).append(commands.getFWhoGreenPlainComponent(String.valueOf(factionData.get("balance"))))
+                                                                                        .appendNewline()
+                                                                                        .append(commands.getFWhoConsolePlainComponent("home location: ")).append(commands.getFWhoGreenPlainComponent(factionData.get("home_world_name") instanceof String worldName ? worldName + ": " + factionData.get("home_x") + ", " + factionData.get("home_y") + ", " + factionData.get("home_z") : "null"))
+                                                                                , factionUUID)))));
+                            }
+                        }));
+    }
+    public static boolean handleModeSubcommand(PartyCommands commands, Command command, String[] args, AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p) {
+        if (command.getName().equalsIgnoreCase("faction"))
+            switch (args[0]) {
+                case "ff", "friendlyfire", "toggleff" -> {
+                    if (args.length != 1)
+                        p.sendMessage("?");
+                    if (!(mutableAbstractPartyData[0] instanceof FactionData factionData))
+                        p.sendMessage(getConsoleComponent("invalid (faction)"));
+                    else
+                        factionData.fetchIsPlayerOfficer(data.uuid)
+                                .thenAccept(isOfficer -> {
+                                    if (!isOfficer)
+                                        factionData.getOnlineRosterPlayerStream()
+                                                .forEach(
+                                                        player -> player.sendMessage(p.getName() + " has tried to toggle friendly-fire"));
+                                    else {
+                                        factionData.friendlyFire = !factionData.friendlyFire;
+                                        factionData.getOnlineRosterPlayerStream()
+                                                .forEach(player ->
+                                                        player.sendMessage(p.getName() + " has toggled friendly-fire: " + factionData.friendlyFire));
+                                    }
+                                });
+                    return true;
+                }
+                case "list" -> {
+                    if (args.length > 1)
+                        p.sendMessage("?");
+
+                    UUID[] onlineFactionUUIDS = getOnlineFactions().map(faction -> faction.uuid).toArray(UUID[]::new);
+                    ArrayList<FactionData> sortedOnlineFactions = getOnlineFactions()
+                            .sorted(Comparator
+                                    .comparing(party -> party.getOnlineRosterPlayerStream().count()))
+                            .collect(Collectors.toCollection(ArrayList::new));
+
+                    fetchDictList(POSTGRES_POOL, "SELECT * FROM get_f_list_data(?, ?)", new Object[]{POSTGRESQL_SERVER_ID, onlineFactionUUIDS})
+                            .thenAccept(dictList -> {
+                                HashMap<UUID, String> names = new HashMap<>();
+                                HashMap<UUID, Float> currentDtrs = new HashMap<>();
+
+                                for (HashMap<String, Object> dict : dictList) {
+                                    UUID uuid = (UUID) dict.get("party_uuid");
+                                    names.put(uuid, (String) dict.get("name"));
+                                    currentDtrs.put(uuid, (Float) dict.get("current_regen_adjusted_dtr"));
+                                }
+
+                                Component fListMessage = commands.getFWhoConsolePlainComponent("- end");
+                                for (FactionData factionData : sortedOnlineFactions) {
+                                    UUID uuid = factionData.uuid;
+                                    fListMessage = fListMessage.appendNewline().append(commands.getFWhoGreenPlainComponent(names.get(uuid) + "(" + factionData.getOnlineRosterPlayerStream().count() + ") - dtr: " + currentDtrs.get(uuid)));
+                                }
+                                p.sendMessage(fListMessage.appendNewline().append(commands.getFWhoGreenPlainComponent("- factions")));
+                            });
+                }
+                case "home", "hq" -> {
+                    if (args.length != 1)
+                        p.sendMessage(getConsoleComponent("?"));
+                    if (!(mutableAbstractPartyData[0] instanceof FactionData factionData))
+                        p.sendMessage("invalid (faction)");
+                    else if (factionData.getHomeClone() == null)
+                        p.sendMessage("invalid (home)");
+                    else
+                        handleLogoutTeleport(p, data, STRING_F_HOME, factionData.getHomeClone()); // TODO -> make logoutTeleport use the future and un-cache home
+                }
+                case "sethome", "sethq" -> {
+                    if (args.length != 1)
+                        p.sendMessage(getConsoleComponent("?"));
+                    if (!(mutableAbstractPartyData[0] instanceof FactionData factionData)) {
+                        p.sendMessage("invalid (faction)");
+                    }
+                    else if (!data.currentClaim.equals(factionData.uuid))
+                        p.sendMessage("invalid (claim)");
+                    else {
+                        Location location = p.getLocation();
+                        CompletableFuture<String> futurePartyName = fetchNonnullPartyName(factionData.uuid);
+                        factionData.fetchIsPlayerOfficer(data.uuid)
+                                .thenAccept(isOfficer -> {
+                                    if (!isOfficer)
+                                        executeNetworkPartyMessage(factionData.uuid, futurePartyName, getNormalComponent(p.getName() + " has tried to set your faction's home location"));
+                                    else
+                                        factionData.setHome(location, p.getName(), futurePartyName);
+                                });
+                    }
+                    return true;
+                }
+                case "claim" -> {
+                    p.sendMessage("use /f claimchunk");
+                }
+                case "claimchunk" -> { // TODO claim method needs to be changed if player has access to their claim locations
+                    if (args.length != 1)
+                        p.sendMessage(getConsoleComponent("?"));
+                    if (!(mutableAbstractPartyData[0] instanceof FactionData factionData))
+                        p.sendMessage("invalid (faction)");
+                    else if (!p.getWorld().getName().equals("world"))
+                        p.sendMessage("invalid (world)");
+                    else {
+                        CompletableFuture<String> futurePartyName = fetchNonnullPartyName(factionData.uuid);
+                        factionData.fetchIsPlayerOfficer(data.uuid)
+                                .thenAccept(isOfficer -> {
+                                    if (!isOfficer)
+                                        executeNetworkPartyMessage(factionData.uuid, futurePartyName, getNormalComponent(p.getName() + " has tried to use /f claimchunk"));
+                                    else
+                                        factionData.handleClaimAttempt(new ClaimCoordinate(p.getChunk().getBlock(0, 64, 0)), new ClaimCoordinate(p.getChunk().getBlock(15, 64, 15)), p, futurePartyName);
+                                });
+                    }
+                }
+                case "rename" -> {
+                    if (args.length < 2)
+                        p.sendMessage(getNormalComponent("usage: rename (name)"));
+                    else if (!(mutableAbstractPartyData[0] instanceof FactionData factionData))
+                        p.sendMessage("invalid (faction)");
+                    else {
+                        var futurePartyName = fetchNonnullPartyName(factionData.uuid);
+                        factionData.fetchIsPlayerOfficer(data.uuid)
+                                .thenAccept(isOfficer -> {
+                                    if (!isOfficer)
+                                        executeNetworkPartyMessage(factionData.uuid, futurePartyName, getNormalComponent(p.getName() + " has tried to /f rename the faction to " + args[1]));
+                                    else {
+                                        String name = args[1];
+                                        String message = p.getName() + " has /f rename'd the faction to " + name;
+                                        fetchPgCallNonnullT("{? = CALL handle_update_faction_name_return_result(?, ?, ?, ?, ?)}", Types.BOOLEAN, new Object[]{name, POSTGRESQL_SERVER_ID, factionData.uuid, message, data.uuid}, Boolean.class)
+                                                .thenAccept(wasChanged -> {
+                                                    if (!wasChanged) {
+                                                        // TODO -> send f who
+                                                        p.sendMessage("invalid (name)");
+                                                    } else
+                                                        executeNetworkPartyMessage(factionData.uuid, futurePartyName, getNormalComponent(message));
+                                                });
+                                    }
+                                });
+                    }
+                }
+                case "deposit", "d" -> {
+                    if (args.length > 2)
+                        p.sendMessage("?");
+                    if (args.length < 2)
+                        p.sendMessage("usage: /f d (amount)");
+                    else if (!(mutableAbstractPartyData[0] instanceof FactionData factionData))
+                        p.sendMessage("invalid (faction)");
+                    else
+                        fetchSqliteNonnullT(RETURN_CURRENT_BALANCE, new Object[]{data.sqliteId}, "current_balance", Integer.class)
+                                .thenAccept(currentBalance -> {
+                                    final int value;
+                                    if (args[1].equalsIgnoreCase("all"))
+                                        value = currentBalance;
+                                    else if (!args[1].matches("\\d+")) {
+                                        p.sendMessage("invalid (value)");
+                                        return;
+                                    } else {
+                                        value = Integer.parseInt(args[1]);
+                                        if (value > currentBalance) {
+                                            p.sendMessage("invalid (balance)");
+                                            return;
+                                        }
+                                    }
+                                    fetchSqliteOptionalT(UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE, new Object[]{value, data.sqliteId, value}, "current_balance", Integer.class)
+                                            .thenAccept(optionalNewBalance -> optionalNewBalance
+                                                    .ifPresent(newBalance ->
+                                                            factionData.executeUpdateBalanceAdd(p.getName() + " has deposited (" + value + ") into the faction's balance", data.uuid, value)));
+                                });
+                    return true;
+                }
+                case "withdraw", "w" -> {
+                    if (args.length > 2)
+                        p.sendMessage(getConsoleComponent("?"));
+                    if (args.length < 2)
+                        p.sendMessage(getNormalComponent("usage: /f w (amount)"));
+                    else if (!(mutableAbstractPartyData[0] instanceof FactionData factionData))
+                        p.sendMessage("invalid (faction)");
+                    else if (!args[1].matches("\\d+"))
+                        p.sendMessage("invalid (value)");
+                    else {
+                        var futurePartyName = fetchNonnullPartyName(factionData.uuid);
+                        factionData.fetchIsPlayerOfficer(data.uuid)
+                                .thenAccept(isOfficer -> {
+                                    int value = Integer.parseInt(args[1]);
+                                    if (!isOfficer)
+                                        executeNetworkPartyMessage(factionData.uuid, futurePartyName, getNormalComponent(p.getName() + " has tried to /withdraw (" + value + ")"));
+                                    else
+                                        fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM update_withdraw_faction_balance_return_results(?, ?)", new Object[]{factionData.uuid, value})
+                                                .thenAccept(dict -> {
+                                                    int withdrawAmount = (int) dict.get("withdraw_amount");
+                                                    data.fetchAddBalanceReturningNewBalance(withdrawAmount)
+                                                            .thenAccept(balance ->
+                                                                    p.sendMessage("current balance: " + balance));
+                                                    executeNetworkPartyMessage(factionData.uuid, futurePartyName, getNormalComponent(p.getName() + " has /withdraw'n " + withdrawAmount + ", remaining balance: " + dict.get("balance")));
+                                                });
+                                });
+                    }
+                }
+                case "unclaim" -> {
+                    p.sendMessage(getFocusComponent("/f unclaimall only for now, soz"));
+                }
+                case "unclaimchunk" -> {
+                    p.sendMessage(getFocusComponent("/f unclaimall only for now, soz"));
+//                                            if (args.length > 1) // TODO -> evaluate claims when unclaiming
+//                                                p.sendMessage(getConsoleComponent("?"));
+//                                            if (!(mutableAbstractPartyData[0] instanceof FactionData factionData))
+//                                                p.sendMessage("invalid (faction)");
+//                                            else if (!p.getWorld().getName().equals("world"))
+//                                                p.sendMessage("invalid (world)");
+//                                            else {
+//                                                var futurePartyName = fetchNonnullPartyName(factionData.uuid);
+//                                                factionData.fetchIsPlayerOfficer(data.uuid)
+//                                                        .thenAccept(isOfficer -> {
+//                                                            if (!isOfficer)
+//                                                                executeNetworkPartyMessage(factionData.uuid, futurePartyName, getNormalComponent(p.getName() + " has tried to use /f unclaimchunk"));
+//                                                            else
+//                                                                factionData.handleUnclaimArea(new ClaimCoordinate(p.getChunk().getBlock(0, 64, 0)), new ClaimCoordinate(p.getChunk().getBlock(15, 64, 15)), p, futurePartyName, data.uuid);
+//                                                        });
+//                                            }
+//                                            return true;
+                }
+                case "unclaimall" -> {
+                    if (args.length != 1)
+                        p.sendMessage(getConsoleComponent("?"));
+                    if (!(mutableAbstractPartyData[0] instanceof FactionData factionData))
+                        p.sendMessage("invalid (faction)");
+                    else {
+                        CompletableFuture<String> futurePartyName = fetchNonnullPartyName(factionData.uuid);
+                        factionData.fetchIsPlayerOfficer(data.uuid)
+                                .thenAccept(isOfficer -> {
+                                    if (!isOfficer)
+                                        executeNetworkPartyMessage(factionData.uuid, futurePartyName, getNormalComponent(p.getName() + " has tried to /f unclaimall"));
+                                    else
+                                        factionData.handleUnclaimAll(p, futurePartyName, data.uuid);
+                                });
+                    }
+                }
+                case "stuck" -> {
+                    handleStuckCommand(p, data);
+                    return true;
+                }
+                case "default" ->
+                        p.sendMessage(getNormalComponent("invalid (args)"));
+            }
+        return false;
+    }
+    public static void handleSoloFocus(OfflinePlayer offlinePlayerArg, Player p, String commandName) {
+        FocusConsumers consumers = getFocusConsumers(commandName);
+        handleCubecoreAbstractFocusCommand(offlinePlayerArg, null, p, p.getName(), commandName,
+                (factionDataArg) ->
+                        consumers.factionConsumer1().accept(factionDataArg, p),
+                (dataArg) ->
+                        consumers.playerConsumer1().accept(p, offlinePlayerArg)
+        );
+    }
+    public static void handlePartyFocus(AbstractPartyData abstractPartyData, OfflinePlayer offlinePlayerArg, Player p, String commandName) {
+        FocusConsumers consumers = getFocusConsumers(commandName);
+        UUID partyUUID = abstractPartyData.uuid;
+        fetchNonnullPartyName(partyUUID)
+                .thenAccept(partyName ->
+                        abstractPartyData.getOnlineRosterPlayerStream()
+                                .forEach(player ->
+                                        handleCubecoreAbstractFocusCommand(offlinePlayerArg, partyUUID, p, partyName, commandName,
+                                                (factionArg) ->
+                                                        consumers.factionConsumer2().accept(factionArg, player),
+                                                (dataArg) ->
+                                                        consumers.playerConsumer2().accept(player, offlinePlayerArg))));
+    }
+    public static CompletableFuture<Boolean> fetchIsUserOnModeRoster(AbstractPartyData partyData, OfflinePlayer offlinePlayerArg, UUID partyUuid) {
+        return partyData instanceof FactionData ? fetchIsUserInFaction(offlinePlayerArg.getUniqueId(), partyUuid) : null;
+    }
+    public static boolean createModePartyForInvite(AbstractPartyData[] mutableAbstractPartyData, PlayerData data, Player p, CompletableFuture<AbstractPartyData> futureParty) {
+        if (mutableAbstractPartyData instanceof FactionData[])
+            fetchHandleNewFactionVoid(data, p, UUID.randomUUID().toString())
+                    .thenAccept(futureParty::complete);
+        else
+            return false;
+        return true;
+    }
+    private record FocusConsumers(BiConsumer<FactionData, Player> factionConsumer1, BiConsumer<Player, OfflinePlayer> playerConsumer1, BiConsumer<FactionData, Player> factionConsumer2, BiConsumer<Player, OfflinePlayer> playerConsumer2) {}
+
+    private static FocusConsumers getFocusConsumers(String commandName) {
+        if (commandName.equals("focus")) {
+            BiConsumer<FactionData, Player> factionConsumer = (factionDataArg, player) ->
+                    handleFocusPartyIteration(factionDataArg.uuid, player.getScoreboard(), playerDataCache.get(player));
+            BiConsumer<Player, OfflinePlayer> playerConsumer = (player, offlinePlayerArg) ->
+                    handleFocusPlayerIteration(player.getScoreboard(), playerDataCache.get(offlinePlayerArg), playerDataCache.get(player), offlinePlayerArg);
+            return new FocusConsumers(factionConsumer, playerConsumer, factionConsumer, playerConsumer);
+        }
+        else {
+            BiConsumer<FactionData, Player> factionConsumer1 = (factionDataArg, player) ->
+                    playerDataCache.get(player).handleSoloNameplates(player.getScoreboard(), factionDataArg.getOnlineRosterPlayerStream().toList(), player);
+            BiConsumer<Player, OfflinePlayer> playerConsumer1 = (player, offlinePlayerArg) ->
+                    playerDataCache.get(player).handleSoloNameplates(player.getScoreboard(), List.of(offlinePlayerArg.getPlayer()), player); // handleCubecoreAbstractFocusCommand checks this oPArg is online
+            BiConsumer<FactionData, Player> factionConsumer2 = (factionDataArg, player) -> {
+                PlayerData data = playerDataCache.get(player);
+                if (data.getNullableFaction() instanceof FactionData factionData)
+                    factionData.handleNameplates(player.getScoreboard(), factionDataArg.getOnlineRosterPlayerStream().toList(), data, player);
+                else
+                    data.handleSoloNameplates(player.getScoreboard(), factionDataArg.getOnlineRosterPlayerStream().toList(), player);
+            };
+            BiConsumer<Player, OfflinePlayer> playerConsumer2 = (player, offlinePlayerArg) -> {
+                PlayerData data = playerDataCache.get(player);
+                if (data.getNullableFaction() instanceof FactionData factionData)
+                    factionData.handleNameplates(player.getScoreboard(), List.of(offlinePlayerArg.getPlayer()), data, player);
+                else
+                    data.handleSoloNameplates(player.getScoreboard(), List.of(offlinePlayerArg.getPlayer()), player);
+            };
+            return new FocusConsumers(factionConsumer1, playerConsumer1, factionConsumer2, playerConsumer2);
+        }
+    }
+    private static void handleCubecoreAbstractFocusCommand(OfflinePlayer offlinePlayerArg, UUID factionUUID, Player p, String senderName, String commandName, Consumer<FactionData> factionRunnable, Consumer<PlayerData> playerRunnable) {
+        fetchExistingFaction(offlinePlayerArg.getUniqueId())
+                .thenAccept(optionalFactionData ->
+                        optionalFactionData
+                                .ifPresentOrElse(factionDataArg -> {
+                                    executeNetworkPartyMessage(factionUUID, CompletableFuture.completedFuture(senderName), getFocusComponent(p.getName() + " has /" + commandName + "'d " + offlinePlayerArg.getName()));
+                                    executeNetworkPartyMessage(factionDataArg.uuid, fetchNonnullPartyName(factionDataArg.uuid), getFocusComponent(senderName + " has /" + commandName + "'d your faction"));
+                                    factionRunnable.accept(factionDataArg);
+                                }, () -> {
+                                    if (offlinePlayerArg.getPlayer() instanceof Player pArg) {
+                                        playerRunnable.accept(playerDataCache.get(pArg));
+                                        p.sendMessage(getFocusComponent(p.getName() + " has /" + commandName + "'d " + offlinePlayerArg.getName()));
+                                        pArg.sendMessage(senderName + " has /" + commandName + "'d you");
+                                    }
+                                }));
+    }
+    private static CompletableFuture<Boolean> fetchIsUserInFaction(UUID uuid, UUID partyUUID) {
+        return fetchPgCallNonnullT("{? = call get_user_is_in_faction(?, ?)}", Types.BOOLEAN, new Object[]{uuid, partyUUID}, Boolean.class);
+    }
+    private static void handleFocusPlayerIteration(Scoreboard scoreboard, PlayerData dataArg, PlayerData data, OfflinePlayer offlinePlayerArg) {
+        scoreboard.getTeam(dataArg.getIsArgTaggingMe(data) ? FOCUS.taggedTeamName : FOCUS.name()).addPlayer(offlinePlayerArg);
+    }
+    private static void handleFocusPartyIteration(UUID partyArgUUID, Scoreboard scoreboard, PlayerData data) {
+        playerDataCache.values()
+                .forEach(dataIteration -> {
+                    if (dataIteration.getCurrentParties()
+                            .anyMatch(party -> party.uuid.equals(partyArgUUID)))
+                        handleFocusPlayerIteration(scoreboard, dataIteration, data, Bukkit.getOfflinePlayer(dataIteration.uuid));
+                });
+    }
+    private static void handleStuckCommand(Player p, PlayerData data) {
+        ClaimCoordinate currentLocation = new ClaimCoordinate(p.getLocation());
+        if (!(data.currentClaim instanceof UUID factionUUID))
+            p.sendMessage("invalid (" + data.currentClaim + ")");
+        else {
+            CompletableFuture<ClaimCoordinate> futureClaimCoordinate = new CompletableFuture<>();
+            SCHEDULER.runTaskAsynchronously(plugin, () -> {
+                String worldName = currentLocation.worldName();
+                int i = 0;
+                while (true) { // TODO manhattan spiral (?), this could be so much nicer
+                    ClaimCoordinate iterationLocationXPos = new ClaimCoordinate(worldName, currentLocation.x() + i, currentLocation.z());
+                    ClaimCoordinate iterationLocationXNeg = new ClaimCoordinate(worldName, currentLocation.x() - i, currentLocation.z());
+                    ClaimCoordinate iterationLocationZPos = new ClaimCoordinate(worldName, currentLocation.x(), currentLocation.z() + i);
+                    ClaimCoordinate iterationLocationZNeg = new ClaimCoordinate(worldName, currentLocation.x(), currentLocation.z() - i);
+                    if (!getClaim(iterationLocationXPos).equals(factionUUID)) {
+                        SCHEDULER.runTask(plugin, () -> futureClaimCoordinate.complete(iterationLocationXPos));
+                        break;
+                    }
+                    else if (!getClaim(iterationLocationXNeg).equals(factionUUID)) {
+                        SCHEDULER.runTask(plugin, () -> futureClaimCoordinate.complete(iterationLocationXNeg));
+                        break;
+                    }
+                    else if (!getClaim(iterationLocationZPos).equals(factionUUID)) {
+                        SCHEDULER.runTask(plugin, () -> futureClaimCoordinate.complete(iterationLocationZPos));
+                        break;
+                    }
+                    else if (!getClaim(iterationLocationZNeg).equals(factionUUID)) {
+                        SCHEDULER.runTask(plugin, () -> futureClaimCoordinate.complete(iterationLocationZNeg));
+                        break;
+                    }
+                    else
+                        i++;
+                }
+            });
+            futureClaimCoordinate
+                    .thenAccept(warpClaimCoordinate -> {
+                        World world = p.getWorld();
+                        for (int i = p.getLocation().getBlockY(); i < world.getMaxHeight(); i++) {
+                            Block block = world.getBlockAt(warpClaimCoordinate.x(), i, warpClaimCoordinate.z());
+                            if (block.getType().isAir() && block.getRelative(BlockFace.UP).getType().isAir()) {
+                                handleLogoutTeleport(p, data, STRING_F_STUCK, block.getLocation());
+                                return;
+                            }
+                        }
+                        // else
+                        handleLogoutTeleport(p, data, STRING_F_STUCK, world.getHighestBlockAt(warpClaimCoordinate.x(), warpClaimCoordinate.z()).getLocation());
+                    });
+        }
+    }
+}

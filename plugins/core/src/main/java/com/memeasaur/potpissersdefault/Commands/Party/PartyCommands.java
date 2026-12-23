@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands.Party;
 
+import com.memeasaur.potpissersdefault.ModeHooks;
 import com.memeasaur.potpissersdefault.Classes.*;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -82,7 +83,7 @@ public class PartyCommands implements CommandExecutor {
                         p.sendMessage("?");
                     data.handleQueueCancel();
                 }
-                case "party" ->
+                case "party", "faction" ->
                 {
                     if (args.length == 0) // TODO GUI? or just f who
                         p.sendMessage("PARTY_USAGE");
@@ -91,6 +92,8 @@ public class PartyCommands implements CommandExecutor {
                         switch (command.getName().toLowerCase()) {
                             case "party" -> data.mutableNetworkParty;
                             default -> {
+                                if (ModeHooks.getModePartyData(command.getName().toLowerCase(), data) instanceof AbstractPartyData[] modePartyData)
+                                    yield modePartyData;
                                 RuntimeException e = new RuntimeException();
                                 handlePotpissersExceptions(null, e);
                                 throw e;
@@ -106,7 +109,7 @@ public class PartyCommands implements CommandExecutor {
                                     else
                                         fetchHandleNewNetworkPartyVoid(data, p);
                                 }
-                                else {
+                                else if (!ModeHooks.handleModeCreateCommand(command, args, mutableAbstractPartyData, data, p)) {
                                     RuntimeException runtimeException = new RuntimeException();
                                     handlePotpissersExceptions(null, runtimeException);
                                     throw runtimeException;
@@ -248,7 +251,7 @@ public class PartyCommands implements CommandExecutor {
                                             executeOfflinePlayerCommand(offlinePlayerArg, p, () ->
                                                     (mutableAbstractPartyData instanceof NetworkPartyData[]
                                                             ? fetchExistingNetworkParty(offlinePlayerArg.getUniqueId())
-                                                            : null) // TODO -> handle faction
+                                                            : ModeHooks.fetchModeExistingParty(mutableAbstractPartyData, offlinePlayerArg))
                                                             .thenAccept(optionalParty -> {
                                                                 if (optionalParty.isEmpty())
                                                                     p.sendMessage("invalid (party). usage: /f join (member name)"); // TODO -> this bad
@@ -263,7 +266,8 @@ public class PartyCommands implements CommandExecutor {
                                                                                     abstractPartyData.fetchJoinVoid(data.uuid, optionalInviteRankName.get())
                                                                                             .thenRun(() -> {
                                                                                                 executeNetworkPartyMessage(abstractPartyData.uuid, futurePartyName, getNormalComponent(p.getName() + " has joined the party"));
-                                                                                                mutableAbstractPartyData[0] = abstractPartyData;
+                                                                                                if (!ModeHooks.handleModeJoinedParty(abstractPartyData, data, p))
+                                                                                                    mutableAbstractPartyData[0] = abstractPartyData;
                                                                                             });
                                                                                 }
                                                                             });
@@ -619,13 +623,18 @@ public class PartyCommands implements CommandExecutor {
                                                         handleAbstractPartyWhoMessageSuffix(futureRelations, futureMembers, p, getFWhoConsolePlainComponent("- party: ").append(getFWhoGreenPlainComponent(name)), partyUUID));
                                     }
                                 }
+                                else
+                                    ModeHooks.handleModeWhoCommand(this, args, data, p);
                             }
                             default -> {
+                                if (ModeHooks.handleModeSubcommand(this, command, args, mutableAbstractPartyData, data, p))
+                                    return true;
                                 p.sendMessage(getNormalComponent("invalid (args)"));
                             }
                         }
                     }
                 }
+                default -> ModeHooks.handleModeCommand(command.getName().toLowerCase(), p, data);
             }
         }
         return true;
@@ -681,10 +690,10 @@ public class PartyCommands implements CommandExecutor {
         else {
             OfflinePlayer offlinePlayerArg = Bukkit.getOfflinePlayer(arg);
             if (!(nullableAbstractPartyData instanceof AbstractPartyData abstractPartyData)) {
-                p.sendMessage(getFocusComponent(p.getName() + " has /" + commandName + "'d " + offlinePlayerArg.getName()));
+                ModeHooks.handleSoloFocus(offlinePlayerArg, p, commandName);
             }
             else {
-                executeNetworkPartyMessage(abstractPartyData.uuid, fetchNonnullPartyName(abstractPartyData.uuid), getFocusComponent(p.getName() + " has /" + commandName + "'d " + offlinePlayerArg.getName()));
+                ModeHooks.handlePartyFocus(abstractPartyData, offlinePlayerArg, p, commandName);
             }
         }
     }
@@ -772,7 +781,7 @@ public class PartyCommands implements CommandExecutor {
                         futureBoolean.complete(PARTY_RANK_LEVELS.get(playerRankName) > PARTY_RANK_LEVELS.get(pArgRankName) || pArgRankName.equals(PARTY_RANK_OFFICER) || pArgRankName.equals(PARTY_RANK_MEMBER)));
         return futureBoolean;
     }
-    void executeOfflinePlayerCommand(OfflinePlayer offlinePlayer, Player p, Runnable runnable) {
+    public void executeOfflinePlayerCommand(OfflinePlayer offlinePlayer, Player p, Runnable runnable) {
         if (offlinePlayer.getName() == null)
             p.sendMessage("invalid (player)");
         else
@@ -783,7 +792,7 @@ public class PartyCommands implements CommandExecutor {
     }
     void executeForeignOfflinePlayerCommand(OfflinePlayer offlinePlayerArg, AbstractPartyData partyData, UUID partyUuid, Player p, Runnable runnable) {
         executeOfflinePlayerCommand(offlinePlayerArg, p, () ->
-                (partyData instanceof NetworkPartyData ? fetchIsUserInParty(offlinePlayerArg.getUniqueId(), partyUuid) : null)
+                (partyData instanceof NetworkPartyData ? fetchIsUserInParty(offlinePlayerArg.getUniqueId(), partyUuid) : ModeHooks.fetchIsUserOnModeRoster(partyData, offlinePlayerArg, partyUuid))
                         .thenAccept(isInParty -> {
                             if (isInParty)
                                 p.sendMessage("invalid (roster contains)");
@@ -793,7 +802,7 @@ public class PartyCommands implements CommandExecutor {
     }
     void executePartyOfflinePlayerCommand(OfflinePlayer offlinePlayerArg, AbstractPartyData partyData, UUID partyUuid, Player p, Runnable runnable) {
         executeOfflinePlayerCommand(offlinePlayerArg, p, () ->
-                (partyData instanceof NetworkPartyData ? fetchIsUserInParty(offlinePlayerArg.getUniqueId(), partyUuid) : null)
+                (partyData instanceof NetworkPartyData ? fetchIsUserInParty(offlinePlayerArg.getUniqueId(), partyUuid) : ModeHooks.fetchIsUserOnModeRoster(partyData, offlinePlayerArg, partyUuid))
                         .thenAccept(isInParty -> {
                             if (!isInParty)
                                 p.sendMessage("invalid (not in party)");
@@ -808,7 +817,7 @@ public class PartyCommands implements CommandExecutor {
             if (mutableAbstractPartyData instanceof NetworkPartyData[])
                 fetchHandleNewNetworkPartyVoid(data, p)
                         .thenAccept(futureParty::complete);
-            else {
+            else if (!ModeHooks.createModePartyForInvite(mutableAbstractPartyData, data, p, futureParty)) {
                 RuntimeException runtimeException = new RuntimeException();
                 handlePotpissersExceptions(futureParty, runtimeException);
                 throw runtimeException;
@@ -890,13 +899,13 @@ public class PartyCommands implements CommandExecutor {
         }
         return allies.appendNewline().append(enemies);
     }
-    Component getFWhoConsolePlainComponent(String string) {
+    public Component getFWhoConsolePlainComponent(String string) {
         return Component.text(string, NamedTextColor.GRAY, TextDecoration.ITALIC);
     }
-    Component getFWhoGreenPlainComponent(String string) {
+    public Component getFWhoGreenPlainComponent(String string) {
         return Component.text(string, NamedTextColor.GREEN).decoration(TextDecoration.ITALIC, false);
     }
-    void handleAbstractPartyWhoMessageSuffix(CompletableFuture<ArrayList<HashMap<String, Object>>> futureRelations, CompletableFuture<ArrayList<HashMap<String, Object>>> futureMembers, Player p, Component messagePrefix, UUID partyUUID) {
+    public void handleAbstractPartyWhoMessageSuffix(CompletableFuture<ArrayList<HashMap<String, Object>>> futureRelations, CompletableFuture<ArrayList<HashMap<String, Object>>> futureMembers, Player p, Component messagePrefix, UUID partyUUID) {
         futureRelations
                 .thenAccept(factionRelations -> futureMembers
                         .thenAccept(factionMembers ->
