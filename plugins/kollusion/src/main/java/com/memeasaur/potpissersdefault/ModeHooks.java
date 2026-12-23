@@ -97,6 +97,22 @@ import org.bukkit.potion.PotionType;
 import org.bukkit.*;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import static org.bukkit.potion.PotionEffectType.*;
+import org.bukkit.entity.*;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.damage.DamageType;
+import static com.memeasaur.potpissersdefault.Classes.LootTableType.GIANT;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.getLootTableLoot;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
+import org.bukkit.scoreboard.Scoreboard;
+import static com.memeasaur.potpissersdefault.PotpissersDefault.playerDataCache;
+import static com.memeasaur.potpissersdefault.ModeHooks.fetchUserIsBandit;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataVoid;
+import org.bukkit.inventory.MainHand;
+import static com.memeasaur.potpissersdefault.Listeners.PlayerQuitListener.getPlayerEntity;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_PLAYER_ZOMBIE_DAMAGE;
+import static com.memeasaur.potpissersdefault.ModeConstants.RETURN_PLAYER_IS_POTENTIAL_BANDIT;
+import java.time.OffsetDateTime;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -505,5 +521,211 @@ public class ModeHooks {
     public static void handleModeSplash(PotionSplashEvent e, Player p, PotionType potionType) {
     }
     public static void handleModeConsume(PlayerItemConsumeEvent e, Player p) {
+    }
+    public static void handleModeEntityDeathStart(EntityDeathEvent e) {
+    }
+    public static boolean isModeLoggerTotemReady(LoggerData loggerData) {
+        return true;
+    }
+    public static void handleModeEntityDeath(EntityDeathEvent e) {
+        // Kollusion start
+        if (e.getEntity() instanceof Zombie zombie) {
+            if (playerZombiesMap.containsKey(zombie.getUniqueId())) {
+                e.setDroppedExp(0);
+                e.getDrops().clear(); // simulate zombie drop
+                Collections.addAll(e.getDrops(), playerZombiesMap.get(zombie.getUniqueId()));
+            }
+            else if (zombie.getPersistentDataContainer().has(KEY_KOLLUSION_GIANT)) {
+                ArrayList<ItemStack> giantBaseDrops = new ArrayList<>();
+                for (int i = 0; i < 5; i++)
+                    giantBaseDrops.addAll(e.getDrops());
+                e.getDrops().addAll(giantBaseDrops); // should be 6x vanilla drops
+
+                e.getDrops().addAll(getLootTableLoot(0, 2, GIANT));
+                e.setDeathSound(Sound.ENTITY_ENDER_DRAGON_AMBIENT);
+            }
+            else if (e.getEntity() instanceof PigZombie) {
+                LivingEntity entity = e.getEntity();
+                World world = entity.getWorld();
+                Location location = entity.getLocation();
+                Zombie zombieAdd = (Zombie) world.spawnEntity(location, EntityType.ZOMBIE);
+                zombieAdd.setInvulnerable(true);
+                entity.getWorld().createExplosion(entity, 2, true, true);
+                zombieAdd.setInvulnerable(false);
+            }
+            else {
+                if (e.getDamageSource().getDamageType().equals(DamageType.FALL)) {
+                    e.setCancelled(true);
+                    e.setReviveHealth(Math.min(zombie.getLastDamage(), zombie.getAttribute(Attribute.MAX_HEALTH).getValue()));
+                    zombie.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(DEFAULT_ZOMBIE_MOVEMENT_ATTRIBUTE); // ?
+                }
+            }
+        }
+        // Kollusion end
+    }
+    public static void handleModeCreatureSpawn(CreatureSpawnEvent e) {
+        // Kollusion start
+        LivingEntity entity = e.getEntity();
+        if (!e.getSpawnReason().equals(CreatureSpawnEvent.SpawnReason.CUSTOM)) {
+            if (!KOLLUSION_ALLOWED_MOBS.contains(entity.getType())) {
+                e.setCancelled(true);
+                return;
+            }
+            else if (e.getSpawnReason().equals(CreatureSpawnEvent.SpawnReason.NATURAL)) {
+                if (KOLLUSION_PASSIVE_MOBS.contains(entity.getType())) {
+                    if (Math.random() < .875) {
+                        e.setCancelled(true);
+                        return;
+                    } else
+                        entity.getPersistentDataContainer().set(KEY_KOLLUSION_ANIMAL, PersistentDataType.BOOLEAN, true);
+                } else if (Math.random() < .925) {
+                    e.setCancelled(true);
+                    return;
+                }
+            }
+            switch (entity.getType()) {
+                case ZOMBIE, DROWNED, HUSK, ZOMBIE_VILLAGER -> {
+//                    if (!claims.getWorld(entity.getWorld().getName()).containsKey(new ClaimCoordinate(entity.getLocation())) && Math.random() < .5) {
+//                        e.setCancelled(true);
+//                        return;
+//                    }
+                    Location location = e.getLocation();
+                    int z = location.getBlockZ();
+                    if (z < -2000 && z > -6000 && Math.random() > .975) {
+                        e.setCancelled(true);
+                        entity.getWorld().spawnEntity(entity.getLocation(), EntityType.ZOMBIFIED_PIGLIN, CreatureSpawnEvent.SpawnReason.SPAWNER);
+                        return;
+                    } else {
+                        entity.setCanPickupItems(false);
+                        ((Zombie) entity).setShouldBurnInDay(false);
+                        entity.getEquipment().clear();
+                        if (DEFAULT_ZOMBIE_MOVEMENT_ATTRIBUTE == 0)
+                            DEFAULT_ZOMBIE_MOVEMENT_ATTRIBUTE = entity.getAttribute(Attribute.MOVEMENT_SPEED).getBaseValue();
+                        if (((Ageable) entity).isAdult())
+                            entity.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0.345);
+                        entity.getAttribute(Attribute.SPAWN_REINFORCEMENTS).setBaseValue(0);
+                    }
+                }
+                case ZOMBIFIED_PIGLIN -> {
+                    entity.setCanPickupItems(false);
+                    entity.setHealth(.05);
+                    entity.addPotionEffect(new PotionEffect(STRENGTH, PotionEffect.INFINITE_DURATION, 2, false, true));
+                }
+                case PHANTOM -> {
+                }
+                case SPIDER -> {
+                    if (entity.getPassengers().isEmpty() && entity.getActivePotionEffects().isEmpty()) {
+                        e.setCancelled(true);
+                        return;
+                    } else {
+//                    if (random.nextBoolean())
+//                        // make cave spider
+                        entity.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(.345);
+                    }
+                }
+                case SKELETON -> {
+                    if (entity.getVehicle() == null) {
+                        e.setCancelled(true);
+                        return;
+                    }
+                }
+            }
+        }
+        // Kollusion end
+    }
+    public static void handleModeDeathStart(PlayerData data, LivingEntity playerEntity) {
+    }
+    public static void handleModeKillStreak(PlayerData data, LivingEntity playerEntity, Player p1, Integer killStreak, CompletableFuture<Integer> futureDeathId, Location deathLocation) {
+        // Kollusion start
+        CompletableFuture<Boolean> futureIsVictimPotentialBandit = fetchUserIsPotentialBandit(data.sqliteId);
+        futureIsVictimPotentialBandit
+                .thenRun(() ->
+                        fetchUpdatePlayerDataVoid(new String[]{"is_potential_bandit"}, new Object[]{Boolean.FALSE, data.sqliteId}));
+
+        PlayerData data1 = playerDataCache.get(p1);
+        UUID uuid1 = data1.uuid;
+        String address1 = p1.getAddress().getAddress().getHostAddress();
+        CompletableFuture<Boolean> futureIsVictimBandit = fetchUserIsBandit(data.uuid, playerEntity instanceof Player player ? player.getAddress().getAddress().getHostAddress() : data.hostAddress);
+        CompletableFuture<Boolean> futureIsKillerPotentialBandit = fetchUserIsPotentialBandit(data1.sqliteId);
+
+        fetchUserIsBandit(uuid1, address1)
+                .thenAccept(isKillerBandit -> {
+                    Bukkit.broadcast(Component.text(isKillerBandit));
+                    if (isKillerBandit) {
+                        handleBanditKill(futureDeathId, uuid1, deathLocation, address1);
+
+                        if (killStreak == 5) {
+                            Scoreboard scoreboard1 = p1.getScoreboard();
+                            String currentTeamString = scoreboard1.getPlayerTeam(p1).getName();
+                            handleBanditNameTag(scoreboard1, currentTeamString.substring(0, currentTeamString.length() - 6) + "RED_BANDIT", p1);
+                        }
+                    }
+                    else
+                        futureIsVictimBandit
+                                .thenAccept(isVictimBandit -> futureIsVictimPotentialBandit
+                                        .thenAccept(isVictimPotentialBandit -> {
+                                            if (!isVictimBandit && !isVictimPotentialBandit)
+                                                futureIsKillerPotentialBandit
+                                                        .thenAccept(isKillerPotentialBandit -> {
+                                                            if (!isKillerPotentialBandit)
+                                                                fetchUpdatePlayerDataVoid(new String[]{"is_potential_bandit"}, new Object[]{Boolean.TRUE, data1.sqliteId});
+                                                            else {
+                                                                handleBanditKill(futureDeathId, uuid1, deathLocation, address1);
+
+                                                                Scoreboard scoreboard1 = p1.getScoreboard();
+                                                                handleBanditNameTag(scoreboard1, scoreboard1.getPlayerTeam(p1).getName() + (killStreak > 5 ? "RED_BANDIT" : "BANDIT"), p1);
+                                                            }
+                                                        });
+                                        }));
+                });
+        // Kollusion end
+    }
+    public static void handleModeDtrDeath(PlayerData data, Player killer) {
+    }
+    public static void handleModeDeathEnd(EntityDeathEvent e, PlayerData data, LivingEntity playerEntity, ItemStack[] playerInventory) {
+        // Kollusion start
+        data.sugarSlownessTimers.clear();
+        data.currentHealKitBuffs.clear();
+        data.bleedingTimers.clear();
+        data.hydrationExhaustion = 5F;
+        data.zombieSicknessTimer = null;
+//        data.isPotentialBandit = false; // TODO -> only do this if not bandit
+
+        e.setDroppedExp(0);
+        e.getDrops().clear();
+
+        Zombie zombie = (Zombie) playerEntity.getWorld().spawnEntity(playerEntity.getLocation(), EntityType.ZOMBIE, CreatureSpawnEvent.SpawnReason.CUSTOM);
+
+        getPlayerEntity(zombie, playerEntity, playerEntity instanceof Player player ? player.getEnderPearls() : List.of(), playerEntity.getEquipment());
+
+        zombie.setLeftHanded(playerEntity instanceof Player player
+                ? player.getMainHand().equals(MainHand.LEFT)
+                : ((Piglin)playerEntity).isLeftHanded());
+        zombie.setAdult();
+        zombie.setPersistent(true);
+        zombie.getPersistentDataContainer().set(KEY_PLAYER_ZOMBIE_DAMAGE, PersistentDataType.DOUBLE, playerEntity.getAttribute(Attribute.ATTACK_DAMAGE).getValue());
+        // TODO this doesn't take strength into account at all
+
+        playerZombiesMap.put(zombie.getUniqueId(), playerInventory);
+        // TODO -> serialize
+        // Kollusion end
+    }
+    private static CompletableFuture<Boolean> fetchUserIsPotentialBandit(Integer sqliteId) {
+        return fetchSqliteNonnullT(RETURN_PLAYER_IS_POTENTIAL_BANDIT, new Object[]{sqliteId}, "is_potential_bandit", Integer.class)
+                .thenCompose(booleanInt ->
+                        CompletableFuture.completedFuture(!booleanInt.equals(0)));
+    }
+    private static void handleBanditKill(CompletableFuture<Integer> futureDeathId, UUID uuid, Location location, String address) {
+        String banditMessage = "x bandit(s?) spotted at " + location.getBlockX() + ", " + location.getBlockZ();
+        futureDeathId
+                .thenAccept(deathId -> fetchQueryVoid(POSTGRES_POOL, "CALL handle_insert_bandit(?, ?, ?, ?, ?, ?)", new Object[]{uuid, POSTGRESQL_SERVER_ID, deathId, OffsetDateTime.now().plusHours(24), banditMessage, getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address)})); // TODO magic number!!!?!?!?!?
+
+        Bukkit.broadcast(getDangerComponent(banditMessage));
+    }
+    private static void handleBanditNameTag(Scoreboard scoreboard1, String nameTagTeam, Player p1) {
+        scoreboard1.getTeam(nameTagTeam).addPlayer(p1);
+        Bukkit.getOnlinePlayers()
+                .forEach(player ->
+                        player.getScoreboard().getTeam(nameTagTeam).addPlayer(p1));
     }
 }

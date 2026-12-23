@@ -154,6 +154,12 @@ import org.bukkit.event.player.PlayerItemConsumeEvent;
 import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.NamespacedKeys.KEY_ANTIDOTE;
 import org.bukkit.event.Cancellable;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.getCombatGlow;
+import org.bukkit.event.entity.EntityDeathEvent;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.*;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.attribute.Attribute;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.ClassUtils.doClassRemove;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -1409,5 +1415,74 @@ public class ModeHooks {
             e.setCancelled(true);
             p.sendMessage(getDangerComponent("cancelled (cooldown)"));
         }
+    }
+    public static void handleModeEntityDeathStart(EntityDeathEvent e) {
+        // Cubecore start
+        EntityDamageEvent entityDamageEvent = e.getEntity().getLastDamageCause();
+        if (entityDamageEvent != null && entityDamageEvent.getDamageSource().getCausingEntity() instanceof Player p) {
+            LivingEntity entity = e.getEntity();
+            Map<Enchantment, Integer> enchantments = p.getInventory().getItemInMainHand().getEnchantments();
+            Object claim = getClaim(new ClaimCoordinate(entity.getLocation()));
+            if (enchantments.containsKey(Enchantment.LOOTING)) {
+                e.setDroppedExp(e.getDroppedExp() * getCubecoreLootingModifier(enchantments.get(Enchantment.LOOTING)));
+
+                if (entity.getType().equals(EntityType.ENDERMAN) && entity.getWorld().getEnvironment().equals(World.Environment.THE_END) &&
+                        (!claim.equals(PROTECTED_WARZONE_CLAIM))) {
+                    e.getDrops().clear();
+//                    e.getDrops().addAll(Bukkit.getLootTable(entityType.getKey()).populateLoot(new Random(), new LootContext.Builder(entity.getLocation()).build()));
+                    p.sendMessage(getDangerComponent("enderman looting drops disabled in outer end"));
+                }
+            }
+        }
+        // Cubecore end
+    }
+    public static boolean isModeLoggerTotemReady(LoggerData loggerData) {
+        return loggerData.playerData.totemTimer.timer == 0; // Cubecore
+    }
+    public static void handleModeEntityDeath(EntityDeathEvent e) {
+    }
+    public static void handleModeCreatureSpawn(CreatureSpawnEvent e) {
+    }
+    public static void handleModeDeathStart(PlayerData data, LivingEntity playerEntity) {
+        // Cubecore start
+        playerEntity.getAttribute(Attribute.ARMOR).setBaseValue(0);
+        if (data.currentCubecoreClass != null)
+            doClassRemove(playerEntity, data);
+        if (data.activeKothData instanceof ActiveKothData activeKothData)
+            activeKothData.doKnock(data, playerEntity.getKiller());
+        data.movementTimer.timer = 0;
+        // Cubecore end
+    }
+    public static void handleModeKillStreak(PlayerData data, LivingEntity playerEntity, Player p1, Integer killStreak, CompletableFuture<Integer> futureDeathId, Location deathLocation) {
+    }
+    public static void handleModeDtrDeath(PlayerData data, Player killer) {
+        // Cubecore start
+        if (data.getNullableFaction() instanceof FactionData faction) {
+            CompletableFuture<String> futureFactionName = fetchNonnullPartyName(faction.uuid);
+            fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM handle_dtr_death_return_result(?, ?, ?, ?)", new Object[]{faction.uuid, POSTGRESQL_SERVER_ID, faction.getOnlineRosterPlayerDataStream().map(dataIteration -> dataIteration.uuid).distinct().toArray(UUID[]::new), 1})
+                    .thenAccept(dict -> {
+                        faction.handleExecuteRegenNotificationsTask();
+                        float newDtr = (float) dict.get("current_minimum_dtr");
+                        executeNetworkPartyMessage(faction.uuid, futureFactionName, getFocusComponent("current dtr: " + newDtr + ". current dtr freeze: " + dict.get("dtr_freeze_timer") + "s (" + dict.get("frozen_until") + ")"));
+                        if (killer != null)
+                            futureFactionName.thenAccept(factionName -> {
+                                Component killerMsg = getFocusComponent(factionName + " dtr: " + newDtr);
+                                List<? extends AbstractPartyData> parties = playerDataCache.get(killer).getCurrentParties().toList();
+                                if (!parties.isEmpty())
+                                    parties
+                                            .forEach(party -> party.getOnlineRosterPlayerStream()
+                                                    .forEach(playerIteration -> playerIteration.sendMessage(killerMsg)));
+                                else
+                                    killer.sendMessage(killerMsg);
+                            });
+                        if (!(newDtr > 0))
+                            fetchNonnullPartyName(faction.uuid)
+                                    .thenAccept(factionName ->
+                                            Bukkit.broadcast(getFocusComponent(factionName + " is raidable. current dtr: " + newDtr))); // TODO -> home coords
+                    });
+        }
+        // Cubecore end
+    }
+    public static void handleModeDeathEnd(EntityDeathEvent e, PlayerData data, LivingEntity playerEntity, ItemStack[] playerInventory) {
     }
 }

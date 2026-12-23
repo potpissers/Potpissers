@@ -8,6 +8,7 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 
 import static com.memeasaur.potpissersdefault.ModeConstants.MOBLESS_CLAIMS;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class CreatureSpawnListener implements Listener {
     @EventHandler
@@ -19,5 +20,6 @@ public class CreatureSpawnListener implements Listener {
                 return;
             }
         }
+        ModeHooks.handleModeCreatureSpawn(e);
     }
 }

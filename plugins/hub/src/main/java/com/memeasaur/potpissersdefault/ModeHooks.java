@@ -64,6 +64,11 @@ import org.bukkit.potion.PotionType;
 import org.bukkit.*;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import static org.bukkit.potion.PotionEffectType.*;
+import org.bukkit.entity.*;
+import org.bukkit.event.entity.EntityDeathEvent;
+import java.util.*;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import static com.memeasaur.potpissersdefault.Util.Combat.Methods.*;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -241,5 +246,22 @@ public class ModeHooks {
     public static void handleModeSplash(PotionSplashEvent e, Player p, PotionType potionType) {
     }
     public static void handleModeConsume(PlayerItemConsumeEvent e, Player p) {
+    }
+    public static void handleModeEntityDeathStart(EntityDeathEvent e) {
+    }
+    public static boolean isModeLoggerTotemReady(LoggerData loggerData) {
+        return true;
+    }
+    public static void handleModeEntityDeath(EntityDeathEvent e) {
+    }
+    public static void handleModeCreatureSpawn(CreatureSpawnEvent e) {
+    }
+    public static void handleModeDeathStart(PlayerData data, LivingEntity playerEntity) {
+    }
+    public static void handleModeKillStreak(PlayerData data, LivingEntity playerEntity, Player p1, Integer killStreak, CompletableFuture<Integer> futureDeathId, Location deathLocation) {
+    }
+    public static void handleModeDtrDeath(PlayerData data, Player killer) {
+    }
+    public static void handleModeDeathEnd(EntityDeathEvent e, PlayerData data, LivingEntity playerEntity, ItemStack[] playerInventory) {
     }
 }
