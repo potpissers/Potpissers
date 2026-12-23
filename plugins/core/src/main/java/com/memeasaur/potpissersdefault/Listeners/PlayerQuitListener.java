@@ -27,6 +27,7 @@ import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.getLog
 import static com.memeasaur.potpissersdefault.Commands.PotpissersCommands.handleLogoutTeleport;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class PlayerQuitListener implements Listener {
     @EventHandler
@@ -36,6 +37,7 @@ public class PlayerQuitListener implements Listener {
         p.getAttribute(Attribute.ARMOR).setBaseValue(0);
         if (data == null)
             return;
+        ModeHooks.handleModeQuitMessage(e, p, data);
 
         if (!p.getGameMode().isInvulnerable() && data.logoutTeleportTimer < getLogoutTeleportTimer(data)) { // Logout, Claims)
             Location location = p.getLocation();

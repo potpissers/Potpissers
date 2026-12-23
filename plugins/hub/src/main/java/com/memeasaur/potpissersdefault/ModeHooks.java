@@ -22,6 +22,11 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import java.util.function.Supplier;
 import java.util.List;
 import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import org.bukkit.entity.FishHook;
+import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.entity.Entity;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -88,5 +93,14 @@ public class ModeHooks {
     public static void handleModeAllied(AbstractPartyData party, UUID uuid) {
     }
     public static void handleModeEnemied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeRespawn(PlayerRespawnEvent e) {
+    }
+    public static boolean handleModeReelIn(FishHook hook, PlayerFishEvent e, Player p) {
+        return false;
+    }
+    public static void handleModeEntityLoad(Entity entity) {
+    }
+    public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
     }
 }

@@ -60,6 +60,16 @@ import com.memeasaur.potpissersdefault.Classes.AbstractPartyData;
 import com.memeasaur.potpissersdefault.Classes.FactionData;
 import com.memeasaur.potpissersdefault.Classes.TeamType;
 import static com.memeasaur.potpissersdefault.Classes.FactionData.getOnlineFactions;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
+import org.bukkit.entity.FishHook;
+import org.bukkit.event.player.PlayerFishEvent;
+import static com.memeasaur.potpissersdefault.Util.Cubecore.Methods.CombatUtils.handleIsRestrictedMovementKothCheck;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.*;
+import org.bukkit.event.player.PlayerQuitEvent;
+import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.executeNetworkPartyMessage;
+import static com.memeasaur.potpissersdefault.Classes.AbstractPartyData.fetchNonnullPartyName;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -650,6 +660,26 @@ public class ModeHooks {
         // Cubecore start
         if (party instanceof FactionData factionData && getOnlineFactions().anyMatch(facIteration -> facIteration.uuid.equals(uuid)))
             factionData.handleNameplateUpdate(uuid, TeamType.ENEMY);
+        // Cubecore end
+    }
+    public static void handleModeRespawn(PlayerRespawnEvent e) {
+    }
+    public static boolean handleModeReelIn(FishHook hook, PlayerFishEvent e, Player p) {
+        // Cubecore start
+        if (handleIsRestrictedMovementKothCheck(getClaim(new ClaimCoordinate(hook.getLocation())), e, p))
+            return true;
+        // Cubecore end
+        return false;
+    }
+    public static void handleModeEntityLoad(Entity entity) {
+    }
+    public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
+        // Cubecore start // TODO -> upstream this?
+        if (!p.isOp()) {
+            data.getCurrentParties()
+                    .forEach(party -> executeNetworkPartyMessage(party.uuid, fetchNonnullPartyName(party.uuid), e.quitMessage()));
+            e.quitMessage(null);
+        }
         // Cubecore end
     }
 }

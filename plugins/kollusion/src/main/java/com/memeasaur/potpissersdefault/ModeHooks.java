@@ -28,6 +28,14 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Methods.*;
 import java.util.function.Supplier;
 import java.util.List;
 import com.memeasaur.potpissersdefault.Commands.Party.PartyTabCompleter;
+import org.bukkit.event.player.PlayerRespawnEvent;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Methods.handleKollusionHydrationLevelTask;
+import org.bukkit.entity.FishHook;
+import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.entity.Entity;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KEY_KOLLUSION_ANIMAL;
+import static com.memeasaur.potpissersdefault.Util.Kollusion.Constants.KOLLUSION_PASSIVE_MOBS;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 public class ModeHooks {
     public static void handleModeCommand(String commandName, Player p, PlayerData data) {
@@ -112,5 +120,21 @@ public class ModeHooks {
     public static void handleModeAllied(AbstractPartyData party, UUID uuid) {
     }
     public static void handleModeEnemied(AbstractPartyData party, UUID uuid) {
+    }
+    public static void handleModeRespawn(PlayerRespawnEvent e) {
+        // Kollusion start
+        handleKollusionHydrationLevelTask(e.getPlayer());
+        // Kollusion end
+    }
+    public static boolean handleModeReelIn(FishHook hook, PlayerFishEvent e, Player p) {
+        return false;
+    }
+    public static void handleModeEntityLoad(Entity entity) {
+        // Kollusion start
+        if (KOLLUSION_PASSIVE_MOBS.contains(entity.getType()) && !entity.getPersistentDataContainer().has(KEY_KOLLUSION_ANIMAL))
+            entity.remove();
+        // Kollusion end
+    }
+    public static void handleModeQuitMessage(PlayerQuitEvent e, Player p, PlayerData data) {
     }
 }

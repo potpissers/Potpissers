@@ -8,6 +8,7 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 
 import static com.memeasaur.potpissersdefault.Classes.LoggerData.KEY_PIGLIN_LOGGER;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.loggerDataCache;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class LoggerListeners implements Listener {
     @EventHandler
@@ -19,11 +20,8 @@ public class LoggerListeners implements Listener {
                     if (piglin.getPersistentDataContainer().has(KEY_PIGLIN_LOGGER) && !loggerDataCache.containsKey(piglin))
                         piglin.remove();
                 }
-//                case VILLAGER -> {
-////                    Villager villager = (Villager) entity;
-////                    villager.set
-//                }
             }
+            ModeHooks.handleModeEntityLoad(entity);
         }
     }
 }

@@ -12,6 +12,7 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import static com.memeasaur.potpissersdefault.PotpissersDefault.*;
 import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.executeDeathbanCheck;
+import com.memeasaur.potpissersdefault.ModeHooks;
 
 public class PlayerRespawnListener implements Listener {
     @EventHandler
@@ -33,6 +34,7 @@ public class PlayerRespawnListener implements Listener {
             if (hubKit != null)
                 p.getInventory().setContents(hubKit);
             // Spawn kit end
+            ModeHooks.handleModeRespawn(e);
         }
         data.currentClaim = getClaim(new ClaimCoordinate(e.getRespawnLocation()));
     }
