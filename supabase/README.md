@@ -6,8 +6,7 @@ Postgres; the Data API is not used.
 | Files | What they hold |
 |---|---|
 | `migrations/` | Tables, functions, lookup data (ranks, shop items, chat types, tips), the cleanup job, access rules |
-| `seed.sql` | Made-up sample data, for local setups only |
-| `load-backup.py` | Loads a backup's data into the local database instead of the sample data |
+| `load-backup.py` | Loads a backup's data into the local database |
 | `tests/queries.sql` | Query tests. Every test rolls back |
 
 ## Change the schema
@@ -22,7 +21,7 @@ New tables, sequences and functions get no access for `anon`, `authenticated` or
 
 Needs Docker and the Supabase CLI. From the repository root:
 
-    supabase start        # builds the database from the migrations and seed.sql
+    supabase start        # the first time, builds the database from the migrations
     supabase db reset     # back to that state
     supabase stop
 
@@ -39,7 +38,7 @@ In PowerShell, which has no `<`:
 
 ## Load a backup
 
-Needs Python 3 and a running local database. It **wipes the local database**, rebuilds it without the sample data,
+Needs Python 3 and a running local database. It **wipes the local database**, rebuilds it,
 and loads the data of a plain-SQL `pg_dump` file:
 
     python supabase/load-backup.py path/to/backup.sql
@@ -57,7 +56,7 @@ Production gets the migrations only. It has not been tried yet.
 1. Create a project with Postgres 17.
 2. In the dashboard, turn the Data API off (Integrations > Data API > Enable Data API).
 3. In the dashboard, turn on "Enforce SSL" (Database settings).
-4. Apply the migrations. Do not add `--include-seed`.
+4. Apply the migrations.
 
        supabase link --project-ref <ref>
        supabase db push

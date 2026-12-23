@@ -16,13 +16,6 @@ type ingameMessage struct {
 
 var messages = getIngameMessagesQuerySlice("SELECT * FROM get_14_newest_network_messages()")
 
-func init() {
-	for _, serverData := range serverDatas {
-		serverData.Messages = getIngameMessagesQuerySlice("SELECT * FROM get_14_newest_server_messages($1, $2)", serverData.GameModeName, serverData.ServerName)
-	}
-	println("ingame messages done")
-}
-
 func getIngameMessagesQuerySlice(query string, params ...any) []ingameMessage {
 	var events = []ingameMessage{}
 	getRowsBlocking(query, func(rows pgx.Rows) {

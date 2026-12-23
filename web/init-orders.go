@@ -8,7 +8,6 @@ import (
 	"net/http"
 	"os"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -77,7 +76,6 @@ type payment struct {
 	//		VersionToken   string         `json:"version_token"`
 }
 
-var donationsMu sync.RWMutex
 var donations = func() []order {
 	if os.Getenv("SQUARE_ACCESS_TOKEN") == "" {
 		println("no square credentials, donations are off")
@@ -187,17 +185,15 @@ func init() {
 					}
 				}()
 			}
-			donationsMu.Lock()
+			pagesMu.Lock()
 			donations = append([]order{newOrder}, donations...)
-			donationsMu.Unlock()
+			renderPages()
+			pagesMu.Unlock()
 			jsonBytes, err := json.Marshal(sseMessage{"donations", newOrder})
 			if err != nil {
 				log.Fatal(err)
 			}
-			home = getMainTemplateBytes("hub")
-			mz = getMainTemplateBytes("mz")
-			hcf = getMainTemplateBytes("hcf" + currentHcfServerName)
-			handleSseData(jsonBytes, mainConnections)
+			handleSseData(jsonBytes)
 		}
 	})
 }

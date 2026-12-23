@@ -26,6 +26,27 @@ function handleSseLiAppend(jsonData, getLiChild) {
 
     document.getElementById(jsonData.type).appendChild(li)
 }
+// A server that appeared after the page was loaded has no player list yet.
+function getGameModePlayersSelect(gameModeName) {
+    let select = document.getElementById("onlineplayers-" + gameModeName)
+    if (select === null) {
+        select = document.createElement("select")
+        select.id = "onlineplayers-" + gameModeName
+        select.className = "onlineplayersgamemodelists"
+        select.hidden = true
+        const placeholder = document.createElement("option")
+        placeholder.textContent = "/list"
+        placeholder.hidden = true
+        select.appendChild(placeholder)
+        document.getElementById("onlineplayers").after(select)
+    }
+    return select
+}
+function setGameModePlayerCount(gameModeName, select) {
+    const count = document.getElementById("online-" + gameModeName)
+    if (count !== null)
+        count.textContent = "/" + gameModeName + ": " + (select.children.length - 1) // 1 hidden
+}
 const eventSource = new EventSource("/api/sse/main")
 eventSource.onerror = () => location.reload()
 eventSource.onmessage = function(e) {
@@ -82,7 +103,7 @@ eventSource.onmessage = function(e) {
                         option.remove()
                         flag = true
                         const gameModeName = select.id.replace("players", "") // TODO -> this is retarded
-                        document.getElementById("online-" + gameModeName).innerText = "/" + gameModeName + ": " + (select.children.length - 1).toString()
+                        setGameModePlayerCount(gameModeName, select)
                         break outer
                     }
                 }
@@ -92,9 +113,9 @@ eventSource.onmessage = function(e) {
             option.disabled = true
             {
                 const gameModeName = data.game_mode_name
-                const select = document.getElementById("onlineplayers-" + gameModeName)
+                const select = getGameModePlayersSelect(gameModeName)
                 select.appendChild(option)
-                document.getElementById("online-" + gameModeName).innerText = "/" + gameModeName + ": " + (select.children.length - 1).toString()
+                setGameModePlayerCount(gameModeName, select)
             }
             if (!flag){
                 const select = document.getElementById("onlineplayers")
@@ -107,12 +128,12 @@ eventSource.onmessage = function(e) {
             const data = jsonData.data
             {
                 const gameModeName = data.game_mode_name
-                const select = document.getElementById("onlineplayers-" + gameModeName)
+                const select = getGameModePlayersSelect(gameModeName)
                 for (const option of select.querySelectorAll("option")) {
                     if (option.textContent.trim() === data.name) {
                         option.remove()
 
-                        document.getElementById("online-" + gameModeName).textContent = "/" + gameModeName + ": " + (select.children.length - 1) // 1 hidden
+                        setGameModePlayerCount(gameModeName, select)
                         break
                     }
                 }

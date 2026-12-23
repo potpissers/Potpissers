@@ -15,8 +15,7 @@ enabled = false
 port = 56329
 
 [db.seed]
-enabled = true
-sql_paths = ["./seed.sql"]
+enabled = false
 
 [studio]
 enabled = true

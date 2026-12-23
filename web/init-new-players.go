@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -28,22 +29,35 @@ var newPlayers = func() []newPlayer {
 		}))
 	})
 
+	var waitGroup sync.WaitGroup
 	for i := range newPlayers {
-		resp, err := http.Get("https://api.minecraftservices.com/minecraft/profile/lookup/" + newPlayers[i].PlayerUuid)
-		if err != nil {
-			log.Fatal(err)
-		}
-		var result struct {
-			Name string `json:"name"`
-		}
-		// An unknown UUID (such as a sample player) has no name, so the UUID is shown.
-		if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&result) != nil || result.Name == "" {
-			result.Name = newPlayers[i].PlayerUuid
-		}
-		resp.Body.Close()
-		newPlayers[i].PlayerName = result.Name
+		waitGroup.Add(1)
+		go func() {
+			defer waitGroup.Done()
+			newPlayers[i].PlayerName = getMojangName(newPlayers[i].PlayerUuid)
+		}()
 	}
+	waitGroup.Wait()
 
 	println("new players done")
 	return newPlayers
 }()
+
+var mojangNameClient = &http.Client{Timeout: 3 * time.Second}
+
+// getMojangName returns the UUID itself if Mojang has no name for it (such as for a test player) or can't be reached.
+func getMojangName(uuid string) string {
+	resp, err := mojangNameClient.Get("https://api.minecraftservices.com/minecraft/profile/lookup/" + uuid)
+	if err != nil {
+		log.Println(err)
+		return uuid
+	}
+	defer resp.Body.Close()
+	var result struct {
+		Name string `json:"name"`
+	}
+	if resp.StatusCode != http.StatusOK || json.NewDecoder(resp.Body).Decode(&result) != nil || result.Name == "" {
+		return uuid
+	}
+	return result.Name
+}

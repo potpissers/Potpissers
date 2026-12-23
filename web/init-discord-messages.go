@@ -132,10 +132,7 @@ func handleDiscordMessagesUpdate(channel chan struct{}, discordChannelId string,
 			if len(newMessages) > 0 {
 				*mostRecentMessageId = newMessages[0].ID
 
-				home = getMainTemplateBytes("hub")
-				hcf = getMainTemplateBytes("hcf" + currentHcfServerName)
-				mz = getMainTemplateBytes("mz")
-
+				pagesMu.Lock()
 				for _, msg := range newMessages {
 					*slice = append([]discordMessage{msg}, *slice...)
 
@@ -143,8 +140,10 @@ func handleDiscordMessagesUpdate(channel chan struct{}, discordChannelId string,
 					if err != nil {
 						log.Fatal(err)
 					}
-					handleSseData(jsonData, mainConnections)
+					handleSseData(jsonData)
 				}
+				renderPages()
+				pagesMu.Unlock()
 			}
 			time.Sleep(time.Second)
 			<-channel

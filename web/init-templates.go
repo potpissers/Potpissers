@@ -2,29 +2,36 @@ package main
 
 import (
 	"bytes"
+	"embed"
 	"html/template"
 	"math/rand"
+	"sync"
 )
+
+// The frontend is built into the program, so it runs from any folder. /mz-map/ is not: it stays a folder on disk.
+//
+//go:embed frontend/*.gohtml frontend/*.js frontend/*.css frontend/*.png frontend/*.jpg
+var frontendFiles embed.FS
 
 type serverTemplateData struct {
 	CurrentPlayers []onlinePlayer
 }
 
 var mainTemplate = func() *template.Template {
-	mainTemplate, err := template.ParseFiles(
-		frontendDirName+"index.gohtml",
-		frontendDirName+"index-videos.gohtml",
-		frontendDirName+"index-main.gohtml",
-		frontendDirName+"index-main-top.gohtml",
-		frontendDirName+"index-main-bottom.gohtml",
-		frontendDirName+"index-events.gohtml",
-		frontendDirName+"index-donations.gohtml",
-		frontendDirName+"index-deaths.gohtml",
-		frontendDirName+"index-content.gohtml",
-		frontendDirName+"index-content-side-title.gohtml",
-		frontendDirName+"index-content-side-body.gohtml",
-		frontendDirName+"index-content-main-title.gohtml",
-		frontendDirName+"index-content-main-body.gohtml")
+	mainTemplate, err := template.ParseFS(frontendFiles,
+		"frontend/index.gohtml",
+		"frontend/index-videos.gohtml",
+		"frontend/index-main.gohtml",
+		"frontend/index-main-top.gohtml",
+		"frontend/index-main-bottom.gohtml",
+		"frontend/index-events.gohtml",
+		"frontend/index-donations.gohtml",
+		"frontend/index-deaths.gohtml",
+		"frontend/index-content.gohtml",
+		"frontend/index-content-side-title.gohtml",
+		"frontend/index-content-side-body.gohtml",
+		"frontend/index-content-main-title.gohtml",
+		"frontend/index-content-main-body.gohtml")
 	handleFatalErr(err)
 	println("main template done")
 	return mainTemplate
@@ -48,7 +55,6 @@ func getMainTemplateBytes(gameModeName string) []byte {
 	}
 
 	var buffer bytes.Buffer
-	donationsMu.RLock()
 	handleFatalErr(mainTemplate.Execute(&buffer, struct {
 		GameModeName       string
 		BackgroundImageUrl redditImagePost
@@ -96,10 +102,18 @@ func getMainTemplateBytes(gameModeName string) []byte {
 
 		ServerTemplateDatas: serverTemplateDatas,
 	}))
-	donationsMu.RUnlock()
 	return buffer.Bytes()
 }
 
+// pagesMu guards the pages and the data they are rendered from once the website is running.
+var pagesMu sync.RWMutex
 var home []byte
 var mz []byte
 var hcf []byte
+
+// renderPages renders every page again. Call it with pagesMu locked.
+func renderPages() {
+	home = getMainTemplateBytes("hub")
+	hcf = getMainTemplateBytes("hcf" + currentHcfServerName)
+	mz = getMainTemplateBytes("mz")
+}

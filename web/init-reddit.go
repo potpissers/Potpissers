@@ -79,6 +79,7 @@ func handleRedditPostDataUpdate() {
 				time.Sleep(time.Until(getRedditPostDataWaitTimestamp))
 			}
 			newVideoPosts, newImagePosts := getRedditPostData(potpissersRedditApiUrl + "&before=" + lastCheckedRedditPostId) // holy fuck sorted by new -> before is newer, after is older
+			pagesMu.Lock()
 			for _, post := range newVideoPosts {
 				redditVideoPosts = append([]redditVideoPost{post}, redditVideoPosts...)
 			}
@@ -86,16 +87,17 @@ func handleRedditPostDataUpdate() {
 				redditImagePosts = append([]redditImagePost{post}, redditImagePosts...)
 			}
 			if len(newVideoPosts) > 0 || len(newImagePosts) > 0 {
-				home = getMainTemplateBytes("hub")
-				mz = getMainTemplateBytes("mz")
-				hcf = getMainTemplateBytes("hcf" + currentHcfServerName)
+				renderPages()
+			}
+			pagesMu.Unlock()
+			if len(newVideoPosts) > 0 {
 
 				handle := func(t any) {
 					jsonData, err := json.Marshal(t)
 					if err != nil {
 						log.Fatal(err)
 					}
-					handleSseData(jsonData, mainConnections)
+					handleSseData(jsonData)
 				}
 				for _, post := range newVideoPosts {
 					handle(sseMessage{"videos", post})

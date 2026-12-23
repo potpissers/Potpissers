@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Loads the data of a plain-SQL pg_dump backup into the LOCAL database, instead of the sample data.
+"""Loads the data of a plain-SQL pg_dump backup into the LOCAL database.
 
     python supabase/load-backup.py <backup.sql> [--yes]
 
-The local database is reset to the migrations without seed.sql, then the rows in the backup's COPY blocks are
+The local database is reset to the migrations, then the rows in the backup's COPY blocks are
 inserted one at a time into the current tables. Nothing else in the backup (tables, functions, grants) is run.
 Every row that is not loaded is counted on screen and written with its reason to supabase/.temp/backup-load-report.txt.
 
@@ -220,7 +220,7 @@ def main():
     if not args.yes and input("This wipes the LOCAL database. Continue? [y/N] ").strip().lower() != "y":
         sys.exit("Nothing changed.")
     supabase = shutil.which("supabase") or sys.exit("The Supabase CLI is not on PATH.")
-    run([supabase, "db", "reset", "--local", "--no-seed"], cwd=ROOT)
+    run([supabase, "db", "reset", "--local"], cwd=ROOT)
 
     types, foreign_keys = describe_schema(container)
     not_loaded = {}  # table -> [(row, reason)]

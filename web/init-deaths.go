@@ -26,13 +26,6 @@ type death struct {
 
 var deaths = getDeathsQuerySlice("SELECT * FROM get_12_latest_network_deaths()")
 
-func init() {
-	for _, serverData := range serverDatas {
-		serverData.Deaths = getDeathsQuerySlice("SELECT * FROM get_12_latest_server_deaths($1, $2)", serverData.GameModeName, serverData.ServerName)
-	}
-	println("deaths done")
-}
-
 func getDeathsQuerySlice(query string, params ...any) []death {
 	var deaths = []death{}
 	getRowsBlocking(query, func(rows pgx.Rows) {
