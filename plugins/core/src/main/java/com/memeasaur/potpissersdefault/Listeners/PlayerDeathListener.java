@@ -225,6 +225,8 @@ public class PlayerDeathListener implements Listener {
                             byte[] ipBytes = getHmacBytes(CURRENT_DEATHBANS_IP_HMAC_KEY, data.hostAddress);
                             fetchPgOptionalRow(c -> Routines.handleInsertDeathbanReturnDurationDataIfInserted(c, data.uuid, POSTGRESQL_SERVER_ID, secondsPlayed, deathId, ipBytes))
                                     .thenAccept(optional -> optional
+                                            // the function returns a row with 0 seconds when it inserted nothing
+                                            .filter(dict -> dict.getDeathBanSeconds() > 0)
                                             .ifPresent(dict -> {
                                                 String deathbanMsg = "deathbanned for " + (float) dict.getDeathBanSeconds() / 60 + " minutes: " + plainDeathMessage;
                                                 Component ipBanMessage = getNormalComponent("ip-" + deathbanMsg);
