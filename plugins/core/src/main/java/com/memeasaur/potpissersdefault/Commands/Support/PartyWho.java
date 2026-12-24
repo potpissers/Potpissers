@@ -1,5 +1,9 @@
 package com.memeasaur.potpissersdefault.Commands.Support;
 
+import com.memeasaur.database.postgres.tables.records.GetPartyRelationsRecord;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -20,10 +24,10 @@ public class PartyWho {
         else
             runnable.run();
     }
-    public Component getFactionMemberDataComponent(UUID factionUUID, ArrayList<HashMap<String, Object>> memberData) { // TODO -> red for dead members, yellow for in-network offline members
+    public Component getFactionMemberDataComponent(UUID factionUUID, List<Map.Entry<UUID, String>> memberData) { // TODO -> red for dead members, yellow for in-network offline members
         List<Map.Entry<OfflinePlayer, Integer>> memberDataList = new ArrayList<>();
-        for (HashMap<String, Object> dict : memberData)
-            memberDataList.add(Map.entry(Bukkit.getOfflinePlayer((UUID)dict.get("user_uuid")), PARTY_RANK_LEVELS.get((String) dict.get("name"))));
+        for (Map.Entry<UUID, String> member : memberData)
+            memberDataList.add(Map.entry(Bukkit.getOfflinePlayer(member.getKey()), PARTY_RANK_LEVELS.get(member.getValue())));
 
         memberDataList.sort(Comparator
                 .comparing(Map.Entry<OfflinePlayer, Integer>::getValue, Comparator.reverseOrder())
@@ -66,26 +70,26 @@ public class PartyWho {
                 .appendNewline()
                 .append(memberComponent);
     }
-    public Component getOtherPartiesData(ArrayList<HashMap<String, Object>> dictList) {
+    public Component getOtherPartiesData(List<GetPartyRelationsRecord> dictList) {
         Component allies = getFWhoConsolePlainComponent("allies: ");
         boolean flagAllies = false;
         Component enemies = getFWhoConsolePlainComponent("enemies: ");
         boolean flagEnemies = false; // TODO -> get allies/enemies total members too
-        for (HashMap<String, Object> dict : dictList) {
-            UUID partyUUID = (UUID) dict.get("party_arg_uuid");
+        for (GetPartyRelationsRecord dict : dictList) {
+            UUID partyUUID = dict.getPartyArgUuid();
             AbstractPartyData party = getOnlinePartyStream().filter(party1 -> party1.uuid.equals(partyUUID))
                     .findAny()
                     .orElse(null);
-            if (party != null || dict.get("name") != null) {
-                if ((Boolean) dict.get("is_ally_else_enemy")) {
+            if (party != null) { // get_party_relations returns no name
+                if (dict.getIsAllyElseEnemy()) {
                     if (!flagAllies)
                         allies = allies.append(Component.text(", "));
-                    allies = allies.append(Component.text((dict.get("name") instanceof String name ? name : "?'s party") + " (" + (party != null ? party.getOnlineRosterPlayerStream().count() : 0) + ")", NamedTextColor.AQUA).decoration(TextDecoration.ITALIC, false));
+                    allies = allies.append(Component.text("?'s party (" + (party != null ? party.getOnlineRosterPlayerStream().count() : 0) + ")", NamedTextColor.AQUA).decoration(TextDecoration.ITALIC, false));
                     flagAllies = true;
                 } else {
                     if (!flagEnemies)
                         enemies = enemies.append(Component.text(", "));
-                    enemies = enemies.append(Component.text((dict.get("name") instanceof String name ? name : "?'s party") + " (" + (party != null ? party.getOnlineRosterPlayerStream().count() : 0) + ")", NamedTextColor.RED).decoration(TextDecoration.ITALIC, false));
+                    enemies = enemies.append(Component.text("?'s party (" + (party != null ? party.getOnlineRosterPlayerStream().count() : 0) + ")", NamedTextColor.RED).decoration(TextDecoration.ITALIC, false));
                     flagEnemies = true;
                 }
             }
@@ -98,7 +102,7 @@ public class PartyWho {
     public Component getFWhoGreenPlainComponent(String string) {
         return Component.text(string, NamedTextColor.GREEN).decoration(TextDecoration.ITALIC, false);
     }
-    public void handleAbstractPartyWhoMessageSuffix(CompletableFuture<ArrayList<HashMap<String, Object>>> futureRelations, CompletableFuture<ArrayList<HashMap<String, Object>>> futureMembers, Player p, Component messagePrefix, UUID partyUUID) {
+    public void handleAbstractPartyWhoMessageSuffix(CompletableFuture<? extends List<GetPartyRelationsRecord>> futureRelations, CompletableFuture<List<Map.Entry<UUID, String>>> futureMembers, Player p, Component messagePrefix, UUID partyUUID) {
         futureRelations
                 .thenAccept(factionRelations -> futureMembers
                         .thenAccept(factionMembers ->

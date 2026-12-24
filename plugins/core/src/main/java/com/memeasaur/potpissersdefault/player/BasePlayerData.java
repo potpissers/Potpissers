@@ -1,5 +1,15 @@
 package com.memeasaur.potpissersdefault.player;
 
+import com.memeasaur.database.postgres.Routines;
+import com.memeasaur.database.sqlite.tables.records.PlayerDataRecord;
+import com.memeasaur.database.sqlite.tables.records.LoggerUpdatesRecord;
+import org.jooq.Record2;
+import org.jooq.exception.DataAccessException;
+import static com.memeasaur.database.sqlite.Tables.LOGGER_UPDATES;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.PlayerDataUpdates.fetchSavedPlayer;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.PlayerDataUpdates.fetchReplaceUserReturnId;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.PlayerDataUpdates.fetchReplacePlayerDataVoid;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.PlayerDataUpdates.fetchUpsertLoggerUpdateVoid;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -9,7 +19,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import java.sql.Types;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import org.bukkit.scheduler.BukkitTask;
@@ -33,7 +42,6 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.executeNe
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.fetchBukkitObject;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.*;
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import static com.memeasaur.potpissersdefault.server.ServerState.GAMEMODE_NAME;
@@ -150,12 +158,12 @@ public abstract class BasePlayerData extends AbstractData {
     public static CompletableFuture<PlayerData> handlePlayerLogin(UUID uuid, Player p, String playerAddress) {
         CompletableFuture<PlayerData> futurePlayerData = new CompletableFuture<>();
 
-        fetchOptionalDict(SQLITE_POOL, RETURN_PLAYER_DATA_LOGGER_UPDATE, new Object[]{uuid})
-                .thenAccept(optionalResultDict -> {
+        fetchSqlite(db -> fetchSavedPlayer(db, uuid))
+                .thenAccept(optionalRow -> {
                     try {
-                        if (optionalResultDict.orElse(null) instanceof HashMap<String, Object> resultDict) {
-                            handleLoggerUpdate(resultDict, p, (Integer) resultDict.get("user_id"));
-                            futurePlayerData.complete(new PlayerData(uuid, resultDict, p, playerAddress));
+                        if (optionalRow.orElse(null) instanceof Record2<PlayerDataRecord, LoggerUpdatesRecord> row) {
+                            handleLoggerUpdate(row.value2(), p, row.value1().getUserId());
+                            futurePlayerData.complete(new PlayerData(uuid, row.value1(), p, playerAddress));
                         } else
                             handleSqliteDataCreation(uuid, futurePlayerData, p, playerAddress);
                     } catch (Exception ex) {
@@ -166,11 +174,11 @@ public abstract class BasePlayerData extends AbstractData {
         return futurePlayerData;
     }
 
-    protected BasePlayerData(UUID uuid, HashMap<String, Object> resultDict, Player p, String playerAddress) {
+    protected BasePlayerData(UUID uuid, PlayerDataRecord saved, Player p, String playerAddress) {
         super(uuid);
 
-        sqliteId = (Integer) resultDict.get("user_id");
-        frozen = (int) resultDict.get("frozen") != 0;
+        sqliteId = saved.getUserId();
+        frozen = saved.getFrozen();
 
         Scoreboard scoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
         p.setScoreboard(scoreboard);
@@ -184,8 +192,8 @@ public abstract class BasePlayerData extends AbstractData {
             team.color(scoreboardData.color);
         }
         // Tag + logout start
-        this.combatTag = (int) resultDict.get("combat_tag");
-        this.logoutTeleportTimer = (int) resultDict.get("logout_teleport_timer");
+        this.combatTag = saved.getCombatTag();
+        this.logoutTeleportTimer = saved.getLogoutTeleportTimer();
         // Tag + logout end
 
         // Claims start
@@ -194,10 +202,10 @@ public abstract class BasePlayerData extends AbstractData {
         this.currentClaim = getClaim(new ClaimCoordinate(p.getLocation()));
         // Claims end
         // Movement cd start
-        this.movementTimer = new ScoreboardTimer(ScoreboardData.MOVEMENT, (int) resultDict.get("movement_cd"), 0, self(), uuid, sqliteId);
+        this.movementTimer = new ScoreboardTimer(ScoreboardData.MOVEMENT, saved.getMovementCd(), 0, self(), uuid, sqliteId);
         // Movement cd end
         // Shulker cd start
-        this.shulkerCd = (int) resultDict.get("shulker_cd");
+        this.shulkerCd = saved.getShulkerCd();
         // Shulker cd end
         this.hostAddress = playerAddress;
     }
@@ -213,7 +221,8 @@ public abstract class BasePlayerData extends AbstractData {
             handleCombatTag(self(), combatTag);
     }
     protected void upsertOnlinePlayer(Player p) {
-        fetchQueryVoid(POSTGRES_POOL, "call handle_upsert_online_player(?, ?, ?, ?, ?)", new Object[]{uuid, p.getName(), GAMEMODE_NAME, GAMEMODE_NAME_SUFFIX, null}); // TODO -> faction
+        String name = p.getName();
+        fetchPgVoid(c -> Routines.handleUpsertOnlinePlayer(c, uuid, name, GAMEMODE_NAME, GAMEMODE_NAME_SUFFIX, null)); // TODO -> faction
     }
 
     private PlayerData self() {
@@ -221,38 +230,45 @@ public abstract class BasePlayerData extends AbstractData {
     }
 
     static void handleSqliteDataCreation(UUID uuid, CompletableFuture<PlayerData> futurePlayerData, Player p, String playerAddress) {
-        fetchSqliteNonnullT(INSERT_USER_UUID_RETURN_ID, new Object[]{uuid}, "id", Integer.class)
+        fetchReplaceUserReturnId(uuid)
                 .thenAccept(sqliteId ->
-                        CompletableFuture.allOf(fetchQueryVoid(SQLITE_POOL, INSERT_PLAYER_DATA, new Object[]{sqliteId}), fetchQueryVoid(SQLITE_POOL, INSERT_LOGGER_UPDATE, new Object[]{sqliteId, null, null, null}))
+                        CompletableFuture.allOf(fetchReplacePlayerDataVoid(sqliteId), fetchUpsertLoggerUpdateVoid(sqliteId, null, null, null))
                                 .thenRun(() ->
-                                        fetchNonnullDict(SQLITE_POOL, RETURN_PLAYER_DATA_LOGGER_UPDATE, new Object[]{uuid})
-                                                .thenAccept(resultDict -> {
+                                        fetchSqlite(db -> fetchSavedPlayer(db, uuid).orElseThrow(() -> new DataAccessException("THE METHOD CLEARLY SAYS NON NULL!")))
+                                                .thenAccept(row -> {
                                                     try {
-                                                        handleLoggerUpdate(resultDict, p, sqliteId);
-                                                        futurePlayerData.complete(new PlayerData(uuid, resultDict, p, playerAddress));
+                                                        handleLoggerUpdate(row.value2(), p, sqliteId);
+                                                        futurePlayerData.complete(new PlayerData(uuid, row.value1(), p, playerAddress));
                                                     } catch (Exception ex) {
                                                         handlePotpissersExceptions(null, ex);
                                                     }
                                                 })));
     }
 
-    private static void handleLoggerUpdate(HashMap<String, Object> resultDict, Player p, Integer sqliteId) {
-        if (resultDict.get("health") instanceof Double health) {
+    private static void handleLoggerUpdate(LoggerUpdatesRecord saved, Player p, Integer sqliteId) {
+        if (saved.getHealth() instanceof Double health) {
             if (health == 0)
                 loggerUpdateDeadPlayers.add(p);
             else
                 PlayerModeHooks.handleModeLoggedInAlive(p);
             p.setHealth(health);
         }
-        if (resultDict.get("bukkit_location") instanceof byte[] bytes) // TODO health != null && bukkit_location == null would be a problem, shouldn't be possible
+        if (saved.getBukkitLocation() instanceof byte[] bytes) // TODO health != null && bukkit_location == null would be a problem, shouldn't be possible
             fetchBukkitObject(bytes, Location.class)
                     .thenAccept(location -> {
                         p.teleport(location);
-                        fetchQueryVoid(SQLITE_POOL, UPDATE_LOGGER_UPDATE_NULL, new Object[]{sqliteId});
+                        fetchSqliteVoid(db -> db.update(LOGGER_UPDATES)
+                                .setNull(LOGGER_UPDATES.HEALTH)
+                                .setNull(LOGGER_UPDATES.BUKKIT_LOCATION)
+                                .where(LOGGER_UPDATES.USER_ID.eq(sqliteId))
+                                .execute());
                     });
-        if (resultDict.get("bukkit_inventory") instanceof byte[] bytes) {
+        if (saved.getBukkitInventory() instanceof byte[] bytes) {
             CompletableFuture<ItemStack[]> futureInventory = fetchBukkitObject(bytes, ItemStack[].class);
-            fetchQueryVoid(SQLITE_POOL, UPDATE_LOGGER_UPDATE_NULL_INVENTORY, new Object[]{sqliteId})
+            fetchSqliteVoid(db -> db.update(LOGGER_UPDATES)
+                    .setNull(LOGGER_UPDATES.BUKKIT_INVENTORY)
+                    .where(LOGGER_UPDATES.USER_ID.eq(sqliteId))
+                    .execute())
                     .thenRun(() -> futureInventory
                             .thenAccept(inventory -> p.getInventory().setContents(inventory)));
         }
@@ -272,7 +288,7 @@ public abstract class BasePlayerData extends AbstractData {
     }
 
     public CompletableFuture<Integer> fetchCurrentKillStreak() {
-        return fetchPgCallNonnullT("{? = call get_user_kill_streak(?, ?)}", Types.INTEGER, new Object[]{uuid, POSTGRESQL_SERVER_ID}, Integer.class);
+        return fetchPgNonnull(c -> Routines.getUserKillStreak(c, uuid, POSTGRESQL_SERVER_ID));
     }
 
     private String getName() {

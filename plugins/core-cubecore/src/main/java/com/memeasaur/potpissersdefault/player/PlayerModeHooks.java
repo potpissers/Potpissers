@@ -1,9 +1,9 @@
 package com.memeasaur.potpissersdefault.player;
 
+import com.memeasaur.database.postgres.Routines;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.*;
-import java.sql.Types;
 import java.sql.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -63,7 +63,7 @@ public class PlayerModeHooks extends PlayerModeHookDefaults {
     }
     public static CompletableFuture<String> handleModePartyName(UUID partyUuid, Supplier<CompletableFuture<String>> futureName) {
         // Cubecore start
-        return fetchPgCallOptionalT("{? = call get_faction_name(?, ?)}", Types.VARCHAR, new Object[]{partyUuid, POSTGRESQL_SERVER_ID}, String.class)
+        return fetchPgOptional(c -> Routines.getFactionName(c, partyUuid, POSTGRESQL_SERVER_ID))
                 .thenCompose(optional -> {
                     if (optional.isPresent())
                         return CompletableFuture.completedFuture(optional.get());

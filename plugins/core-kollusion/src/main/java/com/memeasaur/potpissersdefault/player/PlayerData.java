@@ -1,5 +1,7 @@
 package com.memeasaur.potpissersdefault.player;
 
+import com.memeasaur.database.postgres.Routines;
+import com.memeasaur.database.sqlite.tables.records.PlayerDataRecord;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -44,14 +46,14 @@ public class PlayerData extends BasePlayerData {
     public transient PotionEffect shulkerSlowness = null;
     // Kollusion end
 
-    PlayerData(UUID uuid, HashMap<String, Object> resultDict, Player p, String playerAddress) {
-        super(uuid, resultDict, p, playerAddress);
+    PlayerData(UUID uuid, PlayerDataRecord saved, Player p, String playerAddress) {
+        super(uuid, saved, p, playerAddress);
 
         // Kollusion start
-        this.speedPotTimer = new ScoreboardTimer(ScoreboardData.SPEED_POT, (int) resultDict.get("speed_pot_cd"), null, this, uuid, sqliteId);
-        this.shearTimer = new ScoreboardTimer(ScoreboardData.SHEARS, (int) resultDict.get("shear_cd"), null, this, uuid, sqliteId);
-        this.zombieSicknessTimer = (Integer) resultDict.getOrDefault("zombie_sickness_timer", null);
-        this.hydrationExhaustion = ((Double) resultDict.get("hydration_exhaustion")).floatValue();
+        this.speedPotTimer = new ScoreboardTimer(ScoreboardData.SPEED_POT, saved.getSpeedPotCd(), null, this, uuid, sqliteId);
+        this.shearTimer = new ScoreboardTimer(ScoreboardData.SHEARS, saved.getShearCd(), null, this, uuid, sqliteId);
+        this.zombieSicknessTimer = saved.getZombieSicknessTimer();
+        this.hydrationExhaustion = saved.getHydrationExhaustion().floatValue();
 
 //        for (int timer : (int[]) resultDict.get("bleeding_timers"))
 //            bleedingTimers.add(new int[]{timer});
@@ -142,6 +144,7 @@ public class PlayerData extends BasePlayerData {
     }
 
     public static CompletableFuture<Boolean> fetchUserIsBandit(UUID uuid, String address) {
-        return fetchPgCallNonnullT("{? = CALL get_user_is_bandit(?, ?, ?)}", Types.BOOLEAN, new Object[]{uuid, POSTGRESQL_SERVER_ID, getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address)}, Boolean.class);
+        byte[] ipBytes = getHmacBytes(CURRENT_BANDITS_IP_HMAC_KEY, address);
+        return fetchPgNonnull(c -> Routines.getUserIsBandit(c, uuid, POSTGRESQL_SERVER_ID, ipBytes));
     }
 }

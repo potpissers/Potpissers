@@ -1,5 +1,8 @@
 package com.memeasaur.potpissersdefault.player;
 
+import com.memeasaur.database.postgres.Routines;
+import com.memeasaur.database.postgres.tables.records.GetPartyRelationsRecord;
+import com.memeasaur.database.postgres.tables.records.GetDtrDataRecord;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -9,7 +12,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
-import java.sql.Types;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
@@ -39,13 +41,13 @@ public class FactionData extends AbstractPartyData {
                 .filter(Objects::nonNull);
     }
     public static CompletableFuture<Optional<UUID>> fetchExistingFactionUUID(UUID playerUUID) {
-        return fetchPgCallOptionalT("{? = call get_user_faction_uuid(?, ?)}", Types.OTHER, new Object[]{playerUUID, POSTGRESQL_SERVER_ID}, UUID.class);
+        return fetchPgOptional(c -> Routines.getUserFactionUuid(c, playerUUID, POSTGRESQL_SERVER_ID));
     }
     public static CompletableFuture<FactionData> fetchHandleNewFactionVoid(PlayerData data, Player p, String name) {
         UUID factionUUID = UUID.randomUUID();
         String message = name + " has been created by " + p.getName();
 
-        return fetchPgCallNonnullT("{? = call handle_faction_creation (?, ?, ?, ?, ?)}", Types.BOOLEAN, new Object[]{factionUUID, name, POSTGRESQL_SERVER_ID, message, data.uuid}, Boolean.class)
+        return fetchPgNonnull(c -> Routines.handleFactionCreation(c, factionUUID, name, POSTGRESQL_SERVER_ID, message, data.uuid))
                 .thenCompose(wasCreated -> {
                     if (!wasCreated) {
                         p.sendMessage("invalid (name)");
@@ -68,30 +70,36 @@ public class FactionData extends AbstractPartyData {
                         if (getOnlineFactions().filter(faction -> faction.uuid.equals(partyUUID)).findAny().orElse(null) instanceof FactionData factionData)
                             return CompletableFuture.completedFuture(Optional.of(factionData));
                         else
-                            return fetchDictList(POSTGRES_POOL, "SELECT * FROM get_party_relations(?)", new Object[]{partyUUID})
+                            return fetchPg(c -> Routines.getPartyRelations(c, partyUUID))
                                     .thenCompose(dictList -> {
                                         HashSet<UUID> allies = new HashSet<>();
                                         HashSet<UUID> enemies = new HashSet<>();
-                                        for (HashMap<String, Object> dict : dictList) {
-                                            if ((Boolean) dict.get("is_ally_else_enemy"))
-                                                allies.add((UUID) dict.get("party_arg_uuid"));
+                                        for (GetPartyRelationsRecord dict : dictList) {
+                                            if (dict.getIsAllyElseEnemy())
+                                                allies.add(dict.getPartyArgUuid());
                                             else
-                                                enemies.add((UUID) dict.get("party_arg_uuid"));
+                                                enemies.add(dict.getPartyArgUuid());
                                         }
                                         return CompletableFuture.completedFuture(Optional.of(new FactionData(partyUUID, allies, enemies)));
                                     });
                     }
                 });
     }
-    public static CompletableFuture<HashMap<String, Object>> fetchNonnullFactionCurrentDtr(UUID factionUUID) {
-        return fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM get_dtr_data(?, ?)", new Object[]{POSTGRESQL_SERVER_ID, factionUUID});
+    public static CompletableFuture<GetDtrDataRecord> fetchNonnullFactionCurrentDtr(UUID factionUUID) {
+        return fetchPgNonnullRow(c -> Routines.getDtrData(c, POSTGRESQL_SERVER_ID, factionUUID));
     }
     private Location home;
     public Location getHomeClone() {
         return home.clone();
     }
     public void setHome(Location location, String pName, CompletableFuture<String> futurePartyName) { // TODO -> faction timestamps
-        fetchQueryVoid(POSTGRES_POOL, "call update_faction_home(?, ?, ?, ?, ?, ?, ?)", new Object[]{location != null ? location.getWorld().getName() : null, location != null ? location.getBlockX() : null, location != null ? location.getBlockY() : null, location != null ? location.getBlockZ() : null, location != null ? location.getPitch() : null, location != null ? location.getYaw() : null, uuid})
+        String worldName = location != null ? location.getWorld().getName() : null;
+        Integer x = location != null ? location.getBlockX() : null;
+        Integer y = location != null ? location.getBlockY() : null;
+        Integer z = location != null ? location.getBlockZ() : null;
+        Float pitch = location != null ? location.getPitch() : null;
+        Float yaw = location != null ? location.getYaw() : null;
+        fetchPgVoid(c -> Routines.updateFactionHome(c, worldName, x, y, z, pitch, yaw, uuid))
                 .thenRun(() -> {
                     home = location;
                     executeNetworkPartyMessage(uuid, futurePartyName, getNormalComponent(pName + " has set your faction's home location (" + (home == null ? "null" : home.getBlockX() + ", " + home.getBlockY() + ", " + home.getBlockZ() + ")")));
@@ -113,8 +121,8 @@ public class FactionData extends AbstractPartyData {
                         public void run() {
                             fetchNonnullFactionCurrentDtr(uuid)
                                     .thenAccept(resultDict -> {
-                                        float currentRegenAdjustedDtr = (float) resultDict.get("current_regen_adjusted_dtr");
-                                        if (currentRegenAdjustedDtr == (float) resultDict.get("current_max_dtr")) {
+                                        float currentRegenAdjustedDtr = resultDict.getCurrentRegenAdjustedDtr();
+                                        if (currentRegenAdjustedDtr == resultDict.getCurrentMaxDtr().floatValue()) {
                                             executeNetworkPartyMessage(uuid, fetchName(), getNormalComponent("dtr: " + currentRegenAdjustedDtr));
                                             cancel();
                                             return;
@@ -146,27 +154,27 @@ public class FactionData extends AbstractPartyData {
 
     @Override
     public CompletableFuture<String> fetchNonnullPlayerRankName(UUID uuid) {
-        return fetchPgCallNonnullT("{? = call get_user_faction_rank_name(?, ?)}", Types.VARCHAR, new Object[]{uuid, this.uuid}, String.class);
+        return fetchPgNonnull(c -> Routines.getUserFactionRankName(c, uuid, this.uuid));
     }
 
     @Override
     public CompletableFuture<Void> fetchKickVoid(UUID kickedUuid) {
-        return fetchQueryVoid(POSTGRES_POOL, "call delete_user_current_faction(?, ?)", new Object[]{kickedUuid, this.uuid});
+        return fetchPgVoid(c -> Routines.deleteUserCurrentFaction(c, kickedUuid, this.uuid));
     }
 
     @Override
     public CompletableFuture<Void> fetchJoinVoid(UUID playerUUID, String perms) {
-        return fetchQueryVoid(POSTGRES_POOL, "CALL upsert_user_current_faction(?, ?, ?)", new Object[]{playerUUID, this.uuid, perms});
+        return fetchPgVoid(c -> Routines.upsertUserCurrentFaction(c, playerUUID, this.uuid, perms));
     }
 
     @Override
     public CompletableFuture<Void> fetchDisbandVoid() {
-        return fetchQueryVoid(POSTGRES_POOL, "CALL handle_faction_disband(?)", new Object[]{this.uuid});
+        return fetchPgVoid(c -> Routines.handleFactionDisband(c, this.uuid));
     }
 
     @Override
     public void executeLeaderChange(UUID newLeaderUUID) {
-        fetchQueryVoid(POSTGRES_POOL, "CALL update_current_faction_leader(?, ?)", new Object[]{this.uuid, newLeaderUUID});
+        fetchPgVoid(c -> Routines.updateCurrentFactionLeader(c, this.uuid, newLeaderUUID));
     }
 
     private FactionData(UUID factionUUID, HashSet<UUID> allies, HashSet<UUID> enemies) {
@@ -174,7 +182,7 @@ public class FactionData extends AbstractPartyData {
     }
     private static float cachedDtrMax;
     private static void handleCachedDtrMax() {
-        fetchPgCallNonnullT("{? = call get_server_max_dtr(?)}", Types.REAL, new Object[]{POSTGRESQL_SERVER_ID}, Float.class)
+        fetchPgNonnull(c -> Routines.getServerMaxDtr(c, POSTGRESQL_SERVER_ID))
                 .thenAccept(value -> cachedDtrMax = value);
     }
     static {
@@ -367,7 +375,7 @@ public class FactionData extends AbstractPartyData {
                 int claimCost = (int) Math.round(totalFinalClaimCost - originalFinalClaimCost);
                 int finalClaimCounter = claimCounter;
 
-                fetchPgCallOptionalT("{? = CALL update_faction_balance_subtract_return_result(?, ?)}", Types.INTEGER, new Object[]{claimCost, uuid}, Integer.class)
+                fetchPgOptional(c -> Routines.updateFactionBalanceSubtractReturnResult(c, claimCost, uuid))
                         .thenAccept(optionalNewBalance -> {
                             if (optionalNewBalance.isEmpty())
                                 SCHEDULER.runTask(plugin, () ->
@@ -412,7 +420,7 @@ public class FactionData extends AbstractPartyData {
         });
     }
     public void executeUpdateBalanceAdd(String message, UUID playerUUID, int value) {
-        fetchPgCallNonnullT("{? = CALL update_faction_balance_add_return_result(?, ?, ?, ?)}", Types.INTEGER, new Object[]{uuid, message, playerUUID, value}, Integer.class)
+        fetchPgNonnull(c -> Routines.updateFactionBalanceAddReturnResult(c, uuid, message, playerUUID, value))
                 .thenAccept(newFactionBalance ->
                         executeNetworkPartyMessage(uuid, fetchName(), getNormalComponent(message + ". new balance: " + newFactionBalance)));
     }

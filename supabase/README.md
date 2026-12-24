@@ -8,12 +8,16 @@ Postgres; the Data API is not used.
 | `migrations/` | Tables, functions, lookup data (ranks, shop items, chat types, tips), the cleanup job, access rules |
 | `load-backup.py` | Loads a backup's data into the local database |
 | `tests/queries.sql` | Query tests. Every test rolls back |
+| `generate-code.sh` | Regenerates the Java database code, see the [README](../README.md#database-code) |
 
 ## Change the schema
 
 Never edit a migration that has been applied anywhere. Add one with `supabase migration new <name>`, then run
 `supabase db reset` to build the local database from scratch. A function is changed by a new migration holding its
 `CREATE OR REPLACE`. To change a function's parameters or return type, drop the old one in the same migration.
+
+After adding a migration, run `./supabase/generate-code.sh` and commit the result: see
+[Database code](../README.md#database-code).
 
 New tables, sequences and functions get no access for `anon`, `authenticated` or `PUBLIC`.
 

@@ -8,6 +8,7 @@ A retired Minecraft PvP network: its game plugins, proxy, website, server config
 | `plugins/core`, `core-cubecore`, `core-kollusion` | Sources compiled into those modes |
 | `plugins/labymod` | A LabyMod server API plugin |
 | `proxy/` | Velocity proxy plugin |
+| `database/` | Java generated from the database schemas by jOOQ, compiled into the modes and the proxy |
 | `web/` | The website, in Go |
 | `servers/` | Server configs and start scripts, see [servers/README.md](servers/README.md) |
 | `supabase/` | The database, see [supabase/README.md](supabase/README.md) |
@@ -51,8 +52,20 @@ The website needs Go 1.24 or newer:
     cd web
     go build .
 
-Its SQL calls are in `web/queries.sql`, and the Go code generated from them by sqlc is committed. After changing a query or a
-database function, run `web/generate-sql.sh <postgres url>` against a database with the migrations applied.
+## Database code
+
+The Java and Go code that calls the database is generated and committed, so building needs neither Docker nor a
+database. **After changing a migration, `servers/shared/semicolon-separated-sqlite.sql` or `web/queries.sql`, run this
+and commit the result** (Bash, Docker running, Java 21, Go on `PATH`):
+
+    ./supabase/generate-code.sh
+
+It builds a temporary database from the migrations, generates both and removes the database again. Never edit the
+generated files.
+
+- The plugins and proxy use [jOOQ](https://www.jooq.org): the generated Java is in `database/src/main/java`.
+- The website uses sqlc: its queries are in `web/queries.sql` and the generated Go is in `web/db/`. With a database
+  that already has the migrations, `web/generate-sql.sh <postgres url>` regenerates the Go alone.
 
 ## Website demo
 

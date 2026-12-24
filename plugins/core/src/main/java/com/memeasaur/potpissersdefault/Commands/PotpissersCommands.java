@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands;
 
+import com.memeasaur.database.postgres.Routines;
 import com.memeasaur.potpissersdefault.chat.ChatPrefix;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -9,7 +10,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import java.sql.Types;
 import java.util.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants.LogoutTeleport.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
@@ -51,7 +51,7 @@ public class PotpissersCommands implements CommandExecutor {
                 }
                 case "prefix" -> {
                     if (strings.length == 0)
-                        fetchPgCallNonnullT("{? = CALL get_user_unlocked_chat_prefixes(?)}", Types.ARRAY, new Object[]{p.getUniqueId()}, Integer[].class)
+                        fetchPgNonnull(c -> Routines.getUserUnlockedChatPrefixes(c, p.getUniqueId()))
                                 .thenAccept(ids -> {
                                     StringBuilder stringBuilder = new StringBuilder("unlocked prefixes: ");
                                     Set<Integer> idsSet = Set.of(ids);
@@ -71,7 +71,7 @@ public class PotpissersCommands implements CommandExecutor {
                         if (Arrays.stream(ChatPrefix.values()).noneMatch(chatPrefix -> chatPrefix.name().equals(strings[0])))
                             p.sendMessage("invalid: chatPrefix");
                         else
-                            fetchPgCallOptionalT("{? = CALL toggle_chat_prefix_returning_is_null_if_successful(?, ?)}", Types.BOOLEAN, new Object[]{p.getUniqueId(), ChatPrefix.valueOf(strings[0]).postgresId}, Boolean.class)
+                            fetchPgOptional(c -> Routines.toggleChatPrefixReturningIsNullIfSuccessful(c, p.getUniqueId(), ChatPrefix.valueOf(strings[0]).postgresId))
                                     .thenAccept(optional -> {
                                         if (optional.isEmpty())
                                             p.sendMessage("invalid (locked)");
@@ -117,7 +117,7 @@ public class PotpissersCommands implements CommandExecutor {
     }
 
     private void handleAbstractRevive(String gameModeName, Player p, UUID revivedOfflinePlayerUuid, int serverId, String commandName, String revivedPlayerName) {
-        fetchPgCallOptionalT("{? = CALL handle_insert_revive_return_result_in_cents_if_successful(?, ?, ?, ?, ?)}", Types.INTEGER, new Object[]{gameModeName, p.getUniqueId(), revivedOfflinePlayerUuid, serverId, commandName}, Integer.class)
+        fetchPgOptional(c -> Routines.handleInsertReviveReturnResultInCentsIfSuccessful(c, gameModeName, p.getUniqueId(), revivedOfflinePlayerUuid, serverId, commandName))
                 .thenAccept(optionalNewLivesInCents -> {
                     if (optionalNewLivesInCents.isEmpty())
                         p.sendMessage("invalid (lives)");
@@ -134,7 +134,7 @@ public class PotpissersCommands implements CommandExecutor {
             if (strings.length > 1)
                 p.sendMessage(Component.text("?"));
             OfflinePlayer revivedOfflinePlayer = Bukkit.getOfflinePlayer(strings[0]);
-            fetchPgCallOptionalT("{? = CALL get_nullable_game_mode_name_current_server_id(?)}", Types.INTEGER, new Object[]{gameModeName}, Integer.class)
+            fetchPgOptional(c -> Routines.getNullableGameModeNameCurrentServerId(c, gameModeName))
                     .thenAccept(optionalHcfServerId -> {
                         if (optionalHcfServerId.isEmpty())
                             p.sendMessage("invalid (active " + gameModeName + " server)");
@@ -167,7 +167,7 @@ public class PotpissersCommands implements CommandExecutor {
     private void handleAbstractLivesCommand(String[] strings, Player p, String gameModeName) {
         if (strings.length != 0)
             p.sendMessage(getConsoleComponent("?"));
-        fetchPgCallNonnullT("{? = CALL get_user_game_mode_lives_as_cents(?, ?)}", Types.INTEGER, new Object[]{p.getUniqueId(), gameModeName}, Integer.class)
+        fetchPgNonnull(c -> Routines.getUserGameModeLivesAsCents(c, p.getUniqueId(), gameModeName))
                 .thenAccept(livesAsCents ->
                         p.sendMessage(gameModeName + " lives (" + p.getName() + "): " + (float) livesAsCents / 100));
     }

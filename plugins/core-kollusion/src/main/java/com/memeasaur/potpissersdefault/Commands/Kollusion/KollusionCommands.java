@@ -1,5 +1,7 @@
 package com.memeasaur.potpissersdefault.Commands.Kollusion;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgNonnullRow;
+import com.memeasaur.database.postgres.Routines;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -23,7 +25,6 @@ import static com.memeasaur.potpissersdefault.Util.Constants.Kollusion.Constants
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Constants1.RANDOM;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getConsoleComponent;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.getNormalComponent;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;
 
 public class KollusionCommands implements CommandExecutor {
 
@@ -49,7 +50,7 @@ public class KollusionCommands implements CommandExecutor {
                         return true;
                     }
                     else {
-                        fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM get_random_kollusion_spawn()", null)
+                        fetchPgNonnullRow(c -> Routines.getRandomKollusionSpawn(c))
                                 .thenAccept(dict -> {
                                     PlayerInventory playerInventory = p.getInventory();
                                     for (Supplier<ItemStack> itemStackSupplier : KOLLUSION_SPAWN_KIT)
@@ -64,7 +65,7 @@ public class KollusionCommands implements CommandExecutor {
                                     p.setHealth(20);
                                     p.setFoodLevel(20);
                                     p.setSaturation(20);
-                                    p.teleport(new Location(Bukkit.getWorld((String) dict.get("world_name")), (Integer) dict.get("x"), (Integer) dict.get("y"), (Integer) dict.get("z"), p.getPitch(), p.getYaw()));
+                                    p.teleport(new Location(Bukkit.getWorld(dict.getWorldName()), dict.getX(), dict.getY(), dict.getZ(), p.getPitch(), p.getYaw()));
                                     p.sendMessage(getNormalComponent("good luck out there"));
                                 });
                         return true;

@@ -1,5 +1,9 @@
 package com.memeasaur.potpissersdefault.Commands;
 
+import com.memeasaur.database.postgres.Routines;
+import com.memeasaur.database.postgres.tables.records.SupplyDropsRecord;
+import static com.memeasaur.database.sqlite.Tables.STASHED_STATES;
+import static com.memeasaur.database.sqlite.Tables.PLAYER_DATA;
 import com.memeasaur.potpissersdefault.Commands.Support.LootChestCommands;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import net.kyori.adventure.text.Component;
@@ -29,7 +33,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.jetbrains.annotations.NotNull;
-import java.sql.Types;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.*;
@@ -46,9 +49,6 @@ import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods1.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.*;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.RETURN_STASHED_STATE;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Constants.UPSERT_STASHED_STATE;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.*;
 import static com.memeasaur.potpissersdefault.Util.Item.Methods.getSpawnCannonElytra;
 import com.memeasaur.potpissersdefault.chat.ChatPrefix;
@@ -182,18 +182,27 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                     CompletableFuture<byte[]> futureLocation = serializeBukkitBinary(p.getLocation());
                     CompletableFuture<byte[]> futureInventory = serializeBukkitBinary(p.getInventory().getContents());
 
-                    fetchOptionalDict(SQLITE_POOL, RETURN_STASHED_STATE, new Object[]{data.sqliteId})
-                            .thenAccept(optionalLoggerUpdateDict -> {
+                    fetchSqlite(db -> db.selectFrom(STASHED_STATES).where(STASHED_STATES.USER_ID.eq(data.sqliteId)).fetchOptional())
+                            .thenAccept(optionalStashedState -> {
                                 futureLocation
                                         .thenAccept(location ->
                                                 futureInventory
                                                         .thenAccept(inventory ->
-                                                                fetchQueryVoid(SQLITE_POOL, UPSERT_STASHED_STATE, new Object[]{data.sqliteId, p.getHealth(), location, inventory})));
-                                optionalLoggerUpdateDict
-                                        .ifPresent(loggerUpdateDict -> {
-                                            Double health = (Double) loggerUpdateDict.get("health");
-                                            CompletableFuture<Location> futureStashedLocation = fetchBukkitObject((byte[]) loggerUpdateDict.get("bukkit_location"), Location.class);
-                                            fetchBukkitObject((byte[]) loggerUpdateDict.get("bukkit_inventory"), ItemStack[].class)
+                                                                {
+                                            double currentHealth = p.getHealth();
+                                            fetchSqliteVoid(db -> db.insertInto(STASHED_STATES,
+                                                            STASHED_STATES.USER_ID, STASHED_STATES.HEALTH, STASHED_STATES.BUKKIT_LOCATION, STASHED_STATES.BUKKIT_INVENTORY)
+                                                    .values(data.sqliteId, currentHealth, location, inventory)
+                                                    .onConflict(STASHED_STATES.USER_ID)
+                                                    .doUpdate()
+                                                    .setAllToExcluded()
+                                                    .execute());
+                                        }));
+                                optionalStashedState
+                                        .ifPresent(stashedState -> {
+                                            Double health = stashedState.getHealth();
+                                            CompletableFuture<Location> futureStashedLocation = fetchBukkitObject(stashedState.getBukkitLocation(), Location.class);
+                                            fetchBukkitObject(stashedState.getBukkitInventory(), ItemStack[].class)
                                                     .thenAccept(stashedInventory -> futureStashedLocation.thenAccept(stashedLocation -> {
                                                         p.setHealth(health);
                                                         p.teleport(stashedLocation);
@@ -300,9 +309,11 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                         p.sendMessage("invalid usage: /activatesupplydrop (travelTimeSeconds) (restockAmount) (dropRadius) (durationSeconds) (isMovementRestricted)");
                         return true;
                     }
-                    fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM insert_supply_drop_return_data(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", new Object[]{POSTGRESQL_SERVER_ID, dropCenterLocation.getWorld().getName(), dropCenterLocation.getX(), dropCenterLocation.getY(), dropCenterLocation.getZ(), dropRadius, chestOpenTime, restockTimer, restockAmount, null, isMovementRestricted})
+                    String dropWorld = dropCenterLocation.getWorld().getName();
+                    int dropX = dropCenterLocation.getX(), dropY = dropCenterLocation.getY(), dropZ = dropCenterLocation.getZ();
+                    fetchPgNonnullRow(c -> Routines.insertSupplyDropReturnData(c, POSTGRESQL_SERVER_ID, dropWorld, dropX, dropY, dropZ, dropRadius, chestOpenTime, restockTimer, restockAmount, null, isMovementRestricted))
                             .thenAccept(dict -> {
-                                handleSupplyDropRound(handleSupplyDropSpawnReturnLocationCoordinates((int) dict.get("loot_factor"), dropCenterLocation, dropRadius), (Integer) dict.get("supply_drop_id"), chestOpenTime);
+                                handleSupplyDropRound(handleSupplyDropSpawnReturnLocationCoordinates(dict.getLootFactor(), dropCenterLocation, dropRadius), dict.getSupplyDropId(), chestOpenTime);
                                 Bukkit.broadcast(getFocusComponent("a supply drop has appeared around " + dropCenterLocation.getX() + ", " + dropCenterLocation.getY() + ", " + dropCenterLocation.getZ()));
                             });
                     return true;
@@ -347,7 +358,7 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                     sender.sendMessage("?");
                 else {
                     OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(args[0]);
-                    fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM reduce_user_punishments_by_type_by_length_returning_star(?, ?, ?, ?)", new Object[]{offlinePlayer.getUniqueId(), POSTGRESQL_SERVER_ID, "mute", 3})
+                    fetchPgOptionalRow(c -> Routines.reduceUserPunishmentsByTypeByLengthReturningStar(c, offlinePlayer.getUniqueId(), POSTGRESQL_SERVER_ID, "mute", 3))
                             .thenAccept(optional -> {
                                 if (optional.isEmpty())
                                     sender.sendMessage("invalid (mute)");
@@ -365,7 +376,9 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                     OfflinePlayer oPArg = Bukkit.getOfflinePlayer(args[0]);
                     String reason = getPotpissersCommandReason(args);
                     String playerAddress = getNullablePlayerAddress(oPArg);
-                    fetchQueryVoid(POSTGRES_POOL, "call insert_user_punishment(?, ?, ?, ?, ?, ?)", new Object[]{oPArg.getUniqueId(), POSTGRESQL_SERVER_ID, "ban", reason, OffsetDateTime.now().plusMinutes(Long.parseLong(args[1])), getHmacBytes(CURRENT_PUNISHMENTS_IP_HMAC_KEY, playerAddress)})
+                        OffsetDateTime expiration = OffsetDateTime.now().plusMinutes(Long.parseLong(args[1]));
+                        byte[] ipBytes = getHmacBytes(CURRENT_PUNISHMENTS_IP_HMAC_KEY, playerAddress);
+                    fetchPgVoid(c -> Routines.insertUserPunishment(c, oPArg.getUniqueId(), POSTGRESQL_SERVER_ID, "ban", reason, expiration, ipBytes))
                             .thenRun(() -> {
                                 if (oPArg.getPlayer() instanceof Player pArg) {
                                     Component banComponent = getDangerComponent("you were temp-banned for " + args[1] + " minutes. reason: " + reason);
@@ -415,7 +428,7 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                 else if (!ATTACK_SPEED_VALUES.containsKey(args[0]))
                     sender.sendMessage("?");
                 else
-                    fetchQueryVoid(POSTGRES_POOL, "call update_server_attack_speed(?, ?)", new Object[]{args[0], POSTGRESQL_SERVER_ID})
+                    fetchPgVoid(c -> Routines.updateServerAttackSpeed(c, args[0], POSTGRESQL_SERVER_ID))
                             .thenRun(() -> {
                                 defaultAttackSpeedName = args[0];
                                 Bukkit.broadcast(getFocusComponent("the default attack speed has been updated to " + args[0]));
@@ -427,7 +440,7 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                     sender.sendMessage("?");
                 else {
                     int value = Integer.parseInt(args[0]);
-                    fetchQueryVoid(POSTGRES_POOL, "call update_server_world_border_radius(?, ?)", new Object[]{value, POSTGRESQL_SERVER_ID})
+                    fetchPgVoid(c -> Routines.updateServerWorldBorderRadius(c, value, POSTGRESQL_SERVER_ID))
                             .thenRun(() -> {
                                 worldBorderRadius = value;
                                 Bukkit.broadcast(getFocusComponent("the world border radius has been updated to " + value));
@@ -438,7 +451,7 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                 if (args.length < 1)
                     sender.sendMessage("?");
                 else
-                    fetchQueryVoid(POSTGRES_POOL, "call update_default_kit_name(?, ?)", new Object[]{args[0], POSTGRESQL_SERVER_ID})
+                    fetchPgVoid(c -> Routines.updateDefaultKitName(c, args[0], POSTGRESQL_SERVER_ID))
                             .thenRun(() -> {
                                 defaultKitName = args[0];
                                 Bukkit.broadcast(getFocusComponent("the default kit name has been updated to " + args[0]));
@@ -469,7 +482,7 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                     sender.sendMessage("?");
                 else {
                     OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(args[0]);
-                    fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM toggle_is_user_ip_exempt_returning_star(?, ?)", new Object[]{offlinePlayer.getUniqueId(), POSTGRESQL_SERVER_ID})
+                    fetchPgOptionalRow(c -> Routines.toggleIsUserIpExemptReturningStar(c, offlinePlayer.getUniqueId(), POSTGRESQL_SERVER_ID))
                             .thenAccept(optional ->
                                     sender.sendMessage(offlinePlayer.getName() + " has had their ip exemption toggled: " + optional.isEmpty()));
                 }
@@ -506,10 +519,12 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                     sender.sendMessage("usage: /addplayertransaction (name) (game_mode_name) (line_item_name)");
                 else if (!(Bukkit.getOfflinePlayer(args[0]).getName() instanceof String name))
                     sender.sendMessage("?");
-                else
-                    fetchQueryVoid(POSTGRES_POOL, "CALL insert_user_free_successful_transaction(?, ?, ?, ?)", new Object[]{Bukkit.getOfflinePlayer(args[0]).getUniqueId(), args[1], args[2], name})
+                else {
+                    UUID playerUuid = Bukkit.getOfflinePlayer(args[0]).getUniqueId();
+                    fetchPgVoid(c -> Routines.insertUserFreeSuccessfulTransaction(c, playerUuid, args[1], args[2], name))
                             .thenRun(() ->
                                     sender.sendMessage("done"));
+                }
                 return true;
             }
             case "setplayerstaffrank" -> {
@@ -517,16 +532,19 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                     sender.sendMessage("?");
                 if (!CHAT_RANK_COLORS.containsKey(args[1]))
                     sender.sendMessage("?");
-                else
-                    fetchQueryVoid(POSTGRES_POOL, "call upsert_user_staff_rank(?, ?, ?)", new Object[]{Bukkit.getOfflinePlayer(args[0]).getUniqueId(), POSTGRESQL_SERVER_ID, args[1]})
+                else {
+                    UUID playerUuid = Bukkit.getOfflinePlayer(args[0]).getUniqueId();
+                    fetchPgVoid(c -> Routines.upsertUserStaffRank(c, playerUuid, POSTGRESQL_SERVER_ID, args[1]))
                             .thenRun(() ->
                                     sender.sendMessage("done"));
+                }
                 return true;
             }
             case "chatmod" -> {
                 if (args.length < 1)
                     sender.sendMessage("?");
-                fetchPgCallNonnullT("{? = call toggle_is_user_chat_mod_return_result(?)}", Types.BOOLEAN, new Object[]{Bukkit.getOfflinePlayer(args[0]).getUniqueId()}, Boolean.class)
+                UUID playerUuid = Bukkit.getOfflinePlayer(args[0]).getUniqueId();
+                fetchPgNonnull(c -> Routines.toggleIsUserChatModReturnResult(c, playerUuid))
                         .thenAccept(alreadyExists ->
                                 sender.sendMessage("done: current value - " + !alreadyExists));
                 return true;
@@ -598,7 +616,7 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                     return true;
                 } else {
                     int value = Integer.parseInt(args[0]);
-                    fetchQueryVoid(POSTGRES_POOL, "CALL update_server_sharpness_limit(?, ?)", new Object[]{value, POSTGRESQL_SERVER_ID})
+                    fetchPgVoid(c -> Routines.updateServerSharpnessLimit(c, value, POSTGRESQL_SERVER_ID))
                             .thenRun(() -> {
                                 sharpnessLimit = value;
                                 Bukkit.broadcast(getFocusComponent(sender.getName() + " has updated the sharpness limit to " + value));
@@ -615,7 +633,7 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                     return true;
                 } else {
                     int value = Integer.parseInt(args[0]);
-                    fetchQueryVoid(POSTGRES_POOL, "CALL update_server_protection_limit(?, ?)", new Object[]{value, POSTGRESQL_SERVER_ID})
+                    fetchPgVoid(c -> Routines.updateServerProtectionLimit(c, value, POSTGRESQL_SERVER_ID))
                             .thenRun(() -> {
                                 protectionLimit = value;
                                 Bukkit.broadcast(getFocusComponent(sender.getName() + " has updated the protection limit to " + value));
@@ -632,7 +650,7 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                     return true;
                 } else {
                     int value = Integer.parseInt(args[0]);
-                    fetchQueryVoid(POSTGRES_POOL, "CALL update_server_power_limit(?, ?)", new Object[]{value, POSTGRESQL_SERVER_ID})
+                    fetchPgVoid(c -> Routines.updateServerPowerLimit(c, value, POSTGRESQL_SERVER_ID))
                             .thenRun(() -> {
                                 powerLimit = value;
                                 Bukkit.broadcast(getFocusComponent(sender.getName() + " has updated the power limit to " + value));
@@ -645,13 +663,15 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                     sender.sendMessage("?");
                 else if (Arrays.stream(ChatPrefix.values()).noneMatch(value -> value.name().equals(args[1])))
                     sender.sendMessage("?");
-                else
-                    fetchPgCallNonnullT("{? = CALL toggle_user_chat_prefix_returning_result(?, ?)}", Types.BOOLEAN, new Object[]{ChatPrefix.valueOf(args[1]).postgresId, Bukkit.getOfflinePlayer(args[0]).getUniqueId()}, Boolean.class)
+                else {
+                    UUID playerUuid = Bukkit.getOfflinePlayer(args[0]).getUniqueId();
+                    fetchPgNonnull(c -> Routines.toggleUserChatPrefixReturningResult(c, ChatPrefix.valueOf(args[1]).postgresId, playerUuid))
                             .thenAccept(isTrue -> {
                                 sender.sendMessage("done: " + isTrue);
                                 if (Bukkit.getOfflinePlayer(args[0]) instanceof Player pArg)
                                     pArg.sendMessage(args[1] + " /prefix access toggled: " + isTrue);
                             });
+                }
             }
         }
         return true;
@@ -659,7 +679,9 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
     void doMute(String pArgName, long muteMinutes, String muteReason, CommandSender sender) {
         OfflinePlayer oPArg = Bukkit.getOfflinePlayer(pArgName);
         String hostAddress = getNullablePlayerAddress(oPArg);
-        fetchQueryVoid(POSTGRES_POOL, "call insert_user_punishment(?, ?, ?, ?, ?, ?)", new Object[]{oPArg.getUniqueId(), POSTGRESQL_SERVER_ID, "mute", muteReason, OffsetDateTime.now().plusMinutes(muteMinutes), getHmacBytes(CURRENT_PUNISHMENTS_IP_HMAC_KEY, hostAddress)})
+        OffsetDateTime expiration = OffsetDateTime.now().plusMinutes(muteMinutes);
+        byte[] ipBytes = getHmacBytes(CURRENT_PUNISHMENTS_IP_HMAC_KEY, hostAddress);
+        fetchPgVoid(c -> Routines.insertUserPunishment(c, oPArg.getUniqueId(), POSTGRESQL_SERVER_ID, "mute", muteReason, expiration, ipBytes))
                 .thenRun(() -> {
                     if (oPArg.getPlayer() instanceof Player pArg) {
                         pArg.sendMessage(getDangerComponent("you were muted for " + muteMinutes + " minutes. reason: " + muteReason));
@@ -685,7 +707,7 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
             dataArg.frozen = bool;
             pArg.sendMessage(getFocusComponent("you've been " + (bool ? "frozen" : "unfrozen")));
             sender.sendMessage(bool ? "frozen" : "unfrozen");
-            fetchUpdatePlayerDataVoid(new String[]{"frozen"}, new Object[]{dataArg.frozen, dataArg.sqliteId})
+            fetchSqliteVoid(db -> db.update(PLAYER_DATA).set(PLAYER_DATA.FROZEN, bool).where(PLAYER_DATA.USER_ID.eq(dataArg.sqliteId)).execute())
                     .thenRun(() ->
                             sender.sendMessage("done"));
         }
@@ -716,7 +738,7 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
     }
     void handleSupplyDropRound(ArrayList<LocationCoordinate> chestLocations, int supplyDropId, OffsetDateTime chestOpenTimestamp) {
         serializeBinary(chestLocations)
-                .thenAccept(bytes -> fetchQueryVoid(POSTGRES_POOL, "CALL insert_supply_drop_round(?, ?)", new Object[]{supplyDropId, bytes})
+                .thenAccept(bytes -> fetchPgVoid(c -> Routines.insertSupplyDropRound(c, supplyDropId, bytes))
                         .thenRun(() ->
                                 new BukkitRunnable() {
                                     @Override
@@ -745,10 +767,10 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                                                 handleLootChestLoot(chest, 1, 0, LootTableType.SUPPLY_DROP);
                                             }
                                             // TODO delay ?
-                                            fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM insert_supply_drop_round_data_return_data_if_continuing(?)", new Object[]{supplyDropId})
+                                            fetchPgOptionalRow(c -> Routines.insertSupplyDropRoundDataReturnDataIfContinuing(c, supplyDropId))
                                                     .thenAccept(optionalDict -> {
-                                                        if (optionalDict.orElse(null) instanceof HashMap<String, Object> dict) {
-                                                            handleSupplyDropRound(handleSupplyDropSpawnReturnLocationCoordinates((Integer) dict.get("loot_factor"), new Location(Bukkit.getWorld((String) dict.get("world_name")), (Integer) dict.get("x"), (Integer) dict.get("y"), (Integer) dict.get("z")).getBlock(), (Integer) dict.get("radius")), supplyDropId, OffsetDateTime.now().plusSeconds((Integer) dict.get("restock_timer")));
+                                                        if (optionalDict.orElse(null) instanceof SupplyDropsRecord dict) {
+                                                            handleSupplyDropRound(handleSupplyDropSpawnReturnLocationCoordinates(dict.getLootFactor(), new Location(Bukkit.getWorld(dict.getWorldName()), dict.getX(), dict.getY(), dict.getZ()).getBlock(), dict.getRadius()), supplyDropId, OffsetDateTime.now().plusSeconds(dict.getRestockTimer()));
                                                         } else {
                                                             for (Player player : Bukkit.getOnlinePlayers()) {
                                                                 Scoreboard scoreboard = player.getScoreboard();
@@ -766,18 +788,18 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
                                                                     if (chestLocations.isEmpty()) {
                                                                         CompletableFuture.allOf(currentSupplyDropChestQueries.toArray(new CompletableFuture[0]))
                                                                                 .thenRun(() ->
-                                                                                        fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM get_supply_drop_winner_data(?)", new Object[]{supplyDropId})
+                                                                                        fetchPgNonnullRow(c -> Routines.getSupplyDropWinnerData(c, supplyDropId))
                                                                                                 .thenAccept(dict -> {
                                                                                                     try {
-                                                                                                        int highestPartyAmount = dict.get("highest_party_amount") instanceof Integer integer ? integer : 0;
-                                                                                                        int highestUserAmount = (int) dict.get("highest_user_amount");
-                                                                                                        String pName = Bukkit.getOfflinePlayer((UUID) dict.get("highest_user_uuid")).getName();
+                                                                                                        int highestPartyAmount = dict.getHighestPartyAmount() instanceof Integer integer ? integer : 0;
+                                                                                                        int highestUserAmount = dict.getHighestUserAmount();
+                                                                                                        String pName = Bukkit.getOfflinePlayer(dict.getHighestUserUuid()).getName();
 
                                                                                                         (highestPartyAmount > highestUserAmount
-                                                                                                                ? fetchNonnullPartyName((UUID) dict.get("highest_party_uuid")) // highestPartyAmount > userAmount == (partyUuid != null)
+                                                                                                                ? fetchNonnullPartyName(dict.getHighestPartyUuid()) // highestPartyAmount > userAmount == (partyUuid != null)
                                                                                                                 .thenCompose(partyName -> CompletableFuture.completedFuture(getSupplyDropWinnerPrefix(partyName, highestPartyAmount) + ". top player: " + pName + ". (" + highestUserAmount + ")"))
                                                                                                                 : CompletableFuture.completedFuture(getSupplyDropWinnerPrefix(pName, highestUserAmount)))
-                                                                                                                .thenAccept(message -> fetchQueryVoid(POSTGRES_POOL, "CALL update_finished_supply_drop(?, ?)", new Object[]{message, supplyDropId}).thenRun(() ->
+                                                                                                                .thenAccept(message -> fetchPgVoid(c -> Routines.updateFinishedSupplyDrop(c, message, supplyDropId)).thenRun(() ->
                                                                                                                         Bukkit.broadcast(getFocusComponent(message))));
                                                                                                     } catch (
                                                                                                             Exception e) {
@@ -803,7 +825,7 @@ public class PotpissersOpCommands extends LootChestCommands implements CommandEx
             sender.sendMessage("?");
         else {
             OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(args[0]);
-            fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM reduce_user_punishments_by_type_returning_star(?, ?, ?)", new Object[]{offlinePlayer.getUniqueId(), POSTGRESQL_SERVER_ID, punishmentTypeName})
+            fetchPgOptionalRow(c -> Routines.reduceUserPunishmentsByTypeReturningStar(c, offlinePlayer.getUniqueId(), POSTGRESQL_SERVER_ID, punishmentTypeName))
                     .thenAccept(optional -> {
                         if (optional.isEmpty())
                             sender.sendMessage("invalid (" + punishmentTypeName + ")");

@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
+import static com.memeasaur.database.sqlite.Tables.PLAYER_DATA;
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import com.memeasaur.potpissersdefault.player.PlayerData;
@@ -41,7 +42,7 @@ import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer
 import static com.memeasaur.potpissersdefault.Util.LootChest.Methods.handleLootChestBreak;
 import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.KEY_CUBECORE_CHEST;
 import static com.memeasaur.potpissersdefault.Util.Constants.Claim.Constants.SPAWN_CLAIM;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.PlayerDataUpdates.fetchUpdatePlayerDataIntVoid;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import static com.memeasaur.potpissersdefault.server.ServerState.plugin;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
@@ -98,20 +99,20 @@ public class PlayerInteractListener implements Listener {
                                 data.shulkerCd = Math.max(data.shulkerCd, data.logoutTeleportTimer);
                                 ModeHooks.doModeShulkerActionBarMsg(p, isSmallBag, data);
                                 data.shulkerTimerTask = new BukkitRunnable() {
-                                    CompletableFuture<Void> saveTimerQuery = fetchUpdatePlayerDataIntVoid("shulker_cd", data.shulkerCd, data.sqliteId);
+                                    CompletableFuture<Void> saveTimerQuery = fetchUpdatePlayerDataIntVoid(PLAYER_DATA.SHULKER_CD, data.shulkerCd, data.sqliteId);
                                     @Override
                                     public void run() {
                                         data.shulkerCd++;
                                         if (data.shulkerCd >= getShulkerTimer(data)) {
                                             p.sendActionBar(Component.text(""));
                                             saveTimerQuery
-                                                    .thenRun(() -> fetchUpdatePlayerDataIntVoid("shulker_cd", data.shulkerCd, data.sqliteId));
+                                                    .thenRun(() -> fetchUpdatePlayerDataIntVoid(PLAYER_DATA.SHULKER_CD, data.shulkerCd, data.sqliteId));
                                             cancel();
                                         }
                                         else {
                                             ModeHooks.doModeShulkerActionBarMsg(p, isSmallBag, data);
                                             if (saveTimerQuery.isDone())
-                                                saveTimerQuery = fetchUpdatePlayerDataIntVoid("shulker_cd", data.shulkerCd, data.sqliteId);
+                                                saveTimerQuery = fetchUpdatePlayerDataIntVoid(PLAYER_DATA.SHULKER_CD, data.shulkerCd, data.sqliteId);
                                         }
                                     }
                                 }.runTaskTimer(plugin, 20L, 20L);

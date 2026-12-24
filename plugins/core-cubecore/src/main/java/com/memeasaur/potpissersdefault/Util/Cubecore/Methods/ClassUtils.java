@@ -1,5 +1,7 @@
 package com.memeasaur.potpissersdefault.Util.Cubecore.Methods;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgOptional;
+import com.memeasaur.database.postgres.Routines;
 import org.bukkit.Material;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.*;
@@ -8,7 +10,6 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitRunnable;
-import java.sql.Types;
 import java.util.Collection;
 import java.util.Objects;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.BardEffect.*;
@@ -18,7 +19,6 @@ import static com.memeasaur.potpissersdefault.Util.Constants.Cubecore.PotionEffe
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Constants.*;
 import static com.memeasaur.potpissersdefault.Util.CubecoreClasses.Utils.*;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgCallOptionalT;
 import static com.memeasaur.potpissersdefault.world.CubecoreState.*;
 import com.memeasaur.potpissersdefault.Util.Constants.Cubecore.CubecoreClass;
 import com.memeasaur.potpissersdefault.player.PlayerData;
@@ -233,7 +233,7 @@ public class ClassUtils {
 //                p.sendMessage(CUBECORE_ARCHER_LORE_COMPONENT); // TODO
             }
             case MINER ->
-                    fetchPgCallOptionalT("{? = call get_user_diamond_ores_mined(?, ?)}", Types.INTEGER, new Object[]{data.uuid, POSTGRESQL_SERVER_ID}, Integer.class)
+                    fetchPgOptional(c -> Routines.getUserDiamondOresMined(c, data.uuid, POSTGRESQL_SERVER_ID))
                             .thenAccept(optionalDiamondsMined -> optionalDiamondsMined
                                     .ifPresent(diamondsMined -> {
                                         new BukkitRunnable() {

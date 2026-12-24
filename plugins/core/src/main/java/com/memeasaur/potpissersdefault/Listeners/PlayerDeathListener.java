@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
+import com.memeasaur.database.postgres.Routines;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -24,7 +25,6 @@ import org.bukkit.persistence.PersistentDataType;
 import static com.memeasaur.potpissersdefault.loot.LootTableType.KILL_STREAK_REWARDS;
 import static com.memeasaur.potpissersdefault.loot.LootTableType.SUPPLY_DROP;
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerDataCache;
-import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -180,6 +180,8 @@ public class PlayerDeathListener implements Listener {
             // KillTracker start
             Location deathLocation = playerEntity.getLocation();
 
+            String deathWorld = deathLocation.getWorld().getName();
+
             Player killer = playerEntity.getKiller();
 
             UUID killerUuid = killer != null ? killer.getUniqueId() : null;
@@ -191,7 +193,7 @@ public class PlayerDeathListener implements Listener {
                     futureKillWeaponBytes.thenAccept(killWeaponBytes ->
                             futureUserFightId.thenAccept(userFightId ->
                                     futureKillerInventory.thenAccept(killerInventoryBytes ->
-                                            fetchPgCallNonnullT("{? = call insert_user_death_return_id(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)}", Types.INTEGER, new Object[]{POSTGRESQL_SERVER_ID, userFightId, data.uuid, bytes, deathLocation.getWorld().getName(), deathLocation.getBlockX(), deathLocation.getBlockY(), deathLocation.getBlockZ(), plainDeathMessage, killerUuid, killWeaponBytes, killerInventoryBytes}, Integer.class)
+                                            fetchPgNonnull(c -> Routines.insertUserDeathReturnId(c, POSTGRESQL_SERVER_ID, userFightId, data.uuid, bytes, deathWorld, deathLocation.getBlockX(), deathLocation.getBlockY(), deathLocation.getBlockZ(), plainDeathMessage, killerUuid, killWeaponBytes, killerInventoryBytes))
                                                     .thenAccept(futureDeathId::complete)))));
             // KillTracker end
 
@@ -218,13 +220,17 @@ public class PlayerDeathListener implements Listener {
             // Deathbanz start
             CompletableFuture<Boolean> futureIsDeathIpExempt = fetchUserIsIpExempt(data.uuid);
             futureDeathId
-                    .thenAccept(deathId ->
-                            fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM handle_insert_deathban_return_duration_data_if_inserted(?, ?, ?, ?)", new Object[]{POSTGRESQL_SERVER_ID, Bukkit.getOfflinePlayer(data.uuid).getStatistic(Statistic.PLAY_ONE_MINUTE) / 20, deathId, getHmacBytes(CURRENT_DEATHBANS_IP_HMAC_KEY, data.hostAddress)}) // TODO -> use player if avail ?
+                    .thenAccept(deathId -> {
+                            int secondsPlayed = Bukkit.getOfflinePlayer(data.uuid).getStatistic(Statistic.PLAY_ONE_MINUTE) / 20; // TODO -> use player if avail ?
+                            byte[] ipBytes = getHmacBytes(CURRENT_DEATHBANS_IP_HMAC_KEY, data.hostAddress);
+                            fetchPgOptionalRow(c -> Routines.handleInsertDeathbanReturnDurationDataIfInserted(c, data.uuid, POSTGRESQL_SERVER_ID, secondsPlayed, deathId, ipBytes))
                                     .thenAccept(optional -> optional
+                                            // the function returns a row with 0 seconds when it inserted nothing
+                                            .filter(dict -> dict.getDeathBanSeconds() > 0)
                                             .ifPresent(dict -> {
-                                                String deathbanMsg = "deathbanned for " + (float) dict.get("death_ban_seconds") / 60 + " minutes: " + plainDeathMessage;
+                                                String deathbanMsg = "deathbanned for " + (float) dict.getDeathBanSeconds() / 60 + " minutes: " + plainDeathMessage;
                                                 Component ipBanMessage = getNormalComponent("ip-" + deathbanMsg);
-                                                playerEntity.sendMessage((Boolean)dict.get("is_ip_only") ? ipBanMessage : getNormalComponent(deathbanMsg));
+                                                playerEntity.sendMessage(dict.getIsIpOnly() ? ipBanMessage : getNormalComponent(deathbanMsg));
                                                 for (Player player : Bukkit.getOnlinePlayers()) {
                                                     if ((player != playerEntity || player.getHealth() > 0) && playerDataCache.get(player).hostAddress.equals(data.hostAddress)) {
                                                         CompletableFuture<Boolean> futureIsPlayerIterationIpExempt = fetchUserIsIpExempt(player.getUniqueId());
@@ -237,7 +243,8 @@ public class PlayerDeathListener implements Listener {
                                                         });
                                                     }
                                                     }
-                                            })));
+                                            }));
+                    });
             // Deathbanz end
             ModeHooks.handleModeDtrDeath(data, killer);
         }
@@ -245,7 +252,7 @@ public class PlayerDeathListener implements Listener {
         ModeHooks.handleModeDeathEnd(e, data, playerEntity, playerInventory);
     }
     static CompletableFuture<Boolean> fetchUserIsIpExempt(UUID uuid) {
-        return fetchPgCallNonnullT("{? = call get_user_is_ip_exempt(?, ?)}", Types.BOOLEAN, new Object[]{uuid, POSTGRESQL_SERVER_ID}, Boolean.class);
+        return fetchPgNonnull(c -> Routines.getUserIsIpExempt(c, uuid, POSTGRESQL_SERVER_ID));
     }
 
     static void handleKillLoreItem(ItemStack killWeapon, String string, Component killLoreComponent) {

@@ -1,5 +1,7 @@
 package com.memeasaur.potpissersdefault.Listeners;
 
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgNonnullRow;
+import com.memeasaur.database.postgres.Routines;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -16,7 +18,6 @@ import static com.memeasaur.potpissersdefault.Util.Claim.Methods.getClaim;
 import static com.memeasaur.potpissersdefault.server.ServerState.worldBorderRadius;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.player.Timer.handleTimerCancel;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchNonnullDict;
 import com.memeasaur.potpissersdefault.hooks.ModeHooks;
 import com.memeasaur.potpissersdefault.Classes.ClaimCoordinate;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
@@ -133,12 +134,12 @@ public class PlayerMoveListener implements Listener {
         ModeHooks.handleModeMoveEnd(p, data);
     }
     CompletableFuture<Component> fetchArenaComponent(Integer postgresInteger) {
-        return fetchNonnullDict(POSTGRES_POOL, "SELECT * FROM get_arena_data(?)", new Object[]{postgresInteger})
+        return fetchPgNonnullRow(c -> Routines.getArenaData(c, postgresInteger))
                 .thenCompose(dict ->
                         CompletableFuture.completedFuture(
-                                getFocusComponent((String) dict.get("name"))
+                                getFocusComponent(dict.getName())
                                         .append(Component.text(" ("))
-                                        .append(getFocusComponent((String) dict.get("creator")))
+                                        .append(getFocusComponent(dict.getCreator()))
                                         .append(Component.text(")"))
                         ));
     }

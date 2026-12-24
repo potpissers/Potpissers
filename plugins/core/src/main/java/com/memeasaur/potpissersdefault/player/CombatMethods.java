@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.player;
 
+import static com.memeasaur.database.sqlite.Tables.PLAYER_DATA;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -16,7 +17,7 @@ import java.util.concurrent.CompletableFuture;
 import static com.memeasaur.potpissersdefault.player.ScoreboardData.*;
 import static com.memeasaur.potpissersdefault.mode.ModeConstants.KNOCKBACK_CD;
 import static com.memeasaur.potpissersdefault.player.Timer.handleScoreboardTimer;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Sqlite.Methods.fetchUpdatePlayerDataIntVoid;
+import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.PlayerDataUpdates.fetchUpdatePlayerDataIntVoid;
 import org.bukkit.*;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -48,7 +49,7 @@ public class CombatMethods {
                 doScoreboardNumbers(scoreboard, COMBAT, data.combatTag);
 
             new BukkitRunnable() {
-                CompletableFuture<Void> saveCombatTagQuery = fetchUpdatePlayerDataIntVoid("combat_tag", data.combatTag, data.sqliteId);
+                CompletableFuture<Void> saveCombatTagQuery = fetchUpdatePlayerDataIntVoid(PLAYER_DATA.COMBAT_TAG, data.combatTag, data.sqliteId);
                 final UUID uuid = data.uuid;
                 @Override
                 public void run() {
@@ -68,14 +69,14 @@ public class CombatMethods {
                         data.spawnGlassLocations.clear();
 
                         saveCombatTagQuery
-                                .thenRun(() -> fetchUpdatePlayerDataIntVoid("combat_tag", data.combatTag, data.sqliteId));
+                                .thenRun(() -> fetchUpdatePlayerDataIntVoid(PLAYER_DATA.COMBAT_TAG, data.combatTag, data.sqliteId));
 
                         if (scoreboard != null)
                             scoreboard.getObjective(SCOREBOARD_STRING).getScore(COMBAT.string).resetScore();
                         cancel();
                     }
                     else if (saveCombatTagQuery.isDone())
-                        saveCombatTagQuery = fetchUpdatePlayerDataIntVoid("combat_tag", data.combatTag, data.sqliteId);
+                        saveCombatTagQuery = fetchUpdatePlayerDataIntVoid(PLAYER_DATA.COMBAT_TAG, data.combatTag, data.sqliteId);
                 }
             }.runTaskTimer(plugin, 20L, 20L);
         }

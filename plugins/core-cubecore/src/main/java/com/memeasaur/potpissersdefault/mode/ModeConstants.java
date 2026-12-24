@@ -32,26 +32,6 @@ public class ModeConstants {
     public static final String STRING_F_STUCK = "/f stuck in ";
     public static final String DATA_CAPZONES = "cubecore_capzones";
     public static final String DATA_CUBECORE_VILLAGER_UUIDS = "cubecore_villager_uuids";
-    public static final String RETURN_CURRENT_BALANCE = """
-            SELECT current_balance
-            FROM player_data
-            WHERE user_id = ?""";
-    public static final String UPDATE_SUBTRACT_CURRENT_BALANCE_RETURNING_OPTIONAL_NEW_BALANCE = """
-            UPDATE player_data
-            SET current_balance = current_balance - ?
-            WHERE user_id = ?
-              AND current_balance >= ?
-            RETURNING current_balance""";
-    public static final String UPDATE_ADD_CURRENT_BALANCE_RETURNING_NEW_BALANCE = """
-            UPDATE player_data
-            SET current_balance = current_balance + ?
-            WHERE user_id = ?
-            RETURNING current_balance""";
-    public static final String UPDATE_SET_CURRENT_BALANCE_RETURNING_NEW_BALANCE = """
-            UPDATE player_data
-            SET current_balance = ?
-            WHERE user_id = (SELECT id FROM users WHERE user_uuid = ?)
-            RETURNING current_balance""";
     public static final String WARZONE_CLAIM = "warzone";
     public static final String PROTECTED_WARZONE_CLAIM = "protectedWarzone";
     public static final String PROTECTED_ROAD_CLAIM = "protectedRoad";

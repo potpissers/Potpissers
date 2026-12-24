@@ -1,8 +1,9 @@
 package com.memeasaur.potpissersdefault.player;
 
+import com.memeasaur.database.postgres.Routines;
+import com.memeasaur.database.postgres.tables.records.GetPartyRelationsRecord;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import java.sql.Types;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
@@ -17,11 +18,11 @@ public class NetworkPartyData extends AbstractPartyData {
         super(partyUuid, allyCache, enemyCache);
     }
     public static CompletableFuture<Optional<UUID>> fetchExistingNetworkPartyUUID(UUID playerUUID) {
-        return fetchPgCallOptionalT("{? = call get_user_party_uuid(?)}", Types.OTHER, new Object[]{playerUUID}, UUID.class);
+        return fetchPgOptional(c -> Routines.getUserPartyUuid(c, playerUUID));
     }
     public static CompletableFuture<NetworkPartyData> fetchHandleNewNetworkPartyVoid(PlayerData data, Player p) {
         UUID partyUUID = UUID.randomUUID();
-        return fetchQueryVoid(POSTGRES_POOL, "call handle_insert_party_member(?, ?, ?)", new Object[]{data.uuid, partyUUID, PARTY_RANK_LEADER})
+        return fetchPgVoid(c -> Routines.handleInsertPartyMember(c, data.uuid, partyUUID, PARTY_RANK_LEADER))
                 .thenCompose(v -> {
                     data.mutableNetworkParty[0] = new NetworkPartyData(partyUUID, new HashSet<>(), new HashSet<>());
                     p.sendMessage(getNormalComponent("party created"));
@@ -38,15 +39,15 @@ public class NetworkPartyData extends AbstractPartyData {
                         if (getOnlinePartyStream().filter(party -> party.uuid.equals(partyUUID)).findAny().orElse(null) instanceof NetworkPartyData partyData)
                             return CompletableFuture.completedFuture(Optional.of(partyData));
                         else
-                            return fetchDictList(POSTGRES_POOL, "SELECT * FROM get_party_relations(?)", new Object[]{partyUUID})
+                            return fetchPg(c -> Routines.getPartyRelations(c, partyUUID))
                                 .thenCompose(dictList -> {
                                     HashSet<UUID> allies = new HashSet<>();
                                     HashSet<UUID> enemies = new HashSet<>();
-                                    for (HashMap<String, Object> dict : dictList) {
-                                        if ((Boolean) dict.get("is_ally_else_enemy"))
-                                            allies.add((UUID) dict.get("party_arg_uuid"));
+                                    for (GetPartyRelationsRecord dict : dictList) {
+                                        if (dict.getIsAllyElseEnemy())
+                                            allies.add(dict.getPartyArgUuid());
                                         else
-                                            enemies.add((UUID) dict.get("party_arg_uuid"));
+                                            enemies.add(dict.getPartyArgUuid());
                                     }
                                     return CompletableFuture.completedFuture(Optional.of(new NetworkPartyData(partyUUID, allies, enemies)));
                                 });
@@ -55,27 +56,27 @@ public class NetworkPartyData extends AbstractPartyData {
     }
     @Override
     public CompletableFuture<Void> fetchDisbandVoid() {
-        return fetchQueryVoid(POSTGRES_POOL, "call handle_network_party_delete(?)", new Object[]{this.uuid});
+        return fetchPgVoid(c -> Routines.handleNetworkPartyDelete(c, this.uuid));
     }
     @Override
     public CompletableFuture<Void> fetchKickVoid(UUID kickedPlayerUuid) {
-        return fetchQueryVoid(POSTGRES_POOL, "call delete_user_party(?, ?)", new Object[]{kickedPlayerUuid, this.uuid});
+        return fetchPgVoid(c -> Routines.deleteUserParty(c, kickedPlayerUuid, this.uuid));
     }
 
     @Override
     public CompletableFuture<Void> fetchJoinVoid(UUID playerUUID, String perms) {
-        return fetchQueryVoid(POSTGRES_POOL, "call delete_party_invite(?, ?)", new Object[]{playerUUID, uuid})
-                .thenCompose(v -> fetchQueryVoid(POSTGRES_POOL, "call insert_current_parties_members_user(?, ?, ?)", new Object[]{playerUUID, uuid, perms}));
+        return fetchPgVoid(c -> Routines.deletePartyInvite(c, playerUUID, uuid))
+                .thenCompose(v -> fetchPgVoid(c -> Routines.insertCurrentPartiesMembersUser(c, playerUUID, uuid, perms)));
     }
 
     @Override
     public CompletableFuture<String> fetchNonnullPlayerRankName(UUID uuid) {
-        return fetchPgCallNonnullT("{? = call get_user_network_party_rank_name(?)}", Types.VARCHAR, new Object[]{uuid}, String.class);
+        return fetchPgNonnull(c -> Routines.getUserNetworkPartyRankName(c, uuid));
     }
 
     @Override
     public void executeLeaderChange(UUID newLeaderUUID) {
-        fetchQueryVoid(POSTGRES_POOL, "call handle_update_party_leader(?, ?)", new Object[]{this.uuid, newLeaderUUID});
+        fetchPgVoid(c -> Routines.handleUpdatePartyLeader(c, this.uuid, newLeaderUUID));
     }
 
     @Override

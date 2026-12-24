@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.player;
 
+import com.memeasaur.database.postgres.Routines;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -7,7 +8,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
-import java.sql.Types;
 import java.util.UUID;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.executeNetworkPartyMessage;
 import static com.memeasaur.potpissersdefault.player.AbstractPartyData.fetchNonnullPartyName;
@@ -15,8 +15,6 @@ import static com.memeasaur.potpissersdefault.player.ScoreboardData.SCOREBOARD_S
 import static com.memeasaur.potpissersdefault.player.PlayerCaches.playerLoggerCache;
 import static com.memeasaur.potpissersdefault.Util.Potpissers.Methods.Component.*;
 import static com.memeasaur.potpissersdefault.Util.Serialization.IO.Methods.handlePotpissersExceptions;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchPgCallNonnullT;
-import static com.memeasaur.potpissersdefault.Util.Serialization.SQL.Methods.fetchQueryVoid;
 import org.bukkit.*;
 import java.sql.*;
 import java.util.*;
@@ -72,7 +70,8 @@ public class ActiveKothData {
                 currentTimer++;
                 doScoreboardUpdate();
                 if (currentTimer >= currentMaxTimer) {
-                    fetchPgCallNonnullT("{? = call update_successful_koth_capture_return_loot_factor(?, ?)}", Types.INTEGER, new Object[]{data.getNullableFaction() instanceof FactionData faction ? faction.uuid : null, postgresId}, Integer.class)
+                    UUID factionUuid = data.getNullableFaction() instanceof FactionData faction ? faction.uuid : null;
+                    fetchPgNonnull(c -> Routines.updateSuccessfulKothCaptureReturnLootFactor(c, factionUuid, postgresId))
                             .thenAccept(lootFactor -> {
                                 try {
                                     handleKothCapture(data, lootFactor, Bukkit.getPlayer(playerUUID) instanceof Player player ? player : playerLoggerCache.get(playerUUID), name);
@@ -101,7 +100,7 @@ public class ActiveKothData {
         doScoreboardUpdate();
         data.activeKothData = null;
         Bukkit.broadcast(getNormalComponent(this.name + " has been knocked" + (knocker != null ? " by " + knocker.getName() : "")));
-        fetchQueryVoid(POSTGRES_POOL, "call update_knocked_koth_user_uuid(?, ?)", new Object[]{playerUUID, postgresId});
+        fetchPgVoid(c -> Routines.updateKnockedKothUserUuid(c, playerUUID, postgresId));
     }
     private void doScoreboardUpdate() {
         int visibleTimer = currentMaxTimer - currentTimer;

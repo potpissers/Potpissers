@@ -1,5 +1,6 @@
 package com.memeasaur.potpissersdefault.Commands.Cubecore.Koths;
 
+import com.memeasaur.database.postgres.Routines;
 import com.memeasaur.potpissersdefault.Classes.LocationCoordinate;
 import com.memeasaur.potpissersdefault.player.PlayerData;
 import org.bukkit.Bukkit;
@@ -9,7 +10,6 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
-import java.sql.Types;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -39,7 +39,8 @@ public class KothsOpCommands implements CommandExecutor {
                     else {
                         Location location = p.getLocation();
                         PlayerData data = playerDataCache.get(p);
-                        fetchPgCallNonnullT("{? = call upsert_server_koth_return_id(?, ?, ?, ?, ?, ?, ?)}", Types.INTEGER, new Object[]{strings[0], strings[1], POSTGRESQL_SERVER_ID, location.getWorld().getEnvironment().name(), location.getBlockX(), location.getBlockY(), location.getBlockZ()}, Integer.class)
+                        String worldName = location.getWorld().getEnvironment().name();
+                        fetchPgNonnull(c -> Routines.upsertServerKothReturnId(c, strings[0], strings[1], POSTGRESQL_SERVER_ID, worldName, location.getBlockX(), location.getBlockY(), location.getBlockZ()))
                                 .thenAccept(id -> {
                                     handleOpClaimArea(p, data.claimPos1, data.claimPos2, id);
                                     p.sendMessage("done");
@@ -51,7 +52,7 @@ public class KothsOpCommands implements CommandExecutor {
                     if (strings.length != 1)
                         p.sendMessage("?");
                     else
-                        fetchPgCallOptionalT("{? = call delete_server_koth_return_id(?, ?)}", Types.INTEGER, new Object[]{strings[0], POSTGRESQL_SERVER_ID}, Integer.class)
+                        fetchPgOptional(c -> Routines.deleteServerKothReturnId(c, strings[0], POSTGRESQL_SERVER_ID))
                                 .thenAccept(optionalId -> {
                                     if (optionalId.isEmpty())
                                         p.sendMessage("invalid (koth)");
@@ -66,7 +67,7 @@ public class KothsOpCommands implements CommandExecutor {
                 case "togglekoth" -> {
                     if (strings.length != 1)
                         p.sendMessage("?");
-                    fetchOptionalDict(POSTGRES_POOL, "SELECT * FROM handle_server_koth_toggle_return_star(?, ?, ?, ?)", new Object[]{strings[0], POSTGRESQL_SERVER_ID, DEFAULT_KOTH_TIMER, Boolean.FALSE})
+                    fetchPgOptionalRow(c -> Routines.handleServerKothToggleReturnStar(c, strings[0], POSTGRESQL_SERVER_ID, DEFAULT_KOTH_TIMER, false))
                             .thenAccept(optional -> {
                                 boolean wasInserted = optional.isPresent();
 
@@ -102,7 +103,7 @@ public class KothsOpCommands implements CommandExecutor {
                     else if (!strings[0].matches("\\d+"))
                         p.sendMessage("?");
                     else
-                        fetchQueryVoid(POSTGRES_POOL, "{call update_server_default_loot_factor(?, ?)}", new Object[]{strings[0], POSTGRESQL_SERVER_ID})
+                        fetchPgVoid(c -> Routines.updateServerDefaultLootFactor(c, Integer.parseInt(strings[0]), POSTGRESQL_SERVER_ID))
                                 .thenRun(() ->
                                         Bukkit.broadcast(getFocusComponent(p.getName() + " has changed the default koth loot factor to " + strings[0] + "x")));
                     return true;
@@ -111,7 +112,7 @@ public class KothsOpCommands implements CommandExecutor {
                     if (strings.length < 1)
                         p.sendMessage("?");
                     else
-                        fetchPgCallOptionalT("{? = call toggle_active_koth_is_movement_restricted_return_result(?, ?)}", Types.BOOLEAN, new Object[]{strings[0], POSTGRESQL_SERVER_ID}, Boolean.class)
+                        fetchPgOptional(c -> Routines.toggleActiveKothIsMovementRestrictedReturnResult(c, strings[0], POSTGRESQL_SERVER_ID))
                                 .thenAccept(optional -> {
                                     if (optional.isEmpty())
                                         p.sendMessage("invalid (koth)");
@@ -164,7 +165,7 @@ public class KothsOpCommands implements CommandExecutor {
         return false;
     }
     CompletableFuture<Optional<Integer>> fetchServerKothId(String name) {
-        return fetchPgCallOptionalT("{? = call get_server_koth_id(?, ?)}", Types.INTEGER, new Object[]{name, POSTGRESQL_SERVER_ID}, Integer.class);
+        return fetchPgOptional(c -> Routines.getServerKothId(c, name, POSTGRESQL_SERVER_ID));
     }
     void handleCapZoneRemoveIf(int serverKothId, Runnable runnable) {
         HashMap<LocationCoordinate, Integer> newCapZones = new HashMap<>(capZones);
